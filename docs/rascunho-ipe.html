@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ipê · Visão geral (rascunho v2)</title>
+<meta name="claude:search" content="Rascunho de um painel executivo de aquisição de mídia paga de uma fintech fictícia chamada Ipê. Mostra realizado versus meta, contas abertas, primeiros depósitos, receita, CAC e eficiência por canal (Google, Meta, TikTok) com gráficos interativos e filtro de período. Visual escuro grafite com destaque amarelo, no estilo de dashboard de BI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel executivo, sério e direto, como a primeira página de um relatório de diretoria
+   IDEA: o "extrato do mês" da aquisição: quanto entrou, quanto custou, se bateu a meta
+   PICTURE: realizado x meta acumulado em destaque, cartões com minigráficos, eficiência por canal em bolhas
+   COLOUR and TYPE: grafite profundo, amarelo-ipê só no que importa, canais em azul/lilás/turquesa; Manrope
+   LAYOUT: cabeçalho e período, 4 cartões grandes, 5 menores, gráficos em grade de 2, canais, funil */
+:root{color-scheme:dark;--bg:#111519;--card:#1A2027;--card2:#202832;--line:#2C3540;--ink:#F3EFE4;--mute:#9AA3AE;--y:#F2B705;--ok:#4ADE80;--warn:#FBBF24;--bad:#FB7185;--g:#5AB0F0;--m:#A39BFF;--t:#2FD4C0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:24px max(3vw,16px) 56px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;color:var(--y)}
+.brand small{font-size:13px;font-weight:500;color:var(--mute)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:10px 16px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}
+nav a.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--y)}
+.sim{margin-left:auto;font-size:12px;color:var(--mute);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+.bar{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin:24px 0 18px}
+h1{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);font-size:14px;margin-top:6px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:none;color:var(--mute);font:600 14px Manrope,sans-serif;cursor:pointer}
+.seg button.on{background:var(--y);color:#1F2933}
+.seg button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 8px;display:flex;flex-direction:column;gap:4px}
+.k.main{background:var(--y);color:#1F2933;border-color:var(--y)}
+.k .lb{font-size:13px;font-weight:600;color:var(--mute)}.k.main .lb{color:#4A4126}
+.k .v{font-size:clamp(26px,2.6vw,32px);font-weight:800;letter-spacing:-.5px;white-space:nowrap}
+.k .row{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600}
+.pg{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.k.main .pg{background:#C99A00}
+.pg i{display:block;height:100%;background:var(--ink);border-radius:3px}.k.main .pg i{background:#1F2933}
+.spark{height:46px;margin:0 -8px}
+.up{color:var(--ok)}.dn{color:var(--bad)}.k.main .up{color:#14532D}.k.main .dn{color:#7F1D1D}
+.sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:14px}
+.s{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.s .lb{font-size:12px;color:var(--mute);font-weight:600}.s .v{font-size:24px;font-weight:800;white-space:nowrap}
+.s .m{font-size:12px;font-weight:600;margin-top:2px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.tok{background:#14532D;color:#BBF7D0}.twarn{background:#5B4300;color:#FDE68A}.tbad{background:#5F1D2B;color:#FECDD3}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--mute)}.chip b{color:var(--ink)}
+h2{font-size:18px;margin:34px 0 12px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin:0;font-size:15px;font-weight:700}.card .h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}
+.card .note{font-size:12px;color:var(--mute);margin-top:2px}
+.ch{height:320px}
+.mini{display:flex;gap:4px}.mini button{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--mute);font:600 12px Manrope,sans-serif;cursor:pointer}.mini button.on{border-color:var(--y);color:var(--y)}
+.fun{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:14px}
+.fr{display:grid;grid-template-columns:110px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
+.fr .tr{height:22px;background:var(--card2);border-radius:6px}.fr .tr i{display:block;height:100%;border-radius:6px}
+.fr .n{text-align:right;font-weight:700;white-space:nowrap}.fr .r{grid-column:2/4;font-size:11px;color:var(--mute);margin-top:-6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin:-4px 0 18px}
+.diag{margin-top:14px;background:linear-gradient(0deg,var(--card),var(--card));border:1px solid #4A3E14;border-radius:16px;padding:18px 20px}
+.diag .t{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:15px}.diag .t span{font-size:12px;font-weight:600;color:var(--mute)}
+.diag ul{margin:10px 0 0;padding-left:20px}.diag li{margin:6px 0;max-width:110ch}.diag b{color:var(--y)}
+.skan{margin-top:14px;background:var(--card);border:1px dashed #5AB0F0;border-radius:16px;padding:16px 20px;font-size:14px}
+.skan b{color:#5AB0F0}.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;font-size:12px;color:var(--mute)}.tl div{background:var(--card2);border-radius:10px;padding:10px}.tl strong{display:block;color:var(--ink);font-size:13px}
+.scroll{overflow-x:auto}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);font-weight:600}.fl select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 14px Manrope,sans-serif;min-width:200px}
+.tb tr.cp{cursor:pointer}.tb tr.cp:hover td{background:#1E252D}.tb tr.gr td{background:#161B21;font-size:12px;color:#C9CED4}.tb tr.gr td:first-child{padding-left:32px}
+.car{display:inline-block;width:14px;color:var(--mute)}
+.lbB{background:#14532D;color:#BBF7D0}.lbG{background:#1E3A5F;color:#BFDBFE}.lbL{background:#5F1D2B;color:#FECDD3}.lbA{background:#2C3540;color:#C9CED4}
+.tb{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;min-width:980px}
+.tb th{font-size:11px;color:var(--mute);font-weight:700;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb td{padding:11px 12px;text-align:right;border-bottom:1px solid #232B34;white-space:nowrap}
+.tb th:first-child,.tb td:first-child{text-align:left}.tb tr.x td{white-space:normal;text-align:left;color:var(--ink);background:#161B21;font-size:13px;line-height:1.6}
+.tb .nm b{display:block;font-size:13px}.tb .nm span{font-size:11px;color:var(--mute)}
+.ib{display:flex;align-items:center;gap:8px;justify-content:flex-end}.ib i{display:block;height:6px;border-radius:3px;background:var(--y);opacity:.8}
+.sel{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px}.sE{background:#14532D;color:#BBF7D0}.sO{background:#5B4300;color:#FDE68A}.sP{background:#5F1D2B;color:#FECDD3}
+.xb{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:600 12px Manrope,sans-serif;cursor:pointer}.xb:hover,.xb[aria-expanded=true]{border-color:var(--y);color:var(--y)}
+.crs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.cr{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.th{aspect-ratio:16/10;position:relative;padding:14px;display:flex;flex-direction:column;justify-content:space-between;background:#1F2933}
+.th .f{align-self:flex-start;font-size:11px;font-weight:800;background:rgba(17,21,25,.75);color:var(--ink);padding:3px 8px;border-radius:999px}
+.th p{margin:0;font-weight:800;font-size:16px;line-height:1.2;color:#1F2933;max-width:90%}
+.th .al{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;background:#5F1D2B;color:#FECDD3;padding:3px 8px;border-radius:999px}
+.cb{padding:12px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;font-size:12px}
+.cb div span{display:block;color:var(--mute);font-size:11px}.cb div b{font-size:14px}
+.cn{padding:0 14px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+foot,.foot{display:block;margin-top:32px;font-size:12px;color:var(--mute)}
+@media(max-width:600px){.ch{height:260px}.sim{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 44 44" aria-hidden="true"><g fill="#F2B705"><circle cx="22" cy="13" r="6"/><circle cx="30.5" cy="19.5" r="6"/><circle cx="27.3" cy="29.5" r="6"/><circle cx="16.7" cy="29.5" r="6"/><circle cx="13.5" cy="19.5" r="6"/></g><circle cx="22" cy="22" r="3.5" fill="#111519"/></svg>ipê <small>Aquisição</small></div>
+<nav aria-label="Abas"><a href="#visao" id="nVisao" class="on">Visão geral</a><a href="#canais" id="nCanais">Canais</a><a href="#assets" id="nAssets">Assets</a><a href="#visao" title="Em breve">Sobre o projeto</a></nav>
+<span class="sim">Dados simulados</span>
+</header>
+<div class="bar">
+<div><h1 id="title">Carregando o período…</h1><div class="sub" id="sub"></div></div>
+<div class="seg" role="group" aria-label="Período" id="perSeg"><button data-d="7">7 dias</button><button data-d="30" class="on">30 dias</button><button data-d="90">90 dias</button></div>
+</div>
+<div id="vVisao">
+<section class="hero" id="hero"></section>
+<section class="sec" id="sec"></section>
+<div class="chips" id="chips"></div>
+
+<h2>Realizado x meta</h2>
+<div class="grid">
+<div class="card"><div class="h"><div><h3>Acumulado no período</h3><div class="note">Linha cheia = realizado · tracejada = ritmo da meta</div></div><div class="mini" id="accSw"><button data-k="contas" class="on">Contas</button><button data-k="dep">1º depósitos</button><button data-k="rec">Receita</button></div></div><div class="ch" id="cAcc"></div></div>
+<div class="card"><div class="h"><div><h3>Contas abertas e 1º depósitos por dia</h3><div class="note">Barras = contas · linha = 1º depósitos · tracejado = meta diária de contas</div></div></div><div class="ch" id="cDay"></div></div>
+</div>
+
+<h2>Receita e retorno</h2>
+<div class="grid">
+<div class="card"><div class="h"><div><h3>Investimento x receita gerada por semana</h3><div class="note">Receita dos clientes nos primeiros 30 dias · linha = ROAS</div></div></div><div class="ch" id="cRev"></div></div>
+<div class="card"><div class="h"><div><h3>Eficiência por canal</h3><div class="note">Bolha = investimento · quadrante amarelo = CAC na meta e pLTV/CAC acima de 1,25</div></div></div><div class="ch" id="cEff"></div></div>
+</div>
+
+<h2>Canais e jornadas</h2>
+<div class="grid">
+<div class="card"><h3>Participação de cada canal</h3><div class="note">O Google leva 45% da verba e entrega mais da metade das contas</div><div class="ch" id="cMix" style="height:240px"></div></div>
+<div class="card"><h3>Funil: app x web</h3><div class="note">Do clique ao 1º depósito, no período</div><div class="fun" id="fun"></div></div>
+</div>
+</div>
+<div id="vCanais" hidden>
+<div class="ctl">
+<div class="seg" role="group" aria-label="Canal" id="chSeg"><button data-c="Google" class="on">Google</button><button data-c="Meta">Meta</button><button data-c="TikTok">TikTok</button></div>
+<div class="seg" role="group" aria-label="Sistema" id="osSeg"><button data-o="Todos" class="on">Todos</button><button data-o="iOS">iOS</button><button data-o="Android">Android</button><button data-o="Web">Web</button></div>
+</div>
+<section class="sec" id="cKpi" style="margin-top:0"></section>
+<div class="diag" id="diag"></div>
+<div id="skan" hidden class="skan"></div>
+<h2>Campanhas</h2>
+<div class="card" style="padding:6px 6px 2px"><div class="scroll"><table class="tb" id="camp"></table></div></div>
+<div id="kwWrap" hidden><h2>Palavras-chave do Search (top 10)</h2>
+<div class="card" style="padding:6px 6px 2px"><div class="scroll"><table class="tb" id="kw"></table></div></div></div>
+<h2>Evolução</h2>
+<div class="card"><div class="h"><div><h3>CAC diário do canal x meta</h3><div class="note">Barras = investimento · linha = CAC · tracejado = meta de R$ 25</div></div></div><div class="ch" id="cCac"></div></div>
+</div>
+<div id="vAssets" hidden>
+<div class="ctl">
+<div class="seg" role="group" aria-label="Canal" id="asSeg"><button data-c="Google" class="on">Google</button><button data-c="Meta">Meta</button><button data-c="TikTok">TikTok</button></div>
+<label class="fl">Campanha<select id="asCamp"></select></label>
+<label class="fl">Formato<select id="asFmt"></select></label>
+<div class="seg" role="group" aria-label="Visualização" id="viewSeg"><button data-v="cards" class="on">Cartões</button><button data-v="list">Lista</button></div>
+</div>
+<div id="gNote" class="skan" hidden></div>
+<div id="asOut" style="margin-top:14px"></div>
+<div class="card" id="retCard" style="margin-top:14px"><div class="h"><div><h3>Retenção dos vídeos</h3><div class="note">% de quem começou a assistir que chegou a cada ponto do vídeo</div></div></div><div class="ch" id="cRet"></div></div>
+</div>
+<span class="foot">Ipê é uma fintech fictícia. Todos os números são simulados, com semente fixa, para fins de portfólio. Fonte dos dados: MMP (simulado).</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"></script>
+<script>
+{
+// ---------- dados simulados (semente fixa) ----------
+let seed=42;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const nz=a=>1+(rnd()*2-1)*a;
+const CH=[
+ {id:'Google',c:'#5AB0F0',share:.45,web:1/3,cac:21.8,dep:.52,rpd:21,cpi:8.4,pl:35.3},
+ {id:'Meta',c:'#A39BFF',share:.35,web:1/7,cac:28.2,dep:.50,rpd:19,cpi:10.8,pl:36.9},
+ {id:'TikTok',c:'#2FD4C0',share:.20,web:0,cac:27,dep:.40,rpd:14,cpi:7.25,pl:29.6}];
+const N=180,END=new Date(2026,11,9),days=[];
+for(let i=N-1;i>=0;i--){const d=new Date(END);d.setDate(END.getDate()-i);const wk=d.getDay()===0||d.getDay()===6;const row={d,ch:{}};
+ CH.forEach(c=>{const sp=33333*c.share*nz(.05);let cac=c.cac*nz(.07)*(wk?1.25:1);
+  if(c.id==='TikTok'&&i<21)cac*=1+(21-i)*.012; if(c.id==='Google'&&i<30)cac*=.97;
+  const contas=sp/cac,dep=contas*c.dep*nz(.06),app=sp*(1-c.web);
+  row.ch[c.id]={sp,contas,dep,rec:dep*c.rpd*nz(.08),inst:app/(c.cpi*nz(.05)),pl:contas*c.pl,appC:contas*(1-c.web*1.15),webC:contas*c.web*1.15}});
+ days.push(row)}
+const META={contas:40000/30,dep:20000/30,rec:400000/30,sp:1e6/30,cac:25,cpd:50};
+// ---------- formatação ----------
+const br=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mil=v=>v>=1e6?br(v/1e6,2)+' mi':v>=1e3?br(v/1e3,1)+' mil':br(v);
+const R=v=>'R$ '+mil(v),R2=v=>'R$ '+br(v,2);
+const dd=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+const sum=(rows,f)=>rows.reduce((a,r)=>a+CH.reduce((b,c)=>b+f(r.ch[c.id],c),0),0);
+const tot=rows=>({sp:sum(rows,x=>x.sp),contas:sum(rows,x=>x.contas),dep:sum(rows,x=>x.dep),rec:sum(rows,x=>x.rec),inst:sum(rows,x=>x.inst),pl:sum(rows,x=>x.pl)});
+const daily=(rows,k)=>rows.map(r=>CH.reduce((a,c)=>a+r.ch[c.id][k],0));
+const delta=(a,b)=>{const p=(a/b-1)*100;return {t:(p>=0?'+':'')+br(p,1)+'%',up:p>=0}};
+const charts={};const mk=id=>charts[id]||(charts[id]=echarts.init(document.getElementById(id),null,{renderer:'svg'}));
+const AX={axisLine:{lineStyle:{color:'#2C3540'}},axisLabel:{color:'#9AA3AE',fontFamily:'Manrope'},splitLine:{lineStyle:{color:'#232B34'}}};
+const TT={trigger:'axis',backgroundColor:'#202832',borderColor:'#2C3540',textStyle:{color:'#F3EFE4',fontFamily:'Manrope'}};
+let P=30,accK='contas';
+function render(){
+ const rows=days.slice(-P),prev=days.slice(-2*P,-P),T=tot(rows),Pv=tot(prev),k=P/30;
+ const cac=T.sp/T.contas,cpd=T.sp/T.dep,act=T.dep/T.contas,roas=T.rec/T.sp,plc=T.pl/T.sp;
+ document.getElementById('title').textContent=(T.contas>=META.contas*P?'Meta de contas batida':'Contas '+br((1-T.contas/(META.contas*P))*100,0)+'% abaixo da meta')+', com CAC de '+R2(cac);
+ document.getElementById('sub').textContent=dd(rows[0].d)+' a '+dd(rows[P-1].d)+'/2026 · comparação com os '+P+' dias anteriores';
+ const hero=[
+  {lb:'Contas abertas',v:mil(T.contas),m:META.contas*P,real:T.contas,d:delta(T.contas,Pv.contas),k:'contas',main:1},
+  {lb:'1º depósitos (ativação)',v:mil(T.dep),m:META.dep*P,real:T.dep,d:delta(T.dep,Pv.dep),k:'dep'},
+  {lb:'Receita gerada',v:R(T.rec),m:META.rec*P,real:T.rec,d:delta(T.rec,Pv.rec),k:'rec'},
+  {lb:'Investimento',v:R(T.sp),m:META.sp*P,real:T.sp,d:delta(T.sp,Pv.sp),k:'sp'}];
+ document.getElementById('hero').innerHTML=hero.map((h,i)=>`<div class="k${h.main?' main':''}"><span class="lb">${h.lb}</span><span class="v">${h.v}</span><div class="row"><span>${br(h.real/h.m*100,0)}% da meta (${h.k==='rec'||h.k==='sp'?R(h.m):mil(h.m)})</span><span class="${h.d.up?'up':'dn'}">${h.d.t}</span></div><div class="pg"><i style="width:${Math.min(100,h.real/h.m*100)}%"></i></div><div class="spark" id="sp${i}"></div></div>`).join('');
+ hero.forEach((h,i)=>{const c=echarts.init(document.getElementById('sp'+i),null,{renderer:'svg'});const col=h.main?'#1F2933':'#F2B705';
+  c.setOption({grid:{left:8,right:8,top:6,bottom:4},xAxis:{type:'category',show:false,data:rows.map(r=>dd(r.d))},yAxis:{type:'value',show:false,scale:true},
+  series:[{type:'line',data:daily(rows,h.k),smooth:true,symbol:'none',lineStyle:{width:2,color:col},areaStyle:{color:col,opacity:.12}}]})});
+ // distância da meta: lowBetter = menor é melhor (custos)
+ const gap=(v,meta,lowBetter,pp)=>{const d=pp?(v-meta)*100:(v/meta-1)*100,good=lowBetter?d<=0:d>=0,a=Math.abs(d);
+  const txt=a<0.05?'na meta':br(a,1)+(pp?' p.p. ':'% ')+(d>0?'acima':'abaixo');
+  return `<span class="tag ${good?'tok':a<3?'twarn':'tbad'}">${txt}</span>`};
+ const plTag=plc>=1.25&&plc<=1.5?'<span class="tag tok">dentro da faixa</span>':gap(plc,plc<1.25?1.25:1.5,false);
+ document.getElementById('sec').innerHTML=[
+  ['CAC (custo por conta)',R2(cac),'Meta R$ 25,00 '+gap(cac,25,true)],
+  ['Custo por 1º depósito',R2(cpd),'Meta R$ 50,00 '+gap(cpd,50,true)],
+  ['Ativação (conta → 1º depósito)',br(act*100,1)+'%','Meta 50% '+gap(act,.5,false,true)],
+  ['ROAS em 30 dias',br(roas,2)+'x','Receita ÷ investimento'],
+  ['pLTV/CAC (180 dias)',br(plc,2),'Meta 1,25 a 1,5 '+plTag]]
+  .map(s=>`<div class="s"><div class="lb">${s[0]}</div><div class="v">${s[1]}</div><div class="m" style="color:#9AA3AE">${s[2]}</div></div>`).join('');
+ // destaques (fatos, sem recomendação)
+ const byCh=CH.map(c=>{const sp=rows.reduce((a,r)=>a+r.ch[c.id].sp,0),ct=rows.reduce((a,r)=>a+r.ch[c.id].contas,0),pl=rows.reduce((a,r)=>a+r.ch[c.id].pl,0),rec=rows.reduce((a,r)=>a+r.ch[c.id].rec,0);return {...c,sp,ct,cac:sp/ct,plc:pl/sp,rec}});
+ const best=[...byCh].sort((a,b)=>a.cac-b.cac)[0];
+ const wdN=['dom','seg','ter','qua','qui','sex','sáb'],wd=Array(7).fill(0),wc=Array(7).fill(0);rows.forEach((r,i)=>{wd[r.d.getDay()]+=daily([r],'contas')[0];wc[r.d.getDay()]++});
+ const bestD=wd.map((v,i)=>v/(wc[i]||1)).reduce((b,v,i,a)=>v>a[b]?i:b,0);
+ const tk=byCh.find(c=>c.id==='TikTok'),tkPrev=prev.reduce((a,r)=>a+r.ch.TikTok.sp,0)/prev.reduce((a,r)=>a+r.ch.TikTok.contas,0);
+ document.getElementById('chips').innerHTML=[
+  `Canal mais eficiente: <b>${best.id}</b> (CAC ${R2(best.cac)})`,
+  `CAC do TikTok: <b>${delta(tk.cac,tkPrev).t}</b> vs. período anterior`,
+  `Melhor dia da semana: <b>${wdN[bestD]}</b>`,
+  `Fins de semana: <b>~22% menos contas</b>`].map(t=>`<span class="chip">${t}</span>`).join('');
+ // acumulado
+ const accMap={contas:{k:'contas',m:META.contas,f:mil},dep:{k:'dep',m:META.dep,f:mil},rec:{k:'rec',m:META.rec,f:R}};const A=accMap[accK];
+ let s=0;const acc=daily(rows,A.k).map(v=>s+=v),goal=rows.map((r,i)=>A.m*(i+1));
+ mk('cAcc').setOption({grid:{left:56,right:16,top:28,bottom:30},tooltip:{...TT,valueFormatter:v=>A.f(v)},legend:{top:0,right:0,textStyle:{color:'#9AA3AE'},data:['Realizado','Meta']},
+  xAxis:{type:'category',data:rows.map(r=>dd(r.d)),...AX,splitLine:{show:false}},yAxis:{type:'value',...AX,axisLabel:{...AX.axisLabel,formatter:v=>A.f(v)}},
+  series:[{name:'Realizado',type:'line',data:acc,symbol:'none',itemStyle:{color:'#F2B705'},lineStyle:{width:3,color:'#F2B705'},areaStyle:{color:'#F2B705',opacity:.08}},{name:'Meta',type:'line',data:goal,symbol:'none',itemStyle:{color:'#9AA3AE'},lineStyle:{width:2,type:'dashed',color:'#9AA3AE'}}]},true);
+ // diário
+ mk('cDay').setOption({grid:{left:48,right:16,top:28,bottom:30},tooltip:{...TT,valueFormatter:v=>br(v)},legend:{top:0,right:0,textStyle:{color:'#9AA3AE'},data:['Contas abertas','1º depósitos']},
+  xAxis:{type:'category',data:rows.map(r=>dd(r.d)),...AX,splitLine:{show:false}},yAxis:{type:'value',...AX},
+  series:[{name:'Contas abertas',type:'bar',data:daily(rows,'contas').map(Math.round),itemStyle:{color:'#3A4654',borderRadius:[3,3,0,0]},emphasis:{itemStyle:{color:'#F2B705'}},
+   markLine:{symbol:'none',label:{color:'#F2B705',position:'insideEndTop',formatter:'Meta '+br(META.contas)},lineStyle:{color:'#F2B705',type:'dashed'},data:[{yAxis:Math.round(META.contas)}]}},
+   {name:'1º depósitos',type:'line',data:daily(rows,'dep').map(Math.round),symbol:'none',smooth:true,itemStyle:{color:'#4ADE80'},lineStyle:{width:2.5,color:'#4ADE80'}}]},true);
+ // receita semanal
+ const wk=[];for(let i=rows.length-7;i>=0;i-=7){const w=rows.slice(i,i+7);wk.unshift({l:dd(w[0].d),sp:daily(w,'sp').reduce((a,b)=>a+b,0),rec:daily(w,'rec').reduce((a,b)=>a+b,0)})}
+ mk('cRev').setOption({grid:{left:76,right:48,top:28,bottom:30},tooltip:{...TT},legend:{top:0,right:0,textStyle:{color:'#9AA3AE'},data:['Investimento','Receita','ROAS']},
+  xAxis:{type:'category',data:wk.map(w=>'sem. '+w.l),...AX,splitLine:{show:false}},
+  yAxis:[{type:'value',...AX,axisLabel:{...AX.axisLabel,formatter:v=>'R$ '+mil(v)}},{type:'value',...AX,splitLine:{show:false},axisLabel:{...AX.axisLabel,formatter:v=>br(v,2)+'x'}}],
+  series:[{name:'Investimento',type:'bar',data:wk.map(w=>Math.round(w.sp)),itemStyle:{color:'#3A4654',borderRadius:[3,3,0,0]},tooltip:{valueFormatter:v=>R(v)}},
+   {name:'Receita',type:'bar',data:wk.map(w=>Math.round(w.rec)),itemStyle:{color:'#F2B705',borderRadius:[3,3,0,0]},tooltip:{valueFormatter:v=>R(v)}},
+   {name:'ROAS',type:'line',yAxisIndex:1,data:wk.map(w=>+(w.rec/w.sp).toFixed(2)),lineStyle:{color:'#4ADE80',width:2},itemStyle:{color:'#4ADE80'},tooltip:{valueFormatter:v=>br(v,2)+'x'}}]},true);
+ // eficiência
+ mk('cEff').setOption({grid:{left:56,right:40,top:40,bottom:44},tooltip:{trigger:'item',backgroundColor:'#202832',borderColor:'#2C3540',textStyle:{color:'#F3EFE4'},formatter:p=>`<b>${p.data[3]}</b><br>CAC ${R2(p.data[0])}<br>pLTV/CAC ${br(p.data[1],2)}<br>Investimento ${R(p.data[2])}`},
+  xAxis:{type:'value',name:'CAC (R$)',nameLocation:'middle',nameGap:28,nameTextStyle:{color:'#9AA3AE'},min:15,max:35,...AX},yAxis:{type:'value',name:'pLTV/CAC',nameTextStyle:{color:'#9AA3AE'},min:.6,max:2,...AX},
+  series:[{type:'scatter',data:byCh.map(c=>({value:[c.cac,c.plc,c.sp,c.id],itemStyle:{color:c.c,opacity:.85}})),symbolSize:d=>Math.sqrt(d[2])/(P/30)**.5/9,label:{show:true,formatter:p=>p.data.value[3],position:'right',color:'#F3EFE4',fontWeight:700},
+   markArea:{silent:true,itemStyle:{color:'rgba(242,183,5,.08)'},data:[[{coord:[15,1.25]},{coord:[25,2]}]]},
+   markLine:{silent:true,symbol:'none',lineStyle:{color:'#F2B705',type:'dashed'},label:{color:'#F2B705'},data:[{xAxis:25,label:{formatter:'meta CAC'}},{yAxis:1.25,label:{formatter:'1,25',position:'insideEndTop'}}]}}]},true);
+ // mix
+ const mix=[['Investimento','sp'],['Contas','ct'],['Receita','rec']];
+ mk('cMix').setOption({grid:{left:90,right:20,top:30,bottom:20},legend:{top:0,left:0,textStyle:{color:'#9AA3AE'}},tooltip:{trigger:'item',backgroundColor:'#202832',borderColor:'#2C3540',textStyle:{color:'#F3EFE4'},formatter:p=>`${p.seriesName} · ${p.name}: ${br(p.value,0)}%`},
+  xAxis:{type:'value',max:100,show:false},yAxis:{type:'category',data:mix.map(m=>m[0]),inverse:true,...AX,axisLine:{show:false},axisTick:{show:false}},
+  series:byCh.map(c=>({name:c.id,type:'bar',stack:'s',barWidth:26,itemStyle:{color:c.c},label:{show:true,color:'#111519',fontWeight:700,formatter:p=>br(p.value,0)+'%'},
+   data:mix.map(m=>+(c[m[1]]/byCh.reduce((a,x)=>a+x[m[1]],0)*100).toFixed(1))}))},true);
+ // funil
+ const appC=sum(rows,x=>x.appC),webC=sum(rows,x=>x.webC),appD=appC*.5,webD=webC*.46;
+ const F=(nm,col,st)=>`<div><b>${nm}</b>`+st.map((s,i)=>`<div class="fr"><span>${s[0]}</span><div class="tr"><i style="width:${Math.max(3,s[1]/st[0][1]*100)}%;background:${col}"></i></div><span class="n">${mil(s[1])}</span>${i?`<span class="r">${br(s[1]/st[i-1][1]*100,1)}% da etapa anterior</span>`:''}</div>`).join('')+'</div>';
+ document.getElementById('fun').innerHTML=F('App','#F2B705',[['Cliques',T.inst/.35],['Instalações',T.inst],['Contas',appC],['1º depósito',appD]])+F('Web','#5AB0F0',[['Cliques',webC/.09],['Visitas',webC/.1],['Contas',webC],['1º depósito',webD]]);
+}
+
+// ================= ABA CANAIS =================
+const CAMP={
+ Google:[['App · Instalação','Instalação','Android',.20,.95,0.36,1],['App · Instalação','Instalação','iOS',.10,1.25,0.45,1],['App · Conta aberta','Conta aberta','Android',.22,.85,0.46,1.12],['App · Conta aberta','Conta aberta','iOS',.09,1.1,0.52,1.1],['App · Reengajamento','Reengajamento','Android',.06,.7,0,1.05],['Search · Genérico','Conversão web','Web',.22,1.45,0,.92],['PMax · Conta digital','Conversão web','Web',.11,1.25,0,.95]],
+ Meta:[['Advantage+ App · Instalação','Instalação','Android',.25,.95,0.32,1],['Advantage+ App · Instalação','Instalação','iOS',.13,1.2,0.5,1],['App · Conta aberta','Conta aberta','Android',.24,.88,0.4,1.1],['App · Conta aberta','Conta aberta','iOS',.10,1.12,0.47,1.08],['App · Reengajamento','Reengajamento','Android',.12,.78,0,1.02],['Conversão no site','Conversão web','Web',.16,1.3,0,.9]],
+ TikTok:[['App · Instalação','Instalação','Android',.38,.92,0.2,.95],['App · Instalação','Instalação','iOS',.14,1.28,0.32,.95],['App · Conta aberta','Conta aberta','Android',.34,.9,0.26,1.05],['App · Conta aberta','Conta aberta','iOS',.14,1.2,0.34,1]]};
+const CR={
+ Google:[['Vídeo','Abra sua conta em 5 minutos',38,2.1,1.9,.62,[100,71,52,38,27],.92],['Imagem','Cartão sem anuidade, pra sempre',45,2.6,1.2,0,null,1.02],['Vídeo','Pix grátis e rendendo',22,1.8,2.2,.58,[100,68,49,35,24],.95],['Texto Search','Conta digital grátis | Ipê',60,0,6.8,0,null,1.18],['Imagem','Seu dinheiro rende 100% do CDI',30,2.2,1.4,0,null,1.05]],
+ Meta:[['Vídeo UGC','"Abri minha conta no ônibus"',19,2.4,1.6,.41,[100,58,39,26,17],.9],['Carrossel','4 motivos para trocar de banco',33,3.1,1.1,0,null,1.08],['Vídeo','Cartão amarelo, anuidade zero',27,3.4,1.3,.33,[100,52,33,21,13],1.12],['Estático','Pix, cartão e rendimento num app só',41,3.8,.9,0,null,1.2],['Vídeo UGC','Testei o cartão sem anuidade',12,1.9,1.8,.44,[100,61,42,29,19],.88]],
+ TikTok:[['Vídeo UGC','Cartão sem anuidade (UGC)',24,4.3,.7,.29,[100,45,27,16,9],1.32],['Criador','3 apps que uso pra organizar grana',9,1.6,1.5,.47,[100,63,44,31,21],.86],['Vídeo','Rendendo enquanto você dorme',16,2.2,1.2,.38,[100,55,36,23,15],.97],['Criador','Reagindo ao meu extrato',6,1.3,1.7,.51,[100,66,47,33,23],.84]]};
+const PAL={Google:'#5AB0F0',Meta:'#A39BFF',TikTok:'#2FD4C0'};
+let CHS='Google',OS='Todos',open=-1,openG=-1;
+function renderC(){
+ const rows=days.slice(-P),prev=days.slice(-2*P,-P),c=CH.find(x=>x.id===CHS);
+ const S=k=>rows.reduce((a,r)=>a+r.ch[CHS][k],0),Sp=k=>prev.reduce((a,r)=>a+r.ch[CHS][k],0);
+ const sp=S('sp'),cacCh=sp/S('contas'),cacPrev=Sp('sp')/Sp('contas'),depR=S('dep')/S('contas'),plC=c.pl;
+ const webOk=CAMP[CHS].some(x=>x[2]==='Web');document.querySelector('#osSeg [data-o=Web]').hidden=!webOk;if(!webOk&&OS==='Web')OS='Todos';
+ document.querySelectorAll('#osSeg button').forEach(b=>b.classList.toggle('on',b.dataset.o===OS));
+ const camps=CAMP[CHS].map((k,i)=>{const csp=sp*k[3],cac=cacCh*k[4],ct=csp/cac,cpi=k[5]?cac*k[5]:0,inst=cpi?csp/cpi:0,dep=ct*depR*(k[6]),plc=plC*k[6]/cac;
+  const dec=plc>=1.45&&cac<=25?'E':plc<1.05||cac>32?'P':'O';return {i,nm:k[0],tp:k[1],os:k[2],sp:csp,cpi,inst,ct,cac,conv:inst?ct/inst:0,dep,plc,dec}});
+ const vis=camps.filter(x=>OS==='Todos'||x.os===OS);const T={sp:vis.reduce((a,x)=>a+x.sp,0),ct:vis.reduce((a,x)=>a+x.ct,0),inst:vis.reduce((a,x)=>a+x.inst,0),dep:vis.reduce((a,x)=>a+x.dep,0)};
+ const tcac=T.sp/T.ct,tpl=vis.reduce((a,x)=>a+x.plc*x.sp,0)/T.sp,appSp=vis.filter(x=>x.inst).reduce((a,x)=>a+x.sp,0);
+ const g=(v,m,low)=>{const d=(v/m-1)*100,good=low?d<=0:d>=0,a=Math.abs(d);return `<span class="tag ${good?'tok':a<3?'twarn':'tbad'}">${a<.05?'na meta':br(a,1)+'% '+(d>0?'acima':'abaixo')}</span>`};
+ const dC=delta(cacCh,cacPrev);
+ document.getElementById('title').textContent=`${CHS}${OS!=='Todos'?' · '+OS:''}: CAC de ${R2(tcac)}, ${tcac<=25?'dentro':'acima'} da meta de R$ 25`;
+ document.getElementById('sub').textContent=`${dd(rows[0].d)} a ${dd(rows[P-1].d)}/2026 · CAC do canal ${dC.t} vs. os ${P} dias anteriores`;
+ document.getElementById('cKpi').innerHTML=[
+  ['Investimento',R(T.sp),`${br(T.sp/(1e6*P/30)*100,0)}% da verba total`],
+  ['Instalações',T.inst?mil(T.inst):'—',T.inst?'CPI '+R2(appSp/T.inst):'Só web neste filtro'],
+  ['Contas abertas',mil(T.ct),T.inst?br(vis.filter(x=>x.inst).reduce((a,x)=>a+x.ct,0)/T.inst*100,0)+'% das instalações (campanhas de app)':'Abertas no site'],
+  ['CAC',R2(tcac),'Meta R$ 25,00 '+g(tcac,25,true)],
+  ['1º depósitos',mil(T.dep),'Custo '+R2(T.sp/T.dep)+' '+g(T.sp/T.dep,50,true)],
+  ['pLTV/CAC',br(tpl,2),'Meta 1,25 a 1,5 '+(tpl>=1.25&&tpl<=1.5?'<span class="tag tok">dentro da faixa</span>':g(tpl,tpl<1.25?1.25:1.5,false))]]
+  .map(k=>`<div class="s"><div class="lb">${k[0]}</div><div class="v">${k[1]}</div><div class="m" style="color:#9AA3AE">${k[2]}</div></div>`).join('');
+ // diagnóstico (texto de exemplo; na versão final o Claude escreve a partir dos dados)
+ const best=[...vis].sort((a,b)=>b.plc-a.plc)[0],worst=[...vis].sort((a,b)=>a.plc-b.plc)[0],tired=CR[CHS].filter(x=>x[3]>=3.5);
+ const D=[`<b>Escalar:</b> "${best.nm} · ${best.os}" tem o melhor pLTV/CAC (${br(best.plc,2)}) com CAC de ${R2(best.cac)}. Dá para subir a verba em 10% a 15% e acompanhar o CPI por 7 dias.`,
+  worst.dec==='E'?`<b>Monitorar:</b> todas as campanhas estão com retorno saudável; "${worst.nm} · ${worst.os}" é a mais fraca (pLTV/CAC ${br(worst.plc,2)}).`:`<b>${worst.dec==='P'?'Pausar':'Otimizar'}:</b> "${worst.nm} · ${worst.os}" tem pLTV/CAC de ${br(worst.plc,2)} e CAC ${br(Math.abs(worst.cac/25-1)*100,0)}% ${worst.cac>25?'acima':'abaixo'} da meta. ${worst.dec==='P'?'Pausar e realocar a verba.':'Revisar público e evento de otimização.'}`,
+  tired.length?`<b>Trocar criativo:</b> "${tired[0][1]}" está há ${tired[0][2]} dias no ar, com frequência ${br(tired[0][3],1)} e CTR em queda. Sinal clássico de criativo cansado.`:`<b>Criativos:</b> nenhum criativo com sinal de cansaço (frequência abaixo de 3,5).`];
+ document.getElementById('diag').innerHTML=`<div class="t">Diagnóstico <span>Exemplo do texto que o Claude vai escrever a partir dos dados do período</span></div><ul>${D.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ // SKAN
+ const sk=document.getElementById('skan');sk.hidden=OS!=='iOS';
+ sk.innerHTML=`<b>Por que os números de iOS são diferentes:</b> no iOS, a maior parte dos resultados chega pelo SKAdNetwork (SKAN), o sistema de privacidade da Apple. Ele envia os dados com atraso, sem identificar o usuário e com detalhe limitado. Os últimos dias de iOS ainda vão crescer. <span style="color:#9AA3AE">(Detalhes das janelas a conferir na documentação da Apple.)</span>
+ <div class="tl"><div><strong>Dias 0 a 2</strong>Instalação e primeiros eventos ainda chegando</div><div><strong>Dias 3 a 7</strong>Maior parte das conversões já reportada</div><div><strong>Depois de 7 dias</strong>Leitura confiável para decidir</div></div>`;
+ // tabela de campanhas (clique abre os grupos de anúncios)
+ const mx=Math.max(...vis.map(x=>x.sp)),SEL={E:['sE','Escalar'],O:['sO','Otimizar'],P:['sP','Pausar']};
+ const FQ={Meta:[2.4,2.9,2.2,2.6,3.4,2.1],TikTok:[3.1,3.6,2.8,3.3]};
+ const GRP={Google:[['Público amplo',.55,1],['Sinais: finanças pessoais',.45,.92]],Meta:[['Advantage+ público',.5,1],['Semelhante 1% depositantes',.3,.88],['Interesse: finanças pessoais',.2,1.15]],TikTok:[['Amplo 18 a 34 anos',.6,1.04],['Interesse: finanças e investimentos',.4,.93]]};
+ const ex=x=>`"${x.nm} · ${x.os}": investiu ${R(x.sp)} e abriu ${mil(x.ct)} contas, CAC de ${R2(x.cac)} (${br(Math.abs(x.cac/25-1)*100,0)}% ${x.cac>25?'acima':'abaixo'} da meta). ${x.inst?`Das instalações, ${br(x.conv*100,0)}% viraram conta${x.os==='iOS'?', número que ainda deve subir com os dados atrasados do SKAN':''}. `:''}O pLTV/CAC de ${br(x.plc,2)} ${x.plc>=1.25?'mostra que o cliente se paga no prazo esperado':'indica que o cliente traz menos valor do que custa'}. ${x.dec==='E'?'Sugestão: aumentar a verba aos poucos.':x.dec==='P'?'Sugestão: pausar e mover a verba para a melhor campanha do canal.':'Sugestão: testar novo público ou novos criativos antes de mexer na verba.'}`;
+ const fq=x=>FQ[CHS]?br(FQ[CHS][x.i],1):'—';
+ const grows=x=>(CHS==='Google'&&x.os==='Web'?[['Grupo · '+(x.nm.startsWith('Search')?'Conta digital grátis':'Grupo de recursos principal'),1,1]]:GRP[CHS]).map(g=>{const sp=x.sp*g[1],cac=x.cac*g[2];return `<tr class="gr"><td>↳ ${g[0]}</td><td>${R(sp)}</td><td>${x.cpi?R2(x.cpi*g[2]):'—'}</td><td>${x.inst?mil(sp/(x.cpi*g[2])):'—'}</td><td>${mil(sp/cac)}</td><td>${x.inst?br(x.conv*100,0)+'%':'—'}</td><td>${R2(cac)}</td><td>${FQ[CHS]?br(FQ[CHS][x.i]*(g[2]>1?1.1:.95),1):'—'}</td><td>${br(x.plc/g[2],2)}</td><td></td><td></td></tr>`}).join('');
+ document.getElementById('camp').innerHTML=`<thead><tr><th>Campanha</th><th>Investimento</th><th>CPI</th><th>Instalações</th><th>Contas</th><th>Inst. → conta</th><th>CAC</th><th title="Média de vezes que a mesma pessoa viu o anúncio">Frequência</th><th>pLTV/CAC</th><th style="text-align:center">Decisão</th><th style="text-align:center">Diagnóstico</th></tr></thead><tbody>`+
+  vis.map(x=>`<tr class="cp" data-g="${x.i}"><td class="nm"><b><span class="car">${openG===x.i?'▾':'▸'}</span>${x.nm}</b><span>${x.tp} · ${x.os}</span></td><td><div class="ib"><i style="width:${x.sp/mx*60}px"></i>${R(x.sp)}</div></td><td>${x.cpi?R2(x.cpi):'—'}</td><td>${x.inst?mil(x.inst):'—'}</td><td>${mil(x.ct)}</td><td>${x.inst?br(x.conv*100,0)+'%':'—'}</td><td style="color:${x.cac>25?'#FB7185':'#4ADE80'}">${R2(x.cac)}</td><td>${fq(x)}</td><td>${br(x.plc,2)}</td><td style="text-align:center"><span class="sel ${SEL[x.dec][0]}">${SEL[x.dec][1]}</span></td><td style="text-align:center"><button class="xb" data-i="${x.i}" aria-expanded="${open===x.i}">Explicar</button></td></tr>${openG===x.i?grows(x):''}${open===x.i?`<tr class="x"><td colspan="11">${ex(x)}</td></tr>`:''}`).join('')+'</tbody>'+(CHS==='Google'?'<caption style="caption-side:bottom;text-align:left;font-size:11px;color:#9AA3AE;padding:8px 12px">Frequência: o Google não informa esse número da mesma forma para App, PMax e Search. Clique numa campanha para ver os grupos.</caption>':'<caption style="caption-side:bottom;text-align:left;font-size:11px;color:#9AA3AE;padding:8px 12px">Clique numa campanha para ver os grupos de anúncios.</caption>');
+ document.querySelectorAll('.xb').forEach(b=>b.onclick=e=>{e.stopPropagation();open=open===+b.dataset.i?-1:+b.dataset.i;renderC()});
+ document.querySelectorAll('tr.cp').forEach(r=>r.onclick=()=>{openG=openG===+r.dataset.g?-1:+r.dataset.g;renderC()});
+ // palavras-chave (Google + Web)
+ const kwOn=CHS==='Google'&&OS==='Web';document.getElementById('kwWrap').hidden=!kwOn;
+ if(kwOn){const sc=vis.find(x=>x.nm.startsWith('Search'));const KW=[['conta digital',.2,1.9,6.1,.95],['conta digital gratuita',.14,1.7,7.4,.86],['abrir conta online',.12,2.1,5.2,.98],['cartão sem anuidade',.12,2.6,4.8,1.12],['banco digital',.1,2.3,4.1,1.05],['conta corrente gratuita',.08,1.8,6.6,.9],['melhor conta digital',.07,2.4,3.9,1.18],['abrir conta pelo celular',.06,1.9,5.8,.93],['cartão de crédito fácil',.05,3.1,3.2,1.4],['conta que rende',.06,2.2,4.4,1.02]];
+  document.getElementById('kw').innerHTML='<thead><tr><th>Palavra-chave</th><th>Investimento</th><th>CPC</th><th>CTR</th><th>Contas</th><th>CAC</th></tr></thead><tbody>'+KW.map(k=>{const sp=sc.sp*k[1],cac=sc.cac*k[4];return `<tr><td><b>${k[0]}</b></td><td>${R(sp)}</td><td>${R2(k[2])}</td><td>${br(k[3],1)}%</td><td>${mil(sp/cac)}</td><td style="color:${cac>25?'#FB7185':'#4ADE80'}">${R2(cac)}</td></tr>`}).join('')+'</tbody>'}
+ // CAC diário
+ const dc=rows.map(r=>r.ch[CHS].sp/r.ch[CHS].contas);
+ mk('cCac').setOption({grid:{left:64,right:48,top:28,bottom:30},tooltip:{...TT},legend:{top:0,right:0,textStyle:{color:'#9AA3AE'},data:['Investimento','CAC']},
+  xAxis:{type:'category',data:rows.map(r=>dd(r.d)),...AX,splitLine:{show:false}},
+  yAxis:[{type:'value',...AX,axisLabel:{...AX.axisLabel,formatter:v=>'R$ '+mil(v)}},{type:'value',...AX,splitLine:{show:false},min:10,axisLabel:{...AX.axisLabel,formatter:v=>'R$ '+v}}],
+  series:[{name:'Investimento',type:'bar',data:rows.map(r=>Math.round(r.ch[CHS].sp)),itemStyle:{color:'#2C3540',borderRadius:[3,3,0,0]},tooltip:{valueFormatter:v=>R(v)}},
+   {name:'CAC',type:'line',yAxisIndex:1,data:dc.map(v=>+v.toFixed(2)),symbol:'none',smooth:true,itemStyle:{color:PAL[CHS]},lineStyle:{width:2.5,color:PAL[CHS]},tooltip:{valueFormatter:v=>R2(v)},
+    markLine:{symbol:'none',lineStyle:{color:'#F2B705',type:'dashed'},label:{color:'#F2B705',position:'insideEndTop',formatter:'Meta R$ 25'},data:[{yAxis:25}]}}]},true);
+}
+document.querySelectorAll('#chSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#chSeg button').forEach(x=>x.classList.toggle('on',x===b));CHS=b.dataset.c;open=-1;openG=-1;renderC()});
+document.querySelectorAll('#osSeg button').forEach(b=>b.onclick=()=>{OS=b.dataset.o;open=-1;openG=-1;renderC()});
+
+// ================= ABA ASSETS =================
+const CRC={Meta:[0,2,1,3,5],TikTok:[0,2,1,3]};
+const GA=[['App · Conta aberta','Vídeo','Abra sua conta em 5 minutos','Melhor',1.9],['App · Conta aberta','Vídeo','Pix grátis e rendendo','Bom',2.2],['App · Conta aberta','Imagem','Cartão sem anuidade, pra sempre','Bom',1.2],['App · Conta aberta','Título','Conta digital grátis','Melhor',2.4],['App · Conta aberta','Título','Seu dinheiro rende 100% do CDI','Bom',2.1],['App · Conta aberta','Descrição','Abra em minutos, sem tarifa e com cartão sem anuidade','Bom',1.8],['App · Instalação','Vídeo','Abra sua conta em 5 minutos','Bom',1.7],['App · Instalação','Imagem','Seu dinheiro rende 100% do CDI','Baixo',.8],['App · Instalação','Título','O banco que cabe no seu bolso','Baixo',.9],['App · Instalação','Título','Pix, cartão e rendimento','Bom',1.6],['PMax · Conta digital','Imagem','Cartão amarelo, anuidade zero','Melhor',1.4],['PMax · Conta digital','Título','Conta digital Ipê','Bom',1.3],['PMax · Conta digital','Descrição','Conta gratuita com cartão sem anuidade','Aprendendo',1.1],['Search · Genérico','Título','Conta Digital Grátis | Ipê','Melhor',6.8],['Search · Genérico','Título','Abra Sua Conta em 5 Minutos','Bom',5.9],['Search · Genérico','Descrição','Sem tarifas, Pix grátis e cartão sem anuidade.','Bom',5.1]];
+let ACH='Google',ACMP='Todas',AFMT='Todos',AV='cards';
+function renderA(){
+ const rows=days.slice(-P),c=CH.find(x=>x.id===ACH),cacCh=rows.reduce((a,r)=>a+r.ch[ACH].sp,0)/rows.reduce((a,r)=>a+r.ch[ACH].contas,0);
+ document.getElementById('title').textContent=ACH==='Google'?'Google: recursos com rótulo "Baixo" pedem troca':'Assets do '+ACH+': '+(CR[ACH].some(x=>x[3]>=3.5)?'há criativo cansado no ar':'nenhum criativo cansado');
+ document.getElementById('sub').textContent=dd(rows[0].d)+' a '+dd(rows[P-1].d)+'/2026 · filtre por campanha e formato';
+ let items;
+ if(ACH==='Google')items=GA.map(g=>({cmp:g[0],f:g[1],h:g[2],lb:g[3],ctr:g[4]}));
+ else items=CR[ACH].map((k,i)=>{const cp=CAMP[ACH][CRC[ACH][i]];const cac=cacCh*k[7];return {cmp:cp[0]+' · '+cp[2],f:k[0],h:k[1],d:k[2],fq:k[3],ctr:k[4],hook:k[5],ret:k[6],cac,dec:cac<=24?'E':cac>31?'P':'O'}});
+ const cmps=[...new Set(items.map(x=>x.cmp))],fmts=[...new Set(items.map(x=>x.f))];
+ if(!cmps.includes(ACMP))ACMP='Todas';if(!fmts.includes(AFMT))AFMT='Todos';
+ document.getElementById('asCamp').innerHTML=['Todas',...cmps].map(x=>`<option${x===ACMP?' selected':''}>${x}</option>`).join('');
+ document.getElementById('asFmt').innerHTML=['Todos',...fmts].map(x=>`<option${x===AFMT?' selected':''}>${x}</option>`).join('');
+ const vis=items.filter(x=>(ACMP==='Todas'||x.cmp===ACMP)&&(AFMT==='Todos'||x.f===AFMT));
+ const gn=document.getElementById('gNote');gn.hidden=ACH!=='Google';
+ gn.innerHTML='<b>Como o Google mostra os assets:</b> nas campanhas de App, PMax e Search, o Google monta os anúncios sozinho combinando recursos soltos (vídeos, imagens, títulos e descrições). Por isso não existe "o anúncio" com CAC próprio: cada recurso recebe um <b>rótulo de desempenho</b> relativo aos outros (nomes exatos a conferir na documentação do Google). Recursos "Baixo" são os candidatos a troca.';
+ const SEL={E:['sE','Escalar'],O:['sO','Otimizar'],P:['sP','Pausar']},LB={Melhor:'lbB',Bom:'lbG',Baixo:'lbL',Aprendendo:'lbA'},bgs=['#F2B705','#F3EFE4','#FFD54F','#E9E4D6','#F7C948'];
+ const out=document.getElementById('asOut');
+ if(ACH==='Google'){out.innerHTML=`<div class="card" style="padding:6px 6px 2px"><div class="scroll"><table class="tb" style="min-width:760px"><thead><tr><th>Recurso</th><th>Tipo</th><th>Campanha</th><th>CTR</th><th style="text-align:center">Rótulo do Google</th></tr></thead><tbody>${vis.map(x=>`<tr><td style="text-align:left;white-space:normal"><b>${x.h}</b></td><td style="text-align:left">${x.f}</td><td style="text-align:left">${x.cmp}</td><td>${br(x.ctr,1)}%</td><td style="text-align:center"><span class="sel ${LB[x.lb]}">${x.lb}</span></td></tr>`).join('')}</tbody></table></div></div>`}
+ else if(AV==='cards'){out.innerHTML='<div class="crs">'+vis.map((x,i)=>`<div class="cr"><div class="th" style="background:${bgs[i%5]}"><span class="f">${x.f}</span>${x.fq>=3.5?'<span class="al">Criativo cansado</span>':''}<p>${x.h}</p></div>
+ <div class="cb"><div><span>No ar</span><b>${x.d} dias</b></div><div><span>Frequência</span><b style="color:${x.fq>=3.5?'#FB7185':'inherit'}">${br(x.fq,1)}</b></div><div><span>CTR</span><b>${br(x.ctr,1)}%</b></div>
+ <div><span>CAC</span><b>${R2(x.cac)}</b></div><div><span>Hook rate</span><b>${x.hook?br(x.hook*100,0)+'%':'—'}</b></div><div><span>Até 100%</span><b>${x.ret?x.ret[4]+'%':'—'}</b></div></div>
+ <div class="cn"><span>${x.cmp}</span><span class="sel ${SEL[x.dec][0]}">${SEL[x.dec][1]}</span></div></div>`).join('')+'</div>'}
+ else{out.innerHTML=`<div class="card" style="padding:6px 6px 2px"><div class="scroll"><table class="tb"><thead><tr><th>Criativo</th><th>Formato</th><th>Campanha</th><th>No ar</th><th>Frequência</th><th>CTR</th><th>Hook rate</th><th>Até 100%</th><th>CAC</th><th style="text-align:center">Decisão</th></tr></thead><tbody>${vis.map(x=>`<tr><td><b>${x.h}</b>${x.fq>=3.5?' <span class="sel sP">cansado</span>':''}</td><td>${x.f}</td><td>${x.cmp}</td><td>${x.d} dias</td><td>${br(x.fq,1)}</td><td>${br(x.ctr,1)}%</td><td>${x.hook?br(x.hook*100,0)+'%':'—'}</td><td>${x.ret?x.ret[4]+'%':'—'}</td><td>${R2(x.cac)}</td><td style="text-align:center"><span class="sel ${SEL[x.dec][0]}">${SEL[x.dec][1]}</span></td></tr>`).join('')}</tbody></table></div></div>`}
+ document.getElementById('viewSeg').hidden=ACH==='Google';
+ const vids=ACH==='Google'?CR.Google.filter(x=>x[6]).map(x=>({h:x[1],ret:x[6]})):vis.filter(x=>x.ret);
+ document.getElementById('retCard').hidden=!vids.length;
+ if(vids.length)mk('cRet').setOption({grid:{left:48,right:24,top:36,bottom:30},tooltip:{...TT,valueFormatter:v=>v+'%'},legend:{top:0,left:0,type:'scroll',textStyle:{color:'#9AA3AE'}},
+  xAxis:{type:'category',data:['Início','25%','50%','75%','100%'],...AX,splitLine:{show:false}},yAxis:{type:'value',max:100,...AX,axisLabel:{...AX.axisLabel,formatter:v=>v+'%'}},
+  series:vids.map((v,i)=>({name:v.h.length>28?v.h.slice(0,27)+'…':v.h,type:'line',data:v.ret,smooth:true,symbolSize:6,itemStyle:{color:['#F2B705','#5AB0F0','#A39BFF','#2FD4C0','#FB7185'][i%5]},lineStyle:{width:2}}))},true);
+}
+document.querySelectorAll('#asSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#asSeg button').forEach(x=>x.classList.toggle('on',x===b));ACH=b.dataset.c;ACMP='Todas';AFMT='Todos';renderA()});
+document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#viewSeg button').forEach(x=>x.classList.toggle('on',x===b));AV=b.dataset.v;renderA()});
+document.getElementById('asCamp').onchange=e=>{ACMP=e.target.value;renderA()};
+document.getElementById('asFmt').onchange=e=>{AFMT=e.target.value;renderA()};
+function route(){const h=location.hash==='#canais'?'c':location.hash==='#assets'?'a':'v';
+ document.getElementById('vVisao').hidden=h!=='v';document.getElementById('vCanais').hidden=h!=='c';document.getElementById('vAssets').hidden=h!=='a';
+ document.getElementById('nVisao').classList.toggle('on',h==='v');document.getElementById('nCanais').classList.toggle('on',h==='c');document.getElementById('nAssets').classList.toggle('on',h==='a');
+ h==='c'?renderC():h==='a'?renderA():render();requestAnimationFrame(()=>Object.values(charts).forEach(x=>x.resize()))}
+window.addEventListener('hashchange',route);
+document.querySelectorAll('#perSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#perSeg button').forEach(x=>x.classList.toggle('on',x===b));P=+b.dataset.d;route()});
+document.querySelectorAll('#accSw button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#accSw button').forEach(x=>x.classList.toggle('on',x===b));accK=b.dataset.k;render()});
+route();
+const ro=new ResizeObserver(()=>Object.values(charts).forEach(c=>c.resize()));ro.observe(document.body);
+}
+</script>
+</body>
+</html>

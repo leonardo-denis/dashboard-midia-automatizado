@@ -1,0 +1,47 @@
+# Escopo do Projeto 1: dashboard de mídia paga com IA
+
+Documento de referência para o Claude Code. Decisões tomadas pelo Leo em 10/12/2026.
+Rascunho visual aprovado: `docs/rascunho-ipe.html` (abrir no navegador). Ele é a planta: a versão final deve manter o conteúdo e elevar o acabamento.
+
+## Produto
+- Fintech fictícia brasileira **Ipê** (nome provisório), banco digital, produto = **abertura de conta digital**, atrativo = cartão sem anuidade.
+- Marca: grafite #1F2933 (principal), amarelo-ipê #F2B705 (destaque), creme #FFF8E1. Dashboard em tema escuro grafite, amarelo só no que importa. Verde/vermelho reservados para status (Escalar/Pausar).
+- Público do dashboard: recrutadores e gestores/diretores de growth.
+- Tudo em português. README em português e inglês.
+
+## Dados (fictícios, script com semente fixa)
+- 90 dias (gerar 180 para ter período anterior), diário. Fonte única: MMP (simulado).
+- Canais: Google, Meta, TikTok. App é prioridade (80% da verba), web 20% (Google Search genérico + PMax, Meta conversão no site). Sem branded por enquanto.
+- 3 níveis: campanha → grupo de anúncios → criativo/asset.
+- Funil app: impressões → cliques → instalações → contas abertas (métrica principal) → 1º depósito (ativação).
+- Funil web: impressões → cliques → visitas → conta aberta no site ou instalação do app (web-to-app) → 1º depósito.
+- Histórias embutidas: criativo do TikTok cansando (frequência > 4, CTR caindo); fim de semana ~22% mais fraco; TikTok com CPI barato mas CAC/pLTV piores; iOS com dados atrasados (SKAN); saturação (mais verba = CPI mais caro).
+
+## Metas
+| Item | Meta |
+| --- | --- |
+| Investimento | R$ 1 milhão/mês (80% app, 20% web) |
+| Canais | Google 45%, Meta 35%, TikTok 20% |
+| Instalação → conta | ~40% |
+| CAC (custo por conta aberta) | R$ 25 |
+| Conta → 1º depósito | ~50% |
+| Custo por 1º depósito | R$ 50 |
+| Receita gerada | R$ 400 mil/mês (receita dos clientes nos 30 primeiros dias) |
+| pLTV/CAC (pLTV 180 dias, previsto pelos 7 primeiros dias) | 1,25 a 1,5 |
+
+Faixas por canal (app): Google App CPI Android R$5-7 / iOS R$12-16, inst→conta 42-47%, CAC ~R$19. Meta CPI R$6-9 / R$16-21, 38-42%, CAC ~R$27. TikTok CPI R$4-6 / R$11-14, 22-28%, CAC ~R$29. iOS ≈ 2,4x Android. Web: Search genérico CAC ~R$35, PMax ~R$30, Meta web ~R$38.
+
+Selo de decisão (por regra, não pela IA): Escalar se pLTV/CAC > 1,5 e CAC na meta; Pausar se pLTV/CAC < 1,0 ou CAC muito acima; senão Otimizar. Metas sempre mostradas como distância exata ("4,3% acima", "0,7 p.p. abaixo"), nunca "fora da meta".
+
+## Abas
+1. **Visão geral** (diretor): só filtro de período. 4 cartões grandes (contas, 1º depósitos, receita, investimento) com % da meta e minigráfico; 5 menores (CAC, custo por 1º depósito, ativação, ROAS 30d, pLTV/CAC); destaques factuais (sem recomendações); realizado x meta acumulado; contas e 1º depósitos por dia; investimento x receita semanal com ROAS; eficiência por canal (bolhas CAC x pLTV/CAC); participação dos canais; funil app x web.
+2. **Canais** (operacional): seletor de canal e de sistema (iOS/Android/Web); KPIs do canal; **Diagnóstico** (recomendações escritas pelo Claude); tabela de campanhas com frequência (Meta/TikTok; "—" no Google), selo e botão Explicar; clique na campanha abre os grupos; palavras-chave top 10 no Google + Web; CAC diário x meta; quadro SKAN no filtro iOS.
+3. **Assets**: filtros canal, campanha e formato; Google App/PMax/Search = lista de recursos com rótulo de desempenho do Google (sem CAC por recurso, com nota); Meta/TikTok = cartões ou lista, alerta de criativo cansado, hook rate, retenção 25/50/75/100%.
+4. **Sobre o projeto**: dados simulados, método, regra do pLTV, metas, como a IA foi usada, racional da marca (Leo escreve), quem fez.
+
+## IA
+- v1 pública: textos (Diagnóstico, Explicar) gerados pelo Claude Code na montagem e salvos na página. Sem chave de API, sem custo por visita.
+- v2: versão funcional ao vivo rodando no Mac (como o Jarvis), gravada em vídeo.
+
+## Fora da v1
+Aba SKAN completa; coluna plataforma x MMP; termos de busca e índice de qualidade; branded pago x orgânico; chat ao vivo.
