@@ -30,7 +30,11 @@ window.IPE_VISAO = (function () {
     var cls = neutro ? 'neu' : ((menorMelhor ? v <= 0 : v >= 0) ? 'up' : 'dn');
     return '<span class="dl ' + cls + '">' + I.variacaoTxt(v) + ' <small>vs. anterior</small></span>';
   }
-  function tag(d) { return '<span class="tag t-' + d.cls + '">' + d.texto + '</span>'; }
+  // Distância da meta: texto simples com uma seta pequena colorida (▲ acima, ▼ abaixo, ● na meta/dentro da faixa)
+  function tag(d) {
+    var forma = /acima/.test(d.texto) ? '<path d="M5 1.5 9 8.5H1z"/>' : /abaixo/.test(d.texto) ? '<path d="M5 8.5 1 1.5h8z"/>' : '<circle cx="5" cy="5" r="3"/>';
+    return '<span class="tag t-' + d.cls + '"><svg viewBox="0 0 10 10" aria-hidden="true">' + forma + '</svg>' + d.texto + '</span>';
+  }
   var COR_STATUS = { ok: 'var(--ok)', warn: 'var(--alerta)', bad: 'var(--ruim)', neu: 'var(--creme)' };
 
   // Medidor em semicírculo: o arco vai de 0 a 150% da meta; a marca fica nos 100% (e em outras, se houver).
@@ -39,13 +43,15 @@ window.IPE_VISAO = (function () {
     function pt(t, raio) { var a = Math.PI * (1 - t); return [cx + raio * Math.cos(a), cy - raio * Math.sin(a)]; }
     var t = Math.max(0.001, Math.min(frac, escala) / escala);
     var fim = pt(t, r);
+    var pn = pt(t, 33);
     var svg = '<svg class="medidor" viewBox="0 0 100 58" aria-hidden="true">' +
-      '<path d="M10 52 A40 40 0 0 1 90 52" fill="none" style="stroke:var(--linha)" stroke-width="9" stroke-linecap="round"/>' +
-      '<path d="M10 52 A40 40 0 0 1 ' + fim[0].toFixed(1) + ' ' + fim[1].toFixed(1) + '" fill="none" style="stroke:' + COR_STATUS[cls] + '" stroke-width="9" stroke-linecap="round"/>';
+      '<path d="M10 52 A40 40 0 0 1 90 52" fill="none" style="stroke:var(--linha)" stroke-width="6" stroke-linecap="round"/>';
     (marcas || [1]).forEach(function (m) {
       var a = pt(m / escala, 31), b = pt(m / escala, 49);
       svg += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" style="stroke:var(--creme)" stroke-width="2" stroke-linecap="round"/>';
     });
+    svg += '<line x1="50" y1="52" x2="' + pn[0].toFixed(1) + '" y2="' + pn[1].toFixed(1) + '" style="stroke:' + COR_STATUS[cls] + '" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="52" r="4.2" style="fill:' + COR_STATUS[cls] + '"/>';
     return svg + '</svg>';
   }
 
@@ -208,15 +214,15 @@ window.IPE_VISAO = (function () {
     var maxSp = Math.max.apply(null, porCanal.map(function (p) { return p.t.investimento; }));
     var xs = porCanal.map(function (p) { return p.t.cac; }).concat([M.cac]);
     var ys = porCanal.map(function (p) { return p.t.pltvCac; }).concat([M.pltvCacMin, M.pltvCacMax]);
-    var xMin = Math.floor(Math.min.apply(null, xs) - 3), xMax = Math.ceil(Math.max.apply(null, xs) + 4);
-    var yMin = Math.floor((Math.min.apply(null, ys) - 0.25) * 10) / 10, yMax = Math.ceil((Math.max.apply(null, ys) + 0.25) * 10) / 10;
+    var xMin = Math.floor((Math.min.apply(null, xs) - 2) / 5) * 5, xMax = Math.ceil((Math.max.apply(null, xs) + 3) / 5) * 5;
+    var yMin = Math.floor((Math.min.apply(null, ys) - 0.3) * 5) / 5, yMax = Math.ceil((Math.max.apply(null, ys) + 0.4) * 5) / 5;
     I.grafico('gEficiencia', 'Eficiência por canal: ' + porCanal.map(function (p) { return p.c + ' CAC ' + brl2(p.t.cac) + ' e pLTV/CAC ' + br(p.t.pltvCac, 2); }).join('; ')).setOption({
-      grid: { left: 40, right: 64, top: 26, bottom: 34 },
+      grid: { left: 44, right: 64, top: 30, bottom: 36 },
       tooltip: Object.assign({ trigger: 'item', formatter: function (p) {
         return '<b>' + p.data.value[3] + '</b><br>CAC ' + brl2(p.data.value[0]) + '<br>pLTV/CAC ' + br(p.data.value[1], 2) + '<br>Investimento ' + brl(p.data.value[2]);
       } }, I.TOOLTIP),
-      xAxis: Object.assign({ type: 'value', name: 'CAC (R$)', nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: C.mudo, fontFamily: 'Manrope' }, min: xMin, max: xMax }, I.EIXO),
-      yAxis: Object.assign({ type: 'value', name: 'pLTV/CAC', nameTextStyle: { color: C.mudo, fontFamily: 'Manrope' }, min: yMin, max: yMax }, I.EIXO),
+      xAxis: Object.assign({ type: 'value', name: 'CAC (R$)', nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: C.mudo, fontFamily: 'Manrope' }, min: xMin, max: xMax, interval: 5 }, I.EIXO),
+      yAxis: Object.assign({ type: 'value', name: 'pLTV/CAC', nameTextStyle: { color: C.mudo, fontFamily: 'Manrope' }, min: yMin, max: yMax, interval: 0.2, axisLabel: { color: C.mudo, fontFamily: 'Manrope', formatter: function (v) { return v.toFixed(1).replace('.', ','); } } }, I.EIXO),
       series: [{
         type: 'scatter',
         data: porCanal.map(function (p) {

@@ -143,3 +143,9 @@ Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN
 - Canais, Assets e Sobre continuam "Em breve". Os arquivos `docs/exploracoes/` (direções descartadas) não foram tocados.
 
 **Próximo passo:** aba Canais (mesa de trabalho), depois Assets; depois push e GitHub Pages.
+
+### 11/12: acabamento da Visão geral (feedback do Leo)
+- Distância da meta virou texto simples com seta pequena colorida (▲ acima, ▼ abaixo, ● na meta ou dentro da faixa); a cor da seta é o status (verde/amarelo/vermelho).
+- Faixas de insight sem o quadradinho: ícone solto, discreto, em cinza.
+- Medidores dos cartões menores: arco neutro; só o ponteiro e o eixo têm a cor do status, e a marca da meta fica em creme.
+- Gráfico de eficiência: eixos com intervalos fixos (CAC de 5 em 5, pLTV/CAC de 0,2 em 0,2) e folga no topo, então a bolha da Meta não corta.
