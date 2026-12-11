@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direção C · Produto Ipê · Aquisição</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* DIREÇÃO C: o produto interno da Ipê.
+   Três faixas de cor cheia (creme, amarelo-ipê, grafite), marca grande e a flor de ipê como
+   elemento gráfico: uma flor enorme na abertura e cada métrica vira uma flor-medidor
+   de 5 pétalas (cada pétala vale 20% da meta). */
+:root{
+  --creme:#FFF8E1; --grafite:#1F2933; --ipe:#F2B705; --ipe2:#D99A00; --noite:#171E26;
+  --bom:#14532D; --bomtxt:#BBF7D0; --ruim:#7F1D1D; --ruimtxt:#FECACA;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--creme);color:var(--grafite);
+  font:500 16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.in{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:0 max(4vw,20px)}
+
+/* abertura */
+.abertura{position:relative;overflow:hidden}
+.topo{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding-top:26px}
+.marca{display:flex;align-items:center;gap:12px;font-weight:800;font-size:44px;letter-spacing:-.05em;line-height:1}
+.marca svg{width:40px;height:40px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px;color:var(--grafite);text-decoration:none;opacity:.62}
+nav a.on{background:var(--grafite);color:var(--creme);opacity:1}
+.selo{margin-left:auto;font-size:12.5px;font-weight:700;padding:7px 12px;border:2px solid var(--grafite);border-radius:999px}
+.hero{position:relative;padding:72px 0 88px;min-height:440px}
+.hero .sup{font-weight:700;font-size:15px;opacity:.7}
+h1{position:relative;z-index:1;margin:10px 0 0;max-width:15ch;font-weight:800;font-size:clamp(46px,7.2vw,108px);line-height:.96;letter-spacing:-.045em;text-wrap:balance}
+.hero p{position:relative;z-index:1;max-width:46ch;margin:26px 0 0;font-size:19px;line-height:1.45;font-weight:600}
+.flor-grande{position:absolute;right:-9%;top:50%;width:min(62vw,720px);transform:translateY(-50%) rotate(-14deg);pointer-events:none}
+
+/* faixa amarela: flores-medidor */
+.faixa-ipe{background:var(--ipe)}
+.flores{display:grid;grid-template-columns:repeat(4,1fr);gap:0 36px;padding:44px 0 52px}
+.fl{display:flex;flex-direction:column;gap:2px}
+.fl svg{width:112px;height:112px;margin-bottom:10px;overflow:visible}
+.fl .rot{font-weight:700;font-size:15px}
+.fl .v{font-weight:800;font-size:clamp(30px,3.2vw,46px);line-height:1.1;letter-spacing:-.035em;white-space:nowrap}
+.pilula{display:inline-block;align-self:flex-start;margin-top:8px;padding:4px 11px;border-radius:999px;font-weight:700;font-size:12.5px;line-height:1.35}
+.p-ok{background:var(--bom);color:var(--bomtxt)}.p-bad{background:var(--ruim);color:var(--ruimtxt)}.p-neu{background:var(--grafite);color:var(--creme)}
+.fl .ant{font-size:13px;font-weight:600;margin-top:6px;opacity:.75}
+
+/* faixa grafite: fluxo */
+.faixa-noite{background:var(--noite);color:var(--creme)}
+.fluxo{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px 48px;padding:72px 0 80px;align-items:center}
+.fluxo .eyebrow{font-weight:700;font-size:15px;opacity:.65}
+.fluxo h2{margin:8px 0 0;font-weight:800;font-size:clamp(30px,3.6vw,50px);line-height:1.02;letter-spacing:-.035em}
+.fluxo h2 em{font-style:normal;color:var(--ipe)}
+.fluxo p{margin:18px 0 0;font-size:16px;line-height:1.5;opacity:.78;max-width:38ch}
+.fluxo .mini{display:flex;align-items:center;gap:14px;margin-top:28px}
+.fluxo .mini svg{width:64px;height:64px;flex:none}
+.fluxo .mini span{font-weight:700;font-size:14px;line-height:1.35}
+#fluxo{height:440px}
+
+.rodape{padding:18px 0 28px;font-size:12.5px;font-weight:600;opacity:.7}
+.faixa-noite .rodape{border-top:1px solid #2C3540;opacity:.55}
+
+@media (max-width:900px){
+  .flores{grid-template-columns:1fr 1fr;gap:36px 24px}
+  .fluxo{grid-template-columns:1fr}
+  .flor-grande{opacity:.35;right:-30%}
+  .hero{padding:48px 0 56px}
+}
+</style>
+</head>
+<body>
+
+<div class="abertura">
+  <div class="in">
+    <header class="topo">
+      <div class="marca" id="marca"></div>
+      <nav aria-label="Abas"><a class="on" href="#">Visão geral</a><a href="#">Canais</a><a href="#">Assets</a><a href="#">Sobre o projeto</a></nav>
+      <span class="selo">Dados simulados</span>
+    </header>
+    <section class="hero">
+      <div class="sup" id="sup"></div>
+      <h1 id="h1"></h1>
+      <p id="resumo"></p>
+    </section>
+  </div>
+  <div class="flor-grande" id="florGrande" aria-hidden="true"></div>
+</div>
+
+<section class="faixa-ipe">
+  <div class="in"><div class="flores" id="flores"></div></div>
+</section>
+
+<section class="faixa-noite">
+  <div class="in">
+    <div class="fluxo">
+      <div>
+        <div class="eyebrow">Para onde foi cada real</div>
+        <h2 id="h2"></h2>
+        <p id="txt"></p>
+        <div class="mini"><span id="florMini" aria-hidden="true"></span><span id="nota"></span></div>
+      </div>
+      <div id="fluxo" role="img"></div>
+    </div>
+    <div class="rodape">Ipê é uma fintech fictícia. Todos os números são simulados, com semente fixa. Atribuição proporcional: cada instalação de um canal carrega o mesmo custo.</div>
+  </div>
+</section>
+
+<script src="../../assets/js/vendor/echarts.min.js"></script>
+<script src="../../data/dados.js"></script>
+<script src="../../assets/js/regras.js"></script>
+<script src="../../assets/js/comum.js"></script>
+<script src="dados-topo.js"></script>
+<script>
+(function(){
+  var T=window.TOPO, I=T.I, br=I.br, F=T.fluxo, uid=0;
+  function $(id){return document.getElementById(id)}
+  function brl(v){return 'R$ '+I.mil(v)}
+
+  // Flor de ipê: 5 pétalas com a ponta entalhada. progresso 0..1 preenche pétalas (20% cada).
+  var PETALA='M0 0 C-17 -6 -24 -30 -9 -44 Q0 -36 9 -44 C24 -30 17 -6 0 0Z';
+  function flor(o){
+    var id='g'+(++uid), p=o.progresso, defs='', pet='', veios='';
+    for(var i=0;i<5;i++){
+      var f=o.progresso==null?1:Math.max(0,Math.min(1,p*5-i)), rot=i*72;
+      var fill;
+      if(f>=0.999) fill=o.cheio;
+      else if(f<=0.001) fill='none';
+      else{
+        defs+='<linearGradient id="'+id+i+'" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="'+o.cheio+'"/><stop offset="'+f+'" stop-color="'+o.cheio+'"/><stop offset="'+f+'" stop-color="'+o.cheio+'" stop-opacity="0"/><stop offset="1" stop-color="'+o.cheio+'" stop-opacity="0"/></linearGradient>';
+        fill='url(#'+id+i+')';
+      }
+      pet+='<path d="'+PETALA+'" transform="rotate('+rot+')" fill="'+fill+'" stroke="'+(o.traco||o.cheio)+'" stroke-width="'+(o.largura||1.6)+'" stroke-linejoin="round" '+(f<.999?'stroke-opacity=".55"':'')+'/>';
+      if(o.veios) veios+='<path d="M0 -8 L0 -30 M-4 -9 L-8 -26 M4 -9 L8 -26" transform="rotate('+rot+')" stroke="'+o.veios+'" stroke-width="1.1" stroke-linecap="round" fill="none" opacity=".7"/>';
+    }
+    var miolo='<circle r="6.5" fill="'+o.miolo+'"/>'+[0,1,2,3,4].map(function(i){return '<circle cx="'+(Math.sin(i*1.2566)*3.4).toFixed(2)+'" cy="'+(-Math.cos(i*1.2566)*3.4).toFixed(2)+'" r="1" fill="'+o.pontos+'"/>'}).join('');
+    return '<svg viewBox="-50 -50 100 100" aria-hidden="true"><defs>'+defs+'</defs>'+pet+veios+miolo+'</svg>';
+  }
+
+  // abertura
+  $('marca').innerHTML=flor({cheio:'#F2B705',traco:'#1F2933',largura:2.2,miolo:'#1F2933',pontos:'#F2B705'})+'ipê';
+  $('sup').textContent='Visão geral · '+T.periodo;
+  $('h1').textContent=T.titulo;
+  $('resumo').textContent=T.resumo;
+  $('florGrande').innerHTML=flor({cheio:'#F2B705',traco:'#D99A00',largura:.9,miolo:'#D99A00',pontos:'#FFF8E1',veios:'#D99A00'});
+
+  // flores-medidor
+  $('flores').innerHTML=T.herois.map(function(h){
+    var cls=h.distCls==='ok'?'p-ok':h.distCls==='neu'?'p-neu':'p-bad';
+    var gauge=flor({cheio:'#1F2933',traco:'#1F2933',largura:1.7,miolo:'#F2B705',pontos:'#1F2933',progresso:h.progresso});
+    return '<div class="fl">'+gauge+'<span class="rot">'+h.rotulo+'</span><span class="v" title="'+h.exato+'">'+(h.id==='contas'||h.id==='depositos'?h.curto:h.curto)+'</span>'+
+      '<span class="pilula '+cls+'">'+h.distTexto+'</span><span class="ant">'+h.deltaTxt+' em relação aos 30 dias anteriores</span></div>';
+  }).join('');
+
+  // fluxo
+  var pr=F.porReal;
+  $('h2').innerHTML='De cada R$ 1 investido, <em style="white-space:nowrap">R$ '+br(pr.deposito,2)+'</em> virou cliente com 1º depósito';
+  $('txt').textContent='R$ '+br(pr.semDeposito,2)+' ficaram em contas abertas que ainda não depositaram e R$ '+br(pr.semConta,2)+' em instalações que não abriram conta.';
+  $('florMini').innerHTML=flor({cheio:'#F2B705',traco:'#F2B705',miolo:'#171E26',pontos:'#F2B705',progresso:pr.deposito/(pr.deposito+pr.semDeposito+pr.semConta)});
+  $('nota').textContent='Pétalas preenchidas = parte do investimento que chegou ao 1º depósito';
+
+  var creme='#FFF8E1', ipe='#F2B705';
+  var nos=F.nodes.map(function(n){
+    var c=/^Sem/.test(n.name)?'#4B5663':n.name==='1º depósito'||n.name==='Contas abertas'?ipe:creme;
+    return {name:n.name,itemStyle:{color:c,borderWidth:0,borderRadius:3}};
+  });
+  var lig=F.links.map(function(l){
+    var cor=creme,op=.14;
+    if(l.target==='Contas abertas'||l.target==='1º depósito'){cor=ipe;op=.85}
+    else if(/^Sem/.test(l.target)){cor='#7B8794';op=.3}
+    return {source:l.source,target:l.target,value:l.value,lineStyle:{color:cor,opacity:op}};
+  });
+  var g=echarts.init($('fluxo'),null,{renderer:'svg'});
+  $('fluxo').setAttribute('aria-label','Fluxo do investimento de '+brl(F.total)+'. De cada R$ 1, R$ '+br(pr.deposito,2)+' chegaram ao 1º depósito.');
+  g.setOption({
+    animation:false,
+    tooltip:{trigger:'item',backgroundColor:'#FFF8E1',borderWidth:0,textStyle:{color:'#1F2933',fontFamily:'Manrope, sans-serif',fontSize:13,fontWeight:600},
+      formatter:function(p){return p.dataType==='edge'?p.data.source+' → '+p.data.target+'<br>'+brl(p.value):p.name+'<br>'+brl(p.value)}},
+    series:[{type:'sankey',left:4,right:150,top:10,bottom:10,nodeWidth:14,nodeGap:14,nodeAlign:'justify',draggable:false,
+      emphasis:{focus:'adjacency'},data:nos,links:lig,lineStyle:{curveness:.5},
+      label:{color:creme,fontFamily:'Manrope, sans-serif',fontWeight:700,fontSize:13,lineHeight:17,
+        formatter:function(p){return p.name+'\n'+brl(p.value)}}}]
+  });
+  window.addEventListener('resize',function(){g.resize()});
+})();
+</script>
+</body>
+</html>
