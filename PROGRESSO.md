@@ -110,16 +110,14 @@ Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN
 **Falta na etapa 5:** o Leo fazer o push pelo GitHub Desktop e ativar o GitHub Pages (Settings > Pages > branch main, pasta raiz); depois abrir o link e conferir.
 **Observação:** o painel de pré-visualização do Claude não roda scripts de arquivos locais; a conferência foi feita servindo a pasta numa porta local temporária. Ao abrir o `index.html` com dois cliques no Chrome ou Safari não há servidor envolvido (só tags `<script>` comuns).
 
-### 11/12: pausa nos ajustes, 3 direções visuais
-**Motivo:** o Leo achou a Visão geral com cara de "dashboard genérico de IA". Pausados os ajustes de acabamento; `index.html` e `assets/` não foram alterados nesta rodada.
+### 11/12: pausa nos ajustes, 3 direções visuais (testadas e descartadas)
+**Motivo:** o Leo achou a Visão geral com cara de "dashboard genérico de IA". Ajustes de acabamento pausados; `index.html` e `assets/` não foram alterados.
 
-**Feito** (em `docs/direcoes/`, abrem com dois cliques; usam os dados reais de `data/dados.js`, últimos 30 dias)
-- `a-relatorio.html`: relatório financeiro editorial (serifa Newsreader, filetes, sem cartões, amarelo só como marca-texto no caminho até o 1º depósito).
-- `b-terminal.html`: terminal de mercado (preto, IBM Plex Mono, âmbar, linhas de cotação com minigráfico em blocos de texto).
-- `c-produto.html`: produto interno da Ipê (creme, amarelo-ipê e grafite em faixas de cor cheia, flor de ipê gigante e flores-medidor de 5 pétalas).
-- `dados-topo.js`: calcula uma vez o título, os 4 números e o fluxo, para as 3 páginas mostrarem exatamente os mesmos valores.
-- Cada página mostra título, 4 números principais e o gráfico "para onde foi cada real" (investimento › canais › instalações › contas › 1º depósito).
+**Testadas e descartadas** (pasta `docs/direcoes/` apagada; fica no histórico do Git, commit `4a920c6`):
+- A, relatório editorial (serifa, filetes, sem cartões): jornal demais.
+- B, terminal de mercado (preto, mono, âmbar): técnica demais.
+- C, produto Ipê (creme, flor de ipê, faixas de cor): despojada demais.
 
-**Como o fluxo é calculado (decisão a validar):** em reais. O investimento de cada canal é dividido igualmente pelas instalações do canal (atribuição proporcional); esse custo acompanha quem abre conta e quem faz o 1º depósito. O que não avança vira "sem conta aberta" e "sem 1º depósito". Últimos 30 dias: R$ 1,00 mi investido; R$ 0,62 em instalações sem conta, R$ 0,19 em contas sem 1º depósito, R$ 0,20 em clientes com 1º depósito (os três somam R$ 1,00).
+**Aprendizado:** o gráfico "para onde foi cada real" (fluxo em reais: investimento › canais › instalações › contas › 1º depósito, com atribuição proporcional ao custo por instalação) foi aprovado como ideia e pode entrar na Visão geral. Últimos 30 dias, de cada R$ 1: R$ 0,62 em instalações sem conta, R$ 0,19 em contas sem 1º depósito, R$ 0,20 em clientes com 1º depósito. Está só no histórico do Git; precisa ser refeito quando houver direção.
 
-**Próximo passo:** o Leo escolhe a direção (ou mistura); só então o `index.html` é refeito.
+**Próximo passo:** o Leo traz referências visuais; só depois o `index.html` é refeito.
