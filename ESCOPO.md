@@ -33,7 +33,17 @@ Rascunho visual aprovado: `docs/rascunho-ipe.html` (abrir no navegador). Ele é 
 
 Faixas por canal (app): Google App CPI Android R$5-7 / iOS R$12-16, inst→conta 42-47%, CAC ~R$19. Meta CPI R$6-9 / R$16-21, 38-42%, CAC ~R$27. TikTok CPI R$4-6 / R$11-14, 22-28%, CAC ~R$29. iOS ≈ 2,4x Android. Web: Search genérico CAC ~R$35, PMax ~R$30, Meta web ~R$38.
 
-Selo de decisão (por regra, não pela IA): Escalar se pLTV/CAC > 1,5 e CAC na meta; Pausar se pLTV/CAC < 1,0 ou CAC muito acima; senão Otimizar. Metas sempre mostradas como distância exata ("4,3% acima", "0,7 p.p. abaixo"), nunca "fora da meta".
+Selo de decisão (por regra, não pela IA), decidido só pelo pLTV/CAC da campanha: **Escalar** se > 1,5; **Otimizar** de 1,0 a 1,5 (inclusive); **Pausar** se < 1,0. O CAC não decide o selo: aparece só como distância da referência do mesmo canal e sistema (iOS com iOS, Android com Android, Web com Web).
+
+Referências de CAC por canal e sistema (app derivado da referência do canal, com iOS = 2,4x Android e a mistura de verba do gerador; a média ponderada volta à referência do canal):
+
+| Canal | Android | iOS | Web |
+| --- | --- | --- | --- |
+| Google | R$ 15,70 | R$ 37,70 | Search genérico R$ 35; PMax R$ 30 |
+| Meta | R$ 21,50 | R$ 51,60 | Site R$ 38 |
+| TikTok | R$ 23,60 | R$ 56,60 | — |
+
+Metas sempre mostradas como distância exata ("4,3% acima", "0,7 p.p. abaixo"), nunca "fora da meta".
 
 ## Abas
 1. **Visão geral** (diretor): só filtro de período. 4 cartões grandes (contas, 1º depósitos, receita, investimento) com % da meta e minigráfico; 5 menores (CAC, custo por 1º depósito, ativação, ROAS 30d, pLTV/CAC); destaques factuais (sem recomendações); realizado x meta acumulado; contas e 1º depósitos por dia; investimento x receita semanal com ROAS; eficiência por canal (bolhas CAC x pLTV/CAC); participação dos canais; funil app x web.
@@ -49,4 +59,5 @@ Selo de decisão (por regra, não pela IA): Escalar se pLTV/CAC > 1,5 e CAC na m
 Aba SKAN completa; coluna plataforma x MMP; termos de busca e índice de qualidade; branded pago x orgânico; chat ao vivo.
 
 ## Mudanças de escopo
+- 10/12/2026: selo passa a depender só do pLTV/CAC; CAC vira distância da referência por canal e sistema.
 - 10/12/2026 (etapa 4): removidas as campanhas de Reengajamento; web passa a ser só web-to-app (conta sempre aberta no app); funil web = cliques › visitas › instalações › contas › 1º depósito; vídeos com visualizações de 3 segundos para o hook rate.

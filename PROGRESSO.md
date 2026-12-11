@@ -17,10 +17,7 @@
 - Estrutura de pastas criada (esqueleto, sem conteúdo do rascunho): `index.html`, `assets/`, `data/`, `scripts/`, READMEs.
 - Decisão: arquivos separados por função; dados em `.js` para a página abrir com dois cliques.
 - Decisão aprovada: gerador de dados em Python (`scripts/gerar_dados.py`, Python 3.9.6 já instalado; o Node não está).
-- Decisão aprovada: selos conforme o escopo (os valores do rascunho, 1,45 e 1,05, não valem):
-  - Escalar: pLTV/CAC > 1,5 e CAC na meta (até R$ 25).
-  - Pausar: pLTV/CAC < 1,0 ou CAC mais de 30% acima da meta (acima de R$ 32,50).
-  - Otimizar: todos os outros casos.
+- ~~Decisão aprovada: selos com pLTV/CAC e CAC (até R$ 25 / acima de R$ 32,50).~~ Substituída em 10/12, ver "Regra nova dos selos" abaixo.
 - Etapa 4 concluída (ver abaixo).
 
 ### 10/12: etapa 4, gerador de dados
@@ -40,8 +37,35 @@
 - iOS ≈ 2,3x Android no CPI; para chegar nos CACs de canal do escopo, a verba de app é cerca de 70% Android e 30% iOS.
 
 **Pontos de atenção para depois**
-- Selos (etapa 7): com a regra "Pausar se CAC > R$ 32,50", 9 das 15 campanhas saem Pausar, incluindo todas as de iOS e Search/Meta web, cujos CACs de referência do próprio escopo (R$ 35, R$ 38) já passam do limite. Hoje: 2 Escalar, 4 Otimizar, 9 Pausar. Decidir na etapa 7 se a régua de CAC deve ser por sistema/tipo de campanha.
+- ~~Selos: com a regra antiga, 9 das 15 campanhas saíam Pausar.~~ Resolvido pela regra nova dos selos (abaixo).
 - Inst→conta total de app ficou 37,2% (meta ~40%): com o TikTok na faixa de 22 a 28%, a média não chega a 40% sem tirar algum canal da faixa.
 - TikTok iOS com CPI R$ 14,34 (2,4% acima do teto): efeito do criativo cansado, mantido de propósito.
 
 **Próximo passo:** etapa 5 (Visão geral de verdade + GitHub Pages).
+
+### 10/12: regra nova dos selos
+**Decisão (Leo):** o selo depende só do pLTV/CAC: > 1,5 Escalar; 1,0 a 1,5 Otimizar; < 1,0 Pausar. O CAC não decide o selo; aparece como distância da referência do mesmo canal e sistema. Registrado no ESCOPO.md.
+
+**Decisão (Claude, a confirmar):** o escopo só tinha CAC de referência por canal. As referências por sistema foram derivadas com iOS = 2,4x Android e a mistura de verba do gerador (Google 70/30, Meta 65/35, TikTok 68/32), de modo que a média volte a R$ 19, 27 e 29: Google R$ 15,70 / 37,70; Meta R$ 21,50 / 51,60; TikTok R$ 23,60 / 56,60. Web: Search R$ 35, PMax R$ 30, Meta site R$ 38.
+
+**Placar (últimos 30 dias, 10/11 a 09/12): 2 Escalar, 10 Otimizar, 3 Pausar.**
+
+| Canal | Campanha | Sistema | pLTV/CAC | Selo | CAC x referência |
+| --- | --- | --- | --- | --- | --- |
+| Google | App · Instalação | Android | 1,79 | Escalar | R$ 14,50 (7,6% abaixo da ref. de R$ 15,70) |
+| Google | App · Instalação | iOS | 1,32 | Otimizar | R$ 34,24 (9,2% abaixo da ref. de R$ 37,70) |
+| Google | App · Conta aberta | Android | 1,93 | Escalar | R$ 14,57 (7,2% abaixo da ref. de R$ 15,70) |
+| Google | App · Conta aberta | iOS | 1,38 | Otimizar | R$ 35,40 (6,1% abaixo da ref. de R$ 37,70) |
+| Google | Search · Genérico | Web | 1,36 | Otimizar | R$ 34,56 (1,3% abaixo da ref. de R$ 35) |
+| Google | PMax · Conta digital | Web | 1,35 | Otimizar | R$ 29,61 (1,3% abaixo da ref. de R$ 30) |
+| Meta | Advantage+ App · Instalação | Android | 1,40 | Otimizar | R$ 21,71 (1,0% acima da ref. de R$ 21,50) |
+| Meta | Advantage+ App · Instalação | iOS | 1,06 | Otimizar | R$ 49,01 (5,0% abaixo da ref. de R$ 51,60) |
+| Meta | App · Conta aberta | Android | 1,47 | Otimizar | R$ 21,60 (0,5% acima da ref. de R$ 21,50) |
+| Meta | App · Conta aberta | iOS | 1,13 | Otimizar | R$ 49,08 (4,9% abaixo da ref. de R$ 51,60) |
+| Meta | Site · Web-to-app | Web | 1,10 | Otimizar | R$ 37,68 (0,8% abaixo da ref. de R$ 38) |
+| TikTok | App · Instalação | Android | 0,94 | Pausar | R$ 23,67 (0,3% acima da ref. de R$ 23,60) |
+| TikTok | App · Instalação | iOS | 0,70 | Pausar | R$ 57,13 (0,9% acima da ref. de R$ 56,60) |
+| TikTok | App · Conta aberta | Android | 1,04 | Otimizar | R$ 23,31 (1,2% abaixo da ref. de R$ 23,60) |
+| TikTok | App · Conta aberta | iOS | 0,76 | Pausar | R$ 55,27 (2,3% abaixo da ref. de R$ 56,60) |
+
+Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN, o que puxa o pLTV/CAC delas um pouco para baixo. Na etapa 7, a regra vai para `assets/js/regras.js`.
