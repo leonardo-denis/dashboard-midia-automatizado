@@ -5,7 +5,7 @@
 - [x] 2. Rascunho visual: Visão geral, Canais e Assets (10/12)
 - [x] 3. Pasta do projeto, CLAUDE.md, GitHub e primeiro teste no Claude Code (10/12)
 - [x] 4. Script de dados fictícios (10/12)
-- [ ] 5. Visão geral de verdade + publicar no GitHub Pages
+- [ ] 5. Visão geral de verdade (feita em 11/12) + publicar no GitHub Pages (falta o push e ativar o Pages)
 - [ ] 6. Abas Canais e Assets
 - [ ] 7. Textos da IA (Diagnóstico, Explicar) e selos (usar Opus)
 - [ ] 8. Aba Sobre, README PT/EN, GIF, post do LinkedIn, racional do nome
@@ -86,3 +86,26 @@ Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN
 **Decisões**
 - "Estreia 13/06/2026" significa que o criativo já estava no ar no início do período.
 - Fracos: CTR de 0,5% a 0,7% e hook rate de 17% a 19% (os bons ficam entre 38% e 51%).
+
+### 11/12: etapa 5, Visão geral de verdade
+**Feito**
+- Ajuste nos dados: o criativo "Pix agendado, sem custo" (Meta) passou de "Reels" para "Vídeo UGC" (Reels é posicionamento, não formato). Dados regerados; `conferir_dados.py` com OK; totais iguais.
+- Aba Visão geral montada seguindo o rascunho (mesma ordem): título com a distância da meta, filtro 7/30/90 dias (comparação com o período anterior de mesmo tamanho), 4 cartões grandes com minigráfico, 5 menores, 4 destaques factuais, acumulado x meta (contas, 1º depósitos ou receita), contas e 1º depósitos por dia, investimento x receita com ROAS, eficiência por canal (bolhas), participação dos canais e funil app x web.
+- Arquivos: `assets/js/regras.js` (metas), `comum.js` (números pt-BR, soma por período, tema dos gráficos), `visao-geral.js`, `app.js` (abas pelo `#` da URL), `estilo.css`, `index.html`. Canais, Assets e Sobre mostram "Em breve".
+- ECharts 5.5.1 guardado em `assets/js/vendor/echarts.min.js` (a página não depende da internet para os gráficos; só a fonte Manrope vem do Google Fonts, com fonte do sistema de reserva).
+- Nada digitado à mão: números vêm de `data/dados.js`, metas de `regras.js`, frases dos destaques e títulos são calculadas.
+
+**Conferência (últimos 30 dias, cartão x `conferir_dados.py`)**: contas 41.719; 1º depósitos 21.282 (conta→1º depósito 51,0%); receita R$ 399.444 (0,1% abaixo da meta); investimento R$ 1.002.753 (0,3% acima); CAC R$ 24,04 (3,9% abaixo); custo por 1º depósito R$ 47,12 (5,8% abaixo); pLTV/CAC 1,36 (dentro da faixa). Participação: Google 45,9%, Meta 33,8%, TikTok 20,3% do investimento. Funil: contas de app (35.867) + web (5.852) = 41.719. Os filtros de 7 e 90 dias também bateram com um cálculo independente em Python.
+
+**Decisões**
+- Metas de volume derivadas (o escopo não as lista): contas = R$ 1 mi ÷ CAC R$ 25 = 40.000/mês; 1º depósitos = contas x 50% = 20.000/mês. Escalam com o filtro (x dias/30).
+- Metas aparecem como distância exata ("4,3% acima da meta de 40 mil"). Investimento fica em cor neutra (gastar mais ou menos não é bom nem ruim por si só).
+- ROAS 30d sem meta, com legenda: a receita dos 30 primeiros dias paga parte do investimento; o retorno completo aparece no pLTV/CAC.
+- Cartões menores mostram também a variação contra o período anterior (cor invertida nos custos).
+- Destaque "TikTok" do rascunho virou "maior alta de CAC entre os canais" (calculado), para não depender de texto fixo.
+- Gráfico semanal: semanas fechadas no último dia; os dias que sobram viram uma 1ª barra parcial (ex.: "10/11 (2 d)"). No filtro de 7 dias o gráfico é diário.
+- Aviso fixo sobre o SKAN: os 3 últimos dias de iOS chegam incompletos e puxam para baixo contas e pLTV/CAC (no filtro de 7 dias o CAC fica em R$ 25,06 e o pLTV/CAC em 1,29).
+- "Canal com menor CAC" usa investimento ÷ contas do canal inteiro (app + web), por isso o Google aparece com R$ 20,22 e não com os R$ 17,49 do CAC só de app do conferir_dados.
+
+**Falta na etapa 5:** o Leo fazer o push pelo GitHub Desktop e ativar o GitHub Pages (Settings > Pages > branch main, pasta raiz); depois abrir o link e conferir.
+**Observação:** o painel de pré-visualização do Claude não roda scripts de arquivos locais; a conferência foi feita servindo a pasta numa porta local temporária. Ao abrir o `index.html` com dois cliques no Chrome ou Safari não há servidor envolvido (só tags `<script>` comuns).

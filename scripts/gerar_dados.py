@@ -62,7 +62,7 @@ CRIATIVOS = {
     "m8":  ("Meta", "Vídeo", "Seu banco cobra tarifa? O Ipê não",          .007, 1.30, .17, (40, 22, 12, 6),  2.0, 2.9, 0,   "Comparação com banco tradicional"),
     "m9":  ("Meta", "Estático", "Abra sua conta em 5 minutos",             .005, 1.38, None, None,             2.3, 3.2, 0,   "Abrir conta em minutos"),
     "m10": ("Meta", "Vídeo UGC", "Como organizo meu salário (criadora)",   .017, .92, .45, (60, 41, 28, 18), 1.5, 2.2, 90,  "Criador de finanças"),
-    "m11": ("Meta", "Reels", "Pix agendado, sem custo",                    .015, .95, .42, (57, 38, 25, 16), 1.0, 1.4, 160, "Pix"),
+    "m11": ("Meta", "Vídeo UGC", "Pix agendado, sem custo",                    .015, .95, .42, (57, 38, 25, 16), 1.0, 1.4, 160, "Pix"),
     "m12": ("Meta", "Estático", "Seu dinheiro rende 100% do CDI",          .010, 1.05, None, None,             2.0, 2.9, 0,   "Rendimento"),
     "t1":  ("TikTok", "Vídeo UGC", "Cartão sem anuidade (UGC)",            .015, .85, .40, (45, 27, 16, 9),  1.7, 2.6, 0,   "Cartão sem anuidade"),
     "t2":  ("TikTok", "Criador", "3 apps que uso pra organizar grana",    .015, .86, .47, (63, 44, 31, 21), 1.2, 1.6, 0,   "Criador de finanças"),

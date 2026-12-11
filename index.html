@@ -4,17 +4,106 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Ipê · Aquisição</title>
+  <meta name="description" content="Dashboard de mídia paga com IA para a Ipê, fintech fictícia. Dados 100% simulados.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/estilo.css">
 </head>
 <body>
-  <main>
-    <h1>Ipê · Aquisição</h1>
-    <p>Em construção. Dados simulados.</p>
-  </main>
+  <div class="pagina">
+    <header class="topo">
+      <div class="marca">
+        <svg width="30" height="30" viewBox="0 0 44 44" aria-hidden="true"><g fill="#F2B705"><circle cx="22" cy="13" r="6"/><circle cx="30.5" cy="19.5" r="6"/><circle cx="27.3" cy="29.5" r="6"/><circle cx="16.7" cy="29.5" r="6"/><circle cx="13.5" cy="19.5" r="6"/></g><circle cx="22" cy="22" r="3.5" fill="#111519"/></svg>
+        ipê <small>Aquisição</small>
+      </div>
+      <nav aria-label="Abas">
+        <a href="#visao-geral" data-aba="visao-geral">Visão geral</a>
+        <a href="#canais" data-aba="canais">Canais</a>
+        <a href="#assets" data-aba="assets">Assets</a>
+        <a href="#sobre" data-aba="sobre">Sobre o projeto</a>
+      </nav>
+      <span class="selo-sim">Dados simulados</span>
+    </header>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"></script>
+    <main>
+      <section id="vVisao" aria-labelledby="titulo">
+        <div class="faixa">
+          <div>
+            <h1 id="titulo">Carregando…</h1>
+            <p class="sub" id="subtitulo"></p>
+          </div>
+          <div class="seg" role="group" aria-label="Período" id="segPeriodo">
+            <button data-d="7" aria-pressed="false">7 dias</button>
+            <button data-d="30" aria-pressed="true">30 dias</button>
+            <button data-d="90" aria-pressed="false">90 dias</button>
+          </div>
+        </div>
+
+        <div class="herois" id="herois"></div>
+        <div class="menores" id="menores"></div>
+        <ul class="destaques" id="destaques" aria-label="Destaques do período"></ul>
+
+        <h2>Realizado x meta</h2>
+        <div class="grade">
+          <div class="cartao">
+            <div class="cab">
+              <div><h3>Acumulado no período</h3><p class="nota">Linha cheia = realizado · tracejada = ritmo da meta</p></div>
+              <div class="mini" role="group" aria-label="Métrica do acumulado" id="segAcumulado">
+                <button data-k="contas" aria-pressed="true">Contas</button>
+                <button data-k="depositos" aria-pressed="false">1º depósitos</button>
+                <button data-k="receita" aria-pressed="false">Receita</button>
+              </div>
+            </div>
+            <div class="graf" id="gAcumulado"></div>
+          </div>
+          <div class="cartao">
+            <div class="cab"><div><h3>Contas abertas e 1º depósitos por dia</h3><p class="nota">Barras = contas · linha = 1º depósitos · tracejado = meta diária de contas</p></div></div>
+            <div class="graf" id="gDiario"></div>
+          </div>
+        </div>
+
+        <h2>Receita e retorno</h2>
+        <div class="grade">
+          <div class="cartao">
+            <div class="cab"><div><h3 id="tRec">Investimento x receita gerada por semana</h3><p class="nota">Receita dos clientes nos 30 primeiros dias · linha = ROAS</p></div></div>
+            <div class="graf" id="gReceita"></div>
+          </div>
+          <div class="cartao">
+            <div class="cab"><div><h3>Eficiência por canal</h3><p class="nota">Tamanho da bolha = investimento · área amarela = CAC na meta e pLTV/CAC acima do piso</p></div></div>
+            <div class="graf" id="gEficiencia"></div>
+          </div>
+        </div>
+
+        <h2>Canais e jornadas</h2>
+        <div class="grade">
+          <div class="cartao">
+            <h3>Participação de cada canal</h3>
+            <p class="nota" id="nParticipacao"></p>
+            <div class="graf baixo" id="gParticipacao"></div>
+            <ul class="meta-part" id="metaParticipacao"></ul>
+          </div>
+          <div class="cartao">
+            <h3>Funil: app x web</h3>
+            <p class="nota">Do clique ao 1º depósito, no período. Na web a conta é aberta no app, atribuída pelo link de rastreamento.</p>
+            <div class="funil" id="funil"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="vEmBreve" hidden>
+        <div class="em-breve">
+          <h1 id="ebTitulo"></h1>
+          <p>Em breve.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="rodape">Ipê é uma fintech fictícia. Todos os números são simulados, com semente fixa, para fins de portfólio. Fonte dos dados: MMP (simulado).</footer>
+  </div>
+
+  <!-- ECharts local (cópia da versão 5.5.1): a página abre sem internet -->
+  <script src="assets/js/vendor/echarts.min.js"></script>
   <!-- dados primeiro, depois as regras e as telas; app.js por último -->
   <script src="data/dados.js"></script>
   <script src="data/textos-ia.js"></script>
