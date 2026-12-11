@@ -90,6 +90,74 @@
       </section>
     </section>
 
+    <section id="vCanais" class="tela-mesa" aria-labelledby="cTitulo" hidden>
+      <div class="cabeca">
+        <div>
+          <h1 id="cTitulo">Canais</h1>
+          <p class="sub" id="cSub"></p>
+        </div>
+        <div class="controles filtros">
+          <div class="filtro"><span>Canal</span><div class="seg" id="segCanal" role="group" aria-label="Canal"></div></div>
+          <div class="filtro"><span>Sistema</span><div class="seg" id="segSistema" role="group" aria-label="Sistema"></div></div>
+          <div class="filtro"><span>Período</span>
+            <div class="seg seg-periodo" role="group" aria-label="Período">
+              <button data-d="7" aria-pressed="false">7 dias</button>
+              <button data-d="30" aria-pressed="true">30 dias</button>
+              <button data-d="90" aria-pressed="false">90 dias</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="secao" aria-labelledby="cs1">
+        <h2 id="cs1">Indicadores</h2>
+        <div class="kpis" id="cKpis"></div>
+      </section>
+
+      <section class="secao" aria-labelledby="cs2">
+        <h2 id="cs2">Diagnóstico</h2>
+        <div id="cDiag"></div>
+      </section>
+
+      <section class="secao" aria-labelledby="cs3">
+        <h2 id="cs3">Campanhas</h2>
+        <div class="painel">
+          <div class="cab"><div><h3>Desempenho por campanha</h3><p class="nota" id="cNotaTabela"></p></div></div>
+          <div class="rolagem" id="cTabela"></div>
+        </div>
+      </section>
+
+      <section class="secao" aria-labelledby="cs4">
+        <h2 id="cs4">Ritmo e padrão semanal</h2>
+        <div class="linha-graficos">
+          <div class="painel c6">
+            <div class="cab"><div><h3>CAC diário</h3><p class="nota" id="cNotaCac"></p></div><button class="expandir" type="button" data-graf="gCacDia" aria-label="Abrir o gráfico de CAC diário em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
+            <div class="graf" id="gCacDia"></div>
+          </div>
+          <div class="painel c6">
+            <div class="cab"><div><h3>Contas por dia da semana</h3><p class="nota" id="cNotaMapa"></p></div><button class="expandir" type="button" data-graf="gMapa" aria-label="Abrir o mapa de contas por dia da semana em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
+            <div class="graf" id="gMapa"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao" id="cSecPalavras" aria-labelledby="cs5" hidden>
+        <h2 id="cs5">Palavras-chave</h2>
+        <div class="painel">
+          <div class="cab"><div><h3>Top 10 do Google Search</h3><p class="nota" id="cNotaPalavras"></p></div></div>
+          <div class="rolagem" id="cPalavras"></div>
+        </div>
+      </section>
+
+      <section class="secao" id="cSecSkan" aria-labelledby="cs6" hidden>
+        <h2 id="cs6">SKAN no iOS</h2>
+        <div class="painel">
+          <div class="cab"><div><h3>Últimos dias chegam incompletos</h3><p class="nota" id="cNotaSkan"></p></div></div>
+          <div class="rolagem" id="cSkan"></div>
+        </div>
+      </section>
+    </section>
+
     <section id="vEmBreve" class="tela-mesa" hidden>
       <div class="em-breve">
         <h1 id="ebTitulo"></h1>

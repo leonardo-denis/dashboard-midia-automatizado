@@ -1,6 +1,6 @@
 // Metas e regras do projeto, num lugar só (fonte: ESCOPO.md).
 // Nenhuma tela escreve meta "na mão": tudo sai daqui.
-// As regras dos selos (Escalar, Otimizar, Pausar) entram aqui na etapa 7.
+// Também mora aqui a regra dos selos (Escalar, Otimizar, Pausar): decidida só pelo pLTV/CAC.
 window.IPE_REGRAS = (function () {
   // Metas mensais, direto do ESCOPO.md.
   var metas = {
@@ -38,9 +38,26 @@ window.IPE_REGRAS = (function () {
     };
   });
 
+  // CAC de referência por campanha (ESCOPO.md + PROGRESSO.md de 10/12): iOS = 2,4x Android; web por campanha.
+  // Base da "distância da referência" do CAC na aba Canais (iOS com iOS, Android com Android, Web com Web).
+  var cacReferenciaCampanha = {
+    c01: 15.70, c02: 37.70, c03: 15.70, c04: 37.70, c05: 35, c06: 30,   // Google
+    c07: 21.50, c08: 51.60, c09: 21.50, c10: 51.60, c11: 38,           // Meta
+    c12: 23.60, c13: 56.60, c14: 23.60, c15: 56.60                     // TikTok
+  };
+
+  // Selo por regra fixa (a IA só explica): > 1,5 Escalar; de 1,0 a 1,5 (inclusive) Otimizar; < 1,0 Pausar.
+  var selos = { escalarAcima: 1.5, pausarAbaixo: 1.0 };
+  function selo(pltvCac) {
+    return pltvCac > selos.escalarAcima ? 'Escalar' : pltvCac >= selos.pausarAbaixo ? 'Otimizar' : 'Pausar';
+  }
+
   return {
     diasMes: 30,   // as metas mensais valem para 30 dias e escalam com o filtro
     metas: metas,
-    metasCanal: porCanal
+    metasCanal: porCanal,
+    cacReferenciaCampanha: cacReferenciaCampanha,
+    selos: selos,
+    selo: selo
   };
 })();

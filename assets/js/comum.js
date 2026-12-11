@@ -88,6 +88,17 @@ window.IPE = (function () {
     var bom = o.menorMelhor ? d <= 0 : d >= 0;
     return { texto: texto, cls: bom ? 'ok' : a < 3 ? 'warn' : 'bad' };
   }
+  // Distância da meta em texto simples com seta pequena colorida (▲ acima, ▼ abaixo, ● na meta ou dentro da faixa).
+  function tag(d) {
+    var forma = /acima/.test(d.texto) ? '<path d="M5 1.5 9 8.5H1z"/>' : /abaixo/.test(d.texto) ? '<path d="M5 8.5 1 1.5h8z"/>' : '<circle cx="5" cy="5" r="3"/>';
+    return '<span class="tag t-' + d.cls + '"><svg viewBox="0 0 10 10" aria-hidden="true">' + forma + '</svg>' + d.texto + '</span>';
+  }
+  // Variação contra o período anterior (HTML pronto). menorMelhor: custos; neutro: sem bom ou ruim.
+  function delta(atual, anterior, menorMelhor, neutro) {
+    var v = variacao(atual, anterior);
+    var cls = neutro ? 'neu' : ((menorMelhor ? v <= 0 : v >= 0) ? 'up' : 'dn');
+    return '<span class="dl ' + cls + '">' + variacaoTxt(v) + ' <small>vs. anterior</small></span>';
+  }
   // variação contra o período anterior, em %
   function variacao(atual, anterior) { return (atual / anterior - 1) * 100; }
   function variacaoTxt(v) { return (v >= 0 ? '+' : '−') + br(Math.abs(v), 1) + '%'; }
@@ -209,7 +220,7 @@ window.IPE = (function () {
     serie: serie, soma: soma,
     br: br, mil: mil, milMeta: milMeta, brl: brl, brl2: brl2, brlInt: brlInt, pct: pct,
     dia: dia, diaAno: diaAno, diaSemana: diaSemana, NOME_DIA: NOME_DIA,
-    distancia: distancia, variacao: variacao, variacaoTxt: variacaoTxt,
+    distancia: distancia, variacao: variacao, variacaoTxt: variacaoTxt, tag: tag, delta: delta,
     COR: COR, EIXO: EIXO, TOOLTIP: TOOLTIP, grafico: grafico, expandir: expandir
   };
 })();

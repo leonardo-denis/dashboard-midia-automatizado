@@ -35,15 +35,18 @@
     Array.prototype.forEach.call(document.querySelectorAll('#nav a'), function (a) {
       if (a.dataset.aba === aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    var visao = aba === 'visao-geral';
+    var visao = aba === 'visao-geral', canais = aba === 'canais';
     document.getElementById('vVisao').hidden = !visao;
-    document.getElementById('vEmBreve').hidden = visao;
+    document.getElementById('vCanais').hidden = !canais;
+    document.getElementById('vEmBreve').hidden = visao || canais;
     document.title = nome[aba] + ' · Ipê Aquisição';
     if (visao) window.IPE_VISAO.render();
+    else if (canais) window.IPE_CANAIS.render();
     else document.getElementById('ebTitulo').textContent = nome[aba];
   }
 
   window.IPE_VISAO.iniciar();
+  window.IPE_CANAIS.iniciar();
   window.addEventListener('hashchange', mostrar);
   mostrar();
 })();

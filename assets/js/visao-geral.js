@@ -25,16 +25,7 @@ window.IPE_VISAO = (function () {
   function diaria(ch, m, ini, fim) { return Array.prototype.slice.call(I.serie(ch, m), ini, fim); }
   function rotulos(ini, fim) { var r = []; for (var i = ini; i < fim; i++) r.push(I.dia(i)); return r; }
 
-  function delta(atual, anterior, menorMelhor, neutro) {
-    var v = I.variacao(atual, anterior);
-    var cls = neutro ? 'neu' : ((menorMelhor ? v <= 0 : v >= 0) ? 'up' : 'dn');
-    return '<span class="dl ' + cls + '">' + I.variacaoTxt(v) + ' <small>vs. anterior</small></span>';
-  }
-  // Distância da meta: texto simples com uma seta pequena colorida (▲ acima, ▼ abaixo, ● na meta/dentro da faixa)
-  function tag(d) {
-    var forma = /acima/.test(d.texto) ? '<path d="M5 1.5 9 8.5H1z"/>' : /abaixo/.test(d.texto) ? '<path d="M5 8.5 1 1.5h8z"/>' : '<circle cx="5" cy="5" r="3"/>';
-    return '<span class="tag t-' + d.cls + '"><svg viewBox="0 0 10 10" aria-hidden="true">' + forma + '</svg>' + d.texto + '</span>';
-  }
+  var delta = I.delta, tag = I.tag;
   var COR_STATUS = { ok: 'var(--ok)', warn: 'var(--alerta)', bad: 'var(--ruim)', neu: 'var(--creme)' };
 
   // Medidor em semicírculo: o arco vai de 0 a 150% da meta; a marca fica nos 100% (e em outras, se houver).

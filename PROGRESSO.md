@@ -6,7 +6,7 @@
 - [x] 3. Pasta do projeto, CLAUDE.md, GitHub e primeiro teste no Claude Code (10/12)
 - [x] 4. Script de dados fictícios (10/12)
 - [ ] 5. Visão geral de verdade (redesenhada em 11/12 como "sala de controle") + publicar no GitHub Pages (falta o push e ativar o Pages)
-- [ ] 6. Abas Canais e Assets
+- [ ] 6. Abas Canais (feita em 11/12) e Assets (falta)
 - [ ] 7. Textos da IA (Diagnóstico, Explicar) e selos (usar Opus)
 - [ ] 8. Aba Sobre, README PT/EN, GIF, post do LinkedIn, racional do nome
 
@@ -170,3 +170,23 @@ Desfeito o agrupamento em painéis colados: a página ficava poluída. Regras qu
 
 ### 11/12: funil por último
 Ordem final da Visão geral: Resultado do período (KPIs) › Canais (meta x realizado + eficiência) › Ritmo do período (acumulado + diário) › Funil (largura total, app e web lado a lado).
+
+### 11/12: aba Canais ("mesa de trabalho")
+**Feito** (`index.html` #vCanais, `assets/js/canais.js`, estilos em `estilo.css`)
+- Filtros de canal (Todos/Google/Meta/TikTok), sistema (Todos/iOS/Android/Web) e período (global). Mesmas fontes, cantos, títulos de seção e botão de expandir da Visão geral; cor só em selo, alerta e distância da meta (o ativo dos filtros usa sublinhado amarelo, sem preenchimento).
+- **Indicadores** (6): investimento, contas, CAC, custo por 1º depósito, ativação, pLTV/CAC, com distância exata da meta e variação contra o período anterior. Investimento e contas só têm meta com sistema "Todos" (não há meta por sistema); com sistema escolhido o cartão diz "sem meta por sistema". CAC: meta de R$ 25 em Todos x Todos; referência do canal (R$ 19, 27, 29) com um canal inteiro; com sistema escolhido, média das referências das campanhas ponderada pelo investimento (verba ÷ contas esperadas).
+- **Diagnóstico:** espaço reservado ("será gerado na etapa 7"). Já lê `window.IPE_TEXTOS.diagnostico[canal]` (lista de textos) quando a etapa 7 gravar `data/textos-ia.js`.
+- **Campanhas:** tabela com investimento (barra na célula), contas, CAC com distância da referência do mesmo canal e sistema, pLTV/CAC, frequência (Meta/TikTok; "—" no Google), minigráfico de contas por dia, selo e botão Explicar (desativado até a etapa 7). Clique na campanha abre os grupos; linha de total da seleção.
+- **Selos por regra fixa agora em `regras.js`** (`selo()`, `cacReferenciaCampanha`): > 1,5 Escalar (verde), 1,0 a 1,5 Otimizar (contorno amarelo-ipê), < 1,0 Pausar (vermelho). Placar nos últimos 30 dias: 2 Escalar, 10 Otimizar, 3 Pausar, igual ao registrado em 10/12.
+- **Ritmo e padrão semanal:** CAC diário x meta/referência; mapa de calor de contas por dia da semana nas 13 últimas semanas completas (06/09 a 05/12, fixas, ignoram o período, tons de azul-acinzentado).
+- **Palavras-chave:** top 10 do Google Search (aparece com canal Todos/Google e sistema Todos/Web).
+- **SKAN no iOS:** quadro dos 3 últimos dias (contas registradas x média dos 7 dias anteriores ao atraso, e atribuição esperada); aparece com sistema iOS.
+- Refatoração: `tag()` e `delta()` foram para `comum.js` e a Visão geral passou a usá-los.
+
+**Conferência (últimos 30 dias, página x cálculo independente em Python sobre `dados.js`, mais a tabela de selos de 10/12):** as 15 campanhas batem em investimento, contas, CAC e pLTV/CAC (ex.: Google App Conta aberta Android R$ 125,9 mil, 8.781 contas, CAC R$ 14,33, 1,96; TikTok App Instalação iOS R$ 30,6 mil, 528 contas, CAC R$ 57,95, 0,69); total 41.719 contas, CAC R$ 24,04, pLTV/CAC 1,36 (igual à Visão geral). Meta/iOS: R$ 94,9 mil, 1.907 contas, CAC R$ 49,74, pLTV/CAC 1,08, variação de CAC +6,1%. TikTok/Android: R$ 138,7 mil, 5.949 contas, CAC R$ 23,32, pLTV/CAC 0,98. Palavras-chave (conta digital: R$ 18,5 mil, 9.728 cliques, 569 contas, CAC R$ 32,51), SKAN Meta/iOS (63, 43 e 29 contas; 96%, 65% e 44% da média de 66) e cantos do mapa (1.099, 1.086, 1.172, 1.194) batem.
+
+**Observações**
+- "Custo por 1º depósito" e "ativação" comparam qualquer seleção com a meta global (R$ 50 e 50%); em recortes pequenos (ex.: Meta iOS, 89% acima) isso exagera, porque não existe meta por canal ou sistema para esses dois.
+- Nas campanhas iOS os 3 últimos dias entram no CAC e no pLTV/CAC (SKAN), como já anotado em 10/12.
+
+**Próximo passo:** aba Assets.
