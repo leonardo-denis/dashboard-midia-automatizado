@@ -267,7 +267,7 @@ svg { display: block; }
 /* indicadores do canal */
 .kpi-grupo { display: flex; flex-direction: column; gap: 8px; }
 .kpi-grupo h3 { font-size: 13px; font-weight: 600; color: var(--mudo); }
-.kpis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 .kpi { display: flex; flex-direction: column; gap: 3px; padding: 14px 14px 12px; background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: var(--raio); }
 .kpi .lb { font-size: 12px; font-weight: 600; color: var(--mudo); }
 .kpi .v { font-size: 21px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; color: var(--creme); white-space: nowrap; }
@@ -366,3 +366,15 @@ svg { display: block; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .tabela.neg th, .tabela.neg td { padding-left: 7px; padding-right: 7px; }
 .tabela.neg td.d .tag { font-size: 10.5px; }
+.explicar { width: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.explicar svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.tabela th.ex, .tabela td.ex { width: 40px; padding-left: 2px; padding-right: 8px; }
+.tabela.neg .cb { width: 84px; }
+.tabela.neg td.e .nome small { white-space: nowrap; }
+.tabela.mid th, .tabela.mid td { padding-left: 7px; padding-right: 7px; }
+@media (max-width: 1320px) {
+  .tabela.neg th, .tabela.neg td { padding-left: 4px; padding-right: 4px; font-size: 12px; }
+  .tabela.neg td.d .tag { font-size: 10px; }
+  .tabela.neg .cb { width: 64px; }
+  .tabela.neg td.e .nome small { font-size: 10.5px; }
+}
