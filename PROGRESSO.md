@@ -203,3 +203,11 @@ Ordem final da Visão geral: Resultado do período (KPIs) › Canais (meta x rea
 - **Comparativo por canal** (só com canal Todos, acima da tabela): Google, Meta e TikTok com investimento, % da verba, contas, CAC x referência do canal, CPI, inst › conta, ativação e pLTV/CAC; respeita o filtro de sistema e o período.
 - **Tabela de campanhas sem rolagem lateral** (1440 e 1280 px, verificado por medição): Explicar virou ícone pequeno (ainda desativado até a etapa 7), minigráfico saiu da visão Negócio, textos de distância encurtados ("8,7% abaixo de R$ 15,70"; o cabeçalho diz que é contra a referência) e colunas mais compactas. A tabela Mídia também ganhou a coluna Cliques.
 - **Conferido** (30 dias, Python sobre `dados.js`): Google R$ 460,2 mil (45,9%), 22.757 contas, CAC R$ 20,22, CPI R$ 8,79, inst › conta 43,5%, ativação 54,6%, pLTV/CAC 1,62; Meta R$ 338,5 mil (33,8%), 11.848, R$ 28,57, R$ 11,23, 39,3%, 50,1%, 1,27; TikTok R$ 204,0 mil (20,3%), 7.114, R$ 28,68, R$ 7,10, 24,8%, 40,9%, 0,90; 21.282 depósitos, receita R$ 399,4 mil, pLTV médio R$ 32,61, 804.143 cliques.
+
+### 11/12: aba Canais, ajustes
+- **Palavras-chave do Google Search saíram da aba Canais** e entram na aba **Assets** (lista dos 10 maiores por investimento: palavra, grupo, investimento, cliques, CPC, contas, CAC contra a referência R$ 35 do Search Genérico). O código antigo está no commit `2240395` (`palavras()` em `canais.js`); os números conferidos: "conta digital" R$ 18,5 mil, 9.728 cliques, 569 contas, CAC R$ 32,51.
+- **Mapa "Contas por dia da semana"** ganhou o seletor Volume | % da semana: em % cada célula é o dia dividido pelo total de contas da sua semana (cada coluna soma 100%; conferido).
+- **CAC diário** agora tem as contas do dia como barras (eixo próprio, à direita) e o CAC como linha (eixo à esquerda), com a meta/referência tracejada.
+
+### Para depois da v1
+- **Chat ao vivo com o Claude, rodando localmente no Mac, não público, para gravar em vídeo:** o dashboard conversaria com o Claude (por exemplo, "por que o CAC do TikTok subiu?") a partir dos dados simulados, só na máquina do Leo (sem chave na página publicada, sem versão pública), para demonstrar em vídeo no portfólio.

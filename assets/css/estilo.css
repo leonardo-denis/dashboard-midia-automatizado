@@ -378,3 +378,4 @@ svg { display: block; }
   .tabela.neg .cb { width: 64px; }
   .tabela.neg td.e .nome small { font-size: 10.5px; }
 }
+.acoes { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }

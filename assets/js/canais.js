@@ -6,7 +6,7 @@ window.IPE_CANAIS = (function () {
   var D = I.D, R = I.R, M = R.metas, MC = R.metasCanal, N = I.N, C = I.COR;
   var br = I.br, brl = I.brl, brl2 = I.brl2, pct = I.pct, tag = I.tag, delta = I.delta;
   var SISTEMAS = ['Todos', 'iOS', 'Android', 'Web'];
-  var estado = { canal: 'Todos', sistema: 'Todos', abertas: {}, colunas: 'negocio' };
+  var estado = { canal: 'Todos', sistema: 'Todos', abertas: {}, colunas: 'negocio', mapa: 'vol' };
   var NEUTRO = '#7F93A8';
 
   function $(id) { return document.getElementById(id); }
@@ -27,7 +27,6 @@ window.IPE_CANAIS = (function () {
   D.linhas.forEach(function (l) {
     var u = D.unidades[l[ci.unidade]], g = grupoPorId[u.grupo], d = l[ci.dia];
     var chaves = ['c:' + g.campanha, 'g:' + g.id];
-    if (u.tipo === 'palavra') chaves.push('k:' + u.id);
     var f = l[ci.frequencia] / 100, imp = l[ci.impressoes];
     chaves.forEach(function (k) {
       var a = pega(k);
@@ -273,17 +272,27 @@ window.IPE_CANAIS = (function () {
     var vals = y.filter(function (v) { return v !== null; });
     var mn = Math.floor(Math.min.apply(null, vals.concat([ref])) - 2), mx = Math.ceil(Math.max.apply(null, vals.concat([ref])) + 2);
     var rotulo = estado.sistema === 'Todos' && estado.canal === 'Todos' ? 'meta ' : 'ref. ';
-    I.grafico('gCacDia', 'CAC diário no período, com referência de ' + brl2(ref)).setOption({
-      grid: { left: 52, right: 14, top: 22, bottom: 24 },
-      tooltip: Object.assign({ trigger: 'axis', formatter: function (p) { return p[0].axisValue + '<br>CAC ' + (p[0].value === null || p[0].value === undefined ? '—' : brl2(p[0].value)); } }, I.TOOLTIP),
-      xAxis: Object.assign({ type: 'category', data: x }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans', hideOverlap: true } }),
-      yAxis: Object.assign({ type: 'value', min: mn, max: mx, scale: true }, I.EIXO, { axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans', formatter: function (v) { return 'R$ ' + br(v); } } }),
-      series: [{
-        name: 'CAC', type: 'line', data: y, showSymbol: false, smooth: false, lineStyle: { color: '#C9D3DE', width: 1.8 }, itemStyle: { color: '#C9D3DE' },
-        markLine: { silent: true, symbol: 'none', lineStyle: { color: C.mudo, type: 'dashed' }, label: { color: C.mudo, fontFamily: 'IBM Plex Sans', position: 'insideStartTop', formatter: rotulo + refTxt(ref) }, data: [{ yAxis: ref }] }
-      }]
+    var barras = []; for (var j = ini; j < fim; j++) barras.push(con[j]);
+    var maxBar = Math.max.apply(null, barras);
+    var fonte = { color: C.mudo, fontFamily: 'IBM Plex Sans' };
+    I.grafico('gCacDia', 'CAC diário (linha) e contas do dia (barras), com referência de ' + brl2(ref)).setOption({
+      grid: { left: 52, right: 52, top: 22, bottom: 24 },
+      tooltip: Object.assign({ trigger: 'axis', formatter: function (p) {
+        var cac = p.filter(function (q) { return q.seriesName === 'CAC'; })[0], b = p.filter(function (q) { return q.seriesName === 'Contas'; })[0];
+        return p[0].axisValue + '<br>CAC ' + (cac && cac.value !== null && cac.value !== undefined ? brl2(cac.value) : '—') + '<br>Contas ' + (b ? br(b.value) : '—');
+      } }, I.TOOLTIP),
+      xAxis: Object.assign({ type: 'category', data: x }, I.EIXO, { splitLine: { show: false }, axisLabel: Object.assign({ hideOverlap: true }, fonte) }),
+      yAxis: [
+        Object.assign({ type: 'value', min: mn, max: mx, scale: true }, I.EIXO, { axisLabel: Object.assign({ formatter: function (v) { return 'R$ ' + br(v); } }, fonte) }),
+        Object.assign({ type: 'value', min: 0, max: Math.ceil(maxBar / 500) * 500 * 2.2, position: 'right' }, I.EIXO, { splitLine: { show: false }, axisLabel: Object.assign({ formatter: function (v) { return v > maxBar * 1.2 ? '' : br(v); } }, fonte) })
+      ],
+      series: [
+        { name: 'Contas', type: 'bar', yAxisIndex: 1, data: barras, barWidth: '70%', itemStyle: { color: '#2C4258', opacity: 0.85 }, z: 1 },
+        { name: 'CAC', type: 'line', yAxisIndex: 0, data: y, showSymbol: false, smooth: false, z: 3, lineStyle: { color: '#E6EDF4', width: 1.8 }, itemStyle: { color: '#E6EDF4' },
+          markLine: { silent: true, symbol: 'none', lineStyle: { color: C.mudo, type: 'dashed' }, label: Object.assign({ position: 'insideStartTop', formatter: rotulo + refTxt(ref) }, fonte), data: [{ yAxis: ref }] } }
+      ]
     }, true);
-    $('cNotaCac').textContent = 'Investimento ÷ contas de cada dia · tracejado = ' + (rotulo === 'meta ' ? 'meta' : 'referência') + ' de ' + refTxt(ref);
+    $('cNotaCac').textContent = 'Linha: investimento ÷ contas do dia (eixo à esquerda) · barras: contas do dia (eixo à direita) · tracejado = ' + (rotulo === 'meta ' ? 'meta' : 'referência') + ' de ' + refTxt(ref);
   }
 
   // Funil do canal: reage aos filtros; no web (sistema Web) entram as visitas
@@ -304,48 +313,29 @@ window.IPE_CANAIS = (function () {
     for (var w = 0; w < 13; w++) {
       semanas.push(I.dia(primDom + 7 * w));
       for (var d = 0; d < 7; d++) {
-        var v = con[primDom + 7 * w + d]; mx = Math.max(mx, v); mn = Math.min(mn, v);
-        dados.push([w, d, v]);
+        var v = con[primDom + 7 * w + d], tot = 0;
+        for (var q = 0; q < 7; q++) tot += con[primDom + 7 * w + q];
+        var val = estado.mapa === 'pct' ? v / tot * 100 : v;
+        mx = Math.max(mx, val); mn = Math.min(mn, val);
+        dados.push([w, d, val, v]);
       }
     }
     I.grafico('gMapa', 'Mapa de contas por dia da semana nas 13 últimas semanas completas, de ' + I.diaAno(primDom) + ' a ' + I.diaAno(ultSab)).setOption({
       grid: { left: 46, right: 10, top: 8, bottom: 34 },
       tooltip: Object.assign({ position: 'top', formatter: function (p) {
         var idx = primDom + 7 * p.value[0] + p.value[1];
-        return I.diaAno(idx) + ' (' + I.NOME_DIA[p.value[1]] + ')<br><b>' + br(p.value[2]) + '</b> contas';
+        return I.diaAno(idx) + ' (' + I.NOME_DIA[p.value[1]] + ')<br><b>' + br(p.value[3]) + '</b> contas' + (estado.mapa === 'pct' ? '<br>' + br(p.value[2], 1) + '% da semana' : '');
       } }, I.TOOLTIP),
       xAxis: Object.assign({ type: 'category', data: semanas, splitArea: { show: false }, name: 'semana começando em', nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: C.mudo, fontFamily: 'IBM Plex Sans', fontSize: 11 } }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans', fontSize: 10 } }),
       yAxis: Object.assign({ type: 'category', data: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], inverse: true, splitArea: { show: false } }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans' } }),
       visualMap: { show: false, min: mn, max: mx, inRange: { color: ['#1E2A36', '#2C4258', '#41607F', '#5F86AB'] } },
       series: [{
         type: 'heatmap', data: dados,
-        label: { show: true, color: '#E6EDF4', fontFamily: 'IBM Plex Sans', fontSize: 11, formatter: function (p) { return br(p.value[2]); } },
+        label: { show: true, color: '#E6EDF4', fontFamily: 'IBM Plex Sans', fontSize: 11, formatter: function (p) { return estado.mapa === 'pct' ? br(p.value[2], 1) + '%' : br(p.value[2]); } },
         itemStyle: { borderColor: '#1A2027', borderWidth: 2, borderRadius: 2 }, emphasis: { itemStyle: { borderColor: '#FFF8E1' } }
       }]
     }, true);
-    $('cNotaMapa').textContent = 'Últimas 13 semanas completas (' + I.diaAno(primDom) + ' a ' + I.diaAno(ultSab) + '), sempre fixas · mais claro = mais contas';
-  }
-
-  // ---------- palavras-chave (Google Search) ----------
-  function palavras(ini, fim) {
-    var mostrar = (estado.canal === 'Todos' || estado.canal === 'Google') && (estado.sistema === 'Todos' || estado.sistema === 'Web');
-    $('cSecPalavras').hidden = !mostrar;
-    if (!mostrar) return;
-    var ref = R.cacReferenciaCampanha.c05;
-    var ls = D.unidades.filter(function (u) { return u.tipo === 'palavra'; }).map(function (u) {
-      return { u: u, g: grupoPorId[u.grupo], t: totais(['k:' + u.id], ini, fim) };
-    }).sort(function (a, b) { return b.t.investimento - a.t.investimento; }).slice(0, 10);
-    var mx = Math.max.apply(null, ls.map(function (l) { return l.t.investimento; }));
-    var h = '<table class="tabela"><thead><tr><th class="e">Palavra-chave</th><th class="e">Grupo</th><th class="d">Investimento</th><th class="d">Cliques</th><th class="d">CPC</th><th class="d">Contas</th><th class="d">CAC</th></tr></thead><tbody>';
-    ls.forEach(function (l) {
-      var t = l.t, d = I.distancia(t.cac, ref, refTxt(ref), { menorMelhor: true });
-      h += '<tr><td class="e"><span class="nome"><b>' + l.u.palavra + '</b></span></td><td class="e muted">' + l.g.nome + '</td>' +
-        '<td class="d"><span class="n">' + brl(t.investimento) + '</span>' + barra(t.investimento, mx) + '</td>' +
-        '<td class="d n">' + br(t.cliques) + '</td><td class="d n">' + brl2(t.cpc) + '</td><td class="d n">' + br(t.contas) + '</td>' +
-        '<td class="d"><span class="n">' + brl2(t.cac) + '</span><br>' + tag({ texto: d.texto.replace('da meta de', 'da ref. de'), cls: d.cls }) + '</td></tr>';
-    });
-    $('cPalavras').innerHTML = h + '</tbody></table>';
-    $('cNotaPalavras').textContent = 'Search · Genérico, em web-to-app, ordenadas por investimento · CAC contra a referência da campanha (' + refTxt(ref) + ')';
+    $('cNotaMapa').textContent = 'Últimas 13 semanas completas (' + I.diaAno(primDom) + ' a ' + I.diaAno(ultSab) + '), sempre fixas · ' + (estado.mapa === 'pct' ? 'cada célula = parte do total de contas da semana (cada coluna soma 100%)' : 'mais claro = mais contas');
   }
 
   // ---------- quadro SKAN (só no filtro iOS) ----------
@@ -380,7 +370,7 @@ window.IPE_CANAIS = (function () {
     $('cVazio').innerHTML = vazio ? '<div class="reservado"><span class="ico">' + I.icone('sobre') + '</span><div><b>' + estado.canal + ' não tem campanhas em ' + estado.sistema + '</b><p>Escolha outro canal ou sistema.</p></div></div>' : '';
     ['cSecDiag', 'cSecCamp', 'cSecRitmo'].forEach(function (id) { $(id).hidden = vazio; });
     Array.prototype.forEach.call(document.querySelectorAll('#vCanais .kpi-grupo'), function (e) { e.hidden = vazio; });
-    if (vazio) { $('cCompPainel').hidden = true; $('cSecPalavras').hidden = true; $('cSecSkan').hidden = true; return; }
+    if (vazio) { $('cCompPainel').hidden = true; $('cSecSkan').hidden = true; return; }
     var k = kpis(camps, ini, fim, antIni);
     diagnostico();
     comparativo(ini, fim);
@@ -388,7 +378,6 @@ window.IPE_CANAIS = (function () {
     graficoCac(camps, ini, fim, k.ref.cac);
     funil(camps, ini, fim);
     graficoMapa(camps);
-    palavras(ini, fim);
     skan(camps);
   }
 
@@ -405,6 +394,12 @@ window.IPE_CANAIS = (function () {
     $('segColunas').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       estado.colunas = b.dataset.m; var P = window.IPE_ESTADO.periodo; tabela(campanhasSel(), N - P, N);
+    });
+    $('segMapa').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      estado.mapa = b.dataset.m;
+      Array.prototype.forEach.call($('segMapa').children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      graficoMapa(campanhasSel());
     });
     $('cTabela').addEventListener('click', function (e) {
       var tr = e.target.closest('tr.camp'); if (!tr || e.target.closest('.explicar')) return;
