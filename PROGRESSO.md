@@ -110,14 +110,16 @@ Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN
 **Falta na etapa 5:** o Leo fazer o push pelo GitHub Desktop e ativar o GitHub Pages (Settings > Pages > branch main, pasta raiz); depois abrir o link e conferir.
 **Observação:** o painel de pré-visualização do Claude não roda scripts de arquivos locais; a conferência foi feita servindo a pasta numa porta local temporária. Ao abrir o `index.html` com dois cliques no Chrome ou Safari não há servidor envolvido (só tags `<script>` comuns).
 
-### 11/12: pausa nos ajustes, 3 direções visuais (testadas e descartadas)
+### 11/12: pausa nos ajustes, 3 direções visuais (testadas, descartadas e guardadas)
 **Motivo:** o Leo achou a Visão geral com cara de "dashboard genérico de IA". Ajustes de acabamento pausados; `index.html` e `assets/` não foram alterados.
 
-**Testadas e descartadas** (pasta `docs/direcoes/` apagada; fica no histórico do Git, commit `4a920c6`):
+**Testadas e descartadas como direção do dashboard:**
 - A, relatório editorial (serifa, filetes, sem cartões): jornal demais.
 - B, terminal de mercado (preto, mono, âmbar): técnica demais.
 - C, produto Ipê (creme, flor de ipê, faixas de cor): despojada demais.
 
-**Aprendizado:** o gráfico "para onde foi cada real" (fluxo em reais: investimento › canais › instalações › contas › 1º depósito, com atribuição proporcional ao custo por instalação) foi aprovado como ideia e pode entrar na Visão geral. Últimos 30 dias, de cada R$ 1: R$ 0,62 em instalações sem conta, R$ 0,19 em contas sem 1º depósito, R$ 0,20 em clientes com 1º depósito. Está só no histórico do Git; precisa ser refeito quando houver direção.
+**Guardadas como registro do processo** (decisão do Leo, depois de ter apagado e recuperado do Git, commit `4a920c6`): ficam em `docs/exploracoes/`, com um print do topo de cada uma (`exploracao-a.png`, `exploracao-b.png`, `exploracao-c.png`). **Uso previsto:** aba Sobre o projeto e README da etapa 8 (como o design foi explorado e por que essas três não serviram). As páginas abrem com dois cliques e usam os dados reais (`dados-topo.js` lê `data/dados.js`); dependem de `assets/js/vendor/echarts.min.js`, `regras.js` e `comum.js`, que não podem mudar de lugar sem ajustar os caminhos.
+
+**Aprendizado:** o gráfico "para onde foi cada real" (fluxo em reais: investimento › canais › instalações › contas › 1º depósito, com atribuição proporcional ao custo por instalação) foi aprovado como ideia e pode entrar na Visão geral. Últimos 30 dias, de cada R$ 1: R$ 0,62 em instalações sem conta, R$ 0,19 em contas sem 1º depósito, R$ 0,20 em clientes com 1º depósito. O código está nas explorações.
 
 **Próximo passo:** o Leo traz referências visuais; só depois o `index.html` é refeito.
