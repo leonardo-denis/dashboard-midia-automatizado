@@ -121,8 +121,38 @@ window.IPE = (function () {
     Object.keys(instancias).forEach(function (k) { instancias[k].resize(); });
   });
 
+  // ---------- ícones (traço fino, herdam a cor do texto) ----------
+  var ICONES = {
+    painel: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    canais: '<path d="M4 14v-4a1 1 0 0 1 1-1h3l8-4v14l-8-4H5a1 1 0 0 1-1-1z"/><path d="M19 9a4 4 0 0 1 0 6"/>',
+    assets: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>',
+    sobre: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    barras: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+    alta: '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>',
+    calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    lua: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+  };
+  function icone(nome) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONES[nome] + '</svg>';
+  }
+
+  // Minigráfico em SVG (linha + área). Sem eixos: só a forma da série.
+  function spark(serie, cor, w, h) {
+    w = w || 200; h = h || 40;
+    var mn = Math.min.apply(null, serie), mx = Math.max.apply(null, serie), n = serie.length;
+    var pts = serie.map(function (v, i) {
+      return [(i / (n - 1) * w).toFixed(1), (h - 3 - (v - mn) / (mx - mn || 1) * (h - 6)).toFixed(1)];
+    });
+    var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ' ' + p[1]; }).join(' ');
+    var area = linha + ' L' + w + ' ' + h + ' L0 ' + h + ' Z';
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="' + area + '" fill="' + cor + '" fill-opacity=".14"/>' +
+      '<path d="' + linha + '" fill="none" stroke="' + cor + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+
   return {
     D: D, N: N, R: window.IPE_REGRAS,
+    icone: icone, spark: spark,
     serie: serie, soma: soma,
     br: br, mil: mil, milMeta: milMeta, brl: brl, brl2: brl2, brlInt: brlInt, pct: pct,
     dia: dia, diaAno: diaAno, diaSemana: diaSemana, NOME_DIA: NOME_DIA,

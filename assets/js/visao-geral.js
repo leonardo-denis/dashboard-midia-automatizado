@@ -1,17 +1,15 @@
-// Aba Visão geral: só fatos, sem recomendações.
+// Aba Visão geral ("sala de controle"): só fatos, sem recomendações.
 // Todo número vem de data/dados.js (via IPE) e toda meta de assets/js/regras.js.
 window.IPE_VISAO = (function () {
   var I = window.IPE;
   var br = I.br, mil = I.mil, brl = I.brl, brl2 = I.brl2, pct = I.pct;
-  var M = I.R.metas, DIAS_MES = I.R.diasMes, N = I.N, C = I.COR;
+  var M = I.R.metas, MC = I.R.metasCanal, DIAS_MES = I.R.diasMes, N = I.N, C = I.COR;
   var CANAIS = I.D.canais;
-
-  var periodo = 30, acumulado = 'contas';
+  var acumulado = 'contas';
 
   function $(id) { return document.getElementById(id); }
   function soma(ch, m, a, b) { return I.soma(ch, m, a, b); }
 
-  // Totais de uma janela [ini, fim) para o conjunto de métricas.
   function totais(ch, ini, fim) {
     var t = {};
     ['investimento', 'cliques', 'visitas', 'instalacoes', 'contas', 'depositos', 'receita30', 'pltv'].forEach(function (m) {
@@ -33,73 +31,38 @@ window.IPE_VISAO = (function () {
     return '<span class="dl ' + cls + '">' + I.variacaoTxt(v) + ' <small>vs. anterior</small></span>';
   }
   function tag(d) { return '<span class="tag t-' + d.cls + '">' + d.texto + '</span>'; }
+  var COR_STATUS = { ok: 'var(--ok)', warn: 'var(--alerta)', bad: 'var(--ruim)', neu: 'var(--creme)' };
+
+  // Medidor em semicírculo: o arco vai de 0 a 150% da meta; a marca fica nos 100% (e em outras, se houver).
+  function medidor(frac, cls, marcas) {
+    var cx = 50, cy = 52, r = 40, escala = 1.5;
+    function pt(t, raio) { var a = Math.PI * (1 - t); return [cx + raio * Math.cos(a), cy - raio * Math.sin(a)]; }
+    var t = Math.max(0.001, Math.min(frac, escala) / escala);
+    var fim = pt(t, r);
+    var svg = '<svg class="medidor" viewBox="0 0 100 58" aria-hidden="true">' +
+      '<path d="M10 52 A40 40 0 0 1 90 52" fill="none" style="stroke:var(--linha)" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M10 52 A40 40 0 0 1 ' + fim[0].toFixed(1) + ' ' + fim[1].toFixed(1) + '" fill="none" style="stroke:' + COR_STATUS[cls] + '" stroke-width="9" stroke-linecap="round"/>';
+    (marcas || [1]).forEach(function (m) {
+      var a = pt(m / escala, 31), b = pt(m / escala, 49);
+      svg += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" style="stroke:var(--creme)" stroke-width="2" stroke-linecap="round"/>';
+    });
+    return svg + '</svg>';
+  }
 
   // ---------- render ----------
   function render() {
-    var P = periodo, fim = N, ini = N - P, antIni = N - 2 * P;
+    var P = window.IPE_ESTADO.periodo, fim = N, ini = N - P, antIni = N - 2 * P;
     var T = totais('total', ini, fim), A = totais('total', antIni, ini);
     var esc = P / DIAS_MES;
-    var meta = {
-      contas: M.contas * esc, depositos: M.depositos * esc,
-      receita: M.receita * esc, investimento: M.investimento * esc
-    };
+    var meta = { contas: M.contas * esc, depositos: M.depositos * esc, receita: M.receita * esc, investimento: M.investimento * esc };
 
     // título e subtítulo
     var distTit = br(Math.abs((T.contas / meta.contas - 1) * 100), 1) + '% ' + (T.contas >= meta.contas ? 'acima' : 'abaixo') + ' da meta';
     $('titulo').textContent = 'Contas ' + distTit + ', com CAC de ' + brl2(T.cac);
     $('subtitulo').innerHTML = I.dia(ini) + ' a ' + I.diaAno(fim - 1) + ' · comparação com os ' + P + ' dias anteriores (' + I.dia(antIni) + ' a ' + I.dia(ini - 1) + ')' +
-      '<br><span class="nota-skan">iOS: os ' + I.D.skan.dias_atrasados + ' últimos dias chegam incompletos (SKAN), o que puxa para baixo as contas e o pLTV/CAC do período.</span>';
+      ' · <span class="nota-skan">iOS: os ' + I.D.skan.dias_atrasados + ' últimos dias chegam incompletos (SKAN)</span>';
 
-    // 4 cartões grandes
-    var herois = [
-      { k: 'contas', lb: 'Contas abertas', v: br(T.contas), t: br(T.contas), real: T.contas, meta: meta.contas, mTxt: I.milMeta(meta.contas), a: A.contas, main: true },
-      { k: 'depositos', lb: '1º depósitos (ativação)', v: br(T.depositos), t: br(T.depositos), real: T.depositos, meta: meta.depositos, mTxt: I.milMeta(meta.depositos), a: A.depositos },
-      { k: 'receita30', lb: 'Receita gerada (30 dias)', v: brl(T.receita30), t: I.brlInt(T.receita30), real: T.receita30, meta: meta.receita, mTxt: 'R$ ' + I.milMeta(meta.receita), a: A.receita30 },
-      { k: 'investimento', lb: 'Investimento', v: brl(T.investimento), t: I.brlInt(T.investimento), real: T.investimento, meta: meta.investimento, mTxt: 'R$ ' + I.milMeta(meta.investimento), a: A.investimento, neutro: true }
-    ];
-    $('herois').innerHTML = herois.map(function (h, i) {
-      var d = I.distancia(h.real, h.meta, h.mTxt, { neutro: h.neutro });
-      return '<article class="k' + (h.main ? ' main' : '') + '">' +
-        '<span class="lb">' + h.lb + '</span>' +
-        '<span class="v" title="' + h.t + '">' + h.v + '</span>' +
-        '<div class="row"><span class="mt">' + d.texto + '</span>' + delta(h.real, h.a, false, h.neutro) + '</div>' +
-        '<div class="pg" aria-hidden="true"><i style="width:' + Math.min(100, h.real / h.meta * 100).toFixed(1) + '%"></i></div>' +
-        '<div class="spark" id="sp' + i + '"></div></article>';
-    }).join('');
-    herois.forEach(function (h, i) {
-      var col = h.main ? '#1F2933' : '#C9CED4';
-      I.grafico('sp' + i, 'Evolução diária de ' + h.lb.toLowerCase()).setOption({
-        animation: false,
-        grid: { left: 8, right: 8, top: 6, bottom: 4 },
-        xAxis: { type: 'category', show: false, data: rotulos(ini, fim) },
-        yAxis: { type: 'value', show: false, scale: true },
-        series: [{ type: 'line', data: diaria('total', h.k, ini, fim), smooth: true, symbol: 'none',
-          lineStyle: { width: 2, color: col }, areaStyle: { color: col, opacity: 0.12 } }]
-      }, true);
-    });
-
-    // 5 cartões menores
-    var pl = T.pltvCac, plTag;
-    if (pl >= M.pltvCacMin && pl <= M.pltvCacMax) plTag = { texto: 'dentro da faixa de ' + br(M.pltvCacMin, 2) + ' a ' + br(M.pltvCacMax, 2), cls: 'ok' };
-    else if (pl > M.pltvCacMax) plTag = { texto: br(pl - M.pltvCacMax, 2) + ' acima do teto de ' + br(M.pltvCacMax, 2), cls: 'ok' };
-    else plTag = { texto: br(M.pltvCacMin - pl, 2) + ' abaixo do piso de ' + br(M.pltvCacMin, 2), cls: M.pltvCacMin - pl < 0.1 ? 'warn' : 'bad' };
-
-    var pp = T.ativacao - A.ativacao;
-    var dAtiv = '<span class="dl ' + (pp >= 0 ? 'up' : 'dn') + '">' + (pp >= 0 ? '+' : '−') + br(Math.abs(pp) * 100, 1) + ' p.p. <small>vs. anterior</small></span>';
-    var menores = [
-      { lb: 'CAC (custo por conta)', v: brl2(T.cac), tag: I.distancia(T.cac, M.cac, brl2(M.cac), { menorMelhor: true }), d: delta(T.cac, A.cac, true) },
-      { lb: 'Custo por 1º depósito', v: brl2(T.custoDeposito), tag: I.distancia(T.custoDeposito, M.custoDeposito, brl2(M.custoDeposito), { menorMelhor: true }), d: delta(T.custoDeposito, A.custoDeposito, true) },
-      { lb: 'Ativação (conta → 1º depósito)', v: pct(T.ativacao), tag: I.distancia(T.ativacao, M.ativacao, pct(M.ativacao, 0), { pp: true }), d: dAtiv },
-      { lb: 'ROAS em 30 dias', v: br(T.roas, 2) + 'x', legenda: 'A receita dos 30 primeiros dias paga parte do investimento; o retorno completo aparece no pLTV/CAC.', d: delta(T.roas, A.roas) },
-      { lb: 'pLTV/CAC (180 dias)', v: br(pl, 2), tag: plTag, d: delta(pl, A.pltvCac) }
-    ];
-    $('menores').innerHTML = menores.map(function (s) {
-      return '<article class="s"><span class="lb">' + s.lb + '</span><span class="v">' + s.v + '</span>' +
-        (s.tag ? '<div class="m">' + tag(s.tag) + '</div>' : '<div class="m legenda">' + s.legenda + '</div>') +
-        '<div class="m">' + s.d + '</div></article>';
-    }).join('');
-
-    // destaques (fatos)
+    // faixas de insight (fatos)
     var porCanal = CANAIS.map(function (c) {
       var ch = 'canal:' + c;
       return { c: c, t: totais(ch, ini, fim), a: totais(ch, antIni, ini) };
@@ -113,24 +76,73 @@ window.IPE_VISAO = (function () {
     var fds = (somaDia[0] + somaDia[6]) / (nDia[0] + nDia[6]);
     var util = (somaDia[1] + somaDia[2] + somaDia[3] + somaDia[4] + somaDia[5]) / (nDia[1] + nDia[2] + nDia[3] + nDia[4] + nDia[5]);
     var difFds = (fds / util - 1) * 100;
-    var destaques = [
-      'Canal com menor CAC: <b>' + melhor.c + '</b> (' + brl2(melhor.t.cac) + ')',
-      (I.variacao(maiorAlta.t.cac, maiorAlta.a.cac) >= 0 ? 'Maior alta de CAC: ' : 'Menor queda de CAC: ') + '<b>' + maiorAlta.c + '</b> (' + I.variacaoTxt(I.variacao(maiorAlta.t.cac, maiorAlta.a.cac)) + ' vs. período anterior)',
-      'Dia da semana com mais contas: <b>' + I.NOME_DIA[melhorDia] + '</b> (' + br(mediaDia[melhorDia]) + ' por dia)',
-      'Fins de semana: <b>' + br(Math.abs(difFds), 1) + '% ' + (difFds < 0 ? 'menos' : 'mais') + ' contas por dia</b> que nos dias úteis'
+    var vAlta = I.variacao(maiorAlta.t.cac, maiorAlta.a.cac);
+    var insights = [
+      ['barras', 'Canal com menor CAC: <b>' + melhor.c + '</b> (' + brl2(melhor.t.cac) + ')'],
+      ['alta', (vAlta >= 0 ? 'Maior alta de CAC: ' : 'Menor queda de CAC: ') + '<b>' + maiorAlta.c + '</b> (' + I.variacaoTxt(vAlta) + ' vs. período anterior)'],
+      ['calendario', 'Dia da semana com mais contas: <b>' + I.NOME_DIA[melhorDia] + '</b> (' + br(mediaDia[melhorDia]) + ' por dia)'],
+      ['lua', 'Fins de semana: <b>' + br(Math.abs(difFds), 1) + '% ' + (difFds < 0 ? 'menos' : 'mais') + ' contas por dia</b> que nos dias úteis']
     ];
-    $('destaques').innerHTML = destaques.map(function (t) { return '<li class="chip">' + t + '</li>'; }).join('');
+    $('insights').innerHTML = insights.map(function (x) {
+      return '<div class="faixa"><span class="ico">' + I.icone(x[0]) + '</span><span>' + x[1] + '</span></div>';
+    }).join('');
 
-    graficoAcumulado(ini, fim, meta);
+    // 4 cartões principais
+    var herois = [
+      { k: 'contas', lb: 'Contas abertas', v: br(T.contas), t: br(T.contas), real: T.contas, meta: meta.contas, mTxt: I.milMeta(meta.contas), a: A.contas, main: true },
+      { k: 'depositos', lb: '1º depósitos', v: br(T.depositos), t: br(T.depositos), real: T.depositos, meta: meta.depositos, mTxt: I.milMeta(meta.depositos), a: A.depositos },
+      { k: 'receita30', lb: 'Receita (30 dias)', v: brl(T.receita30), t: I.brlInt(T.receita30), real: T.receita30, meta: meta.receita, mTxt: 'R$ ' + I.milMeta(meta.receita), a: A.receita30 },
+      { k: 'investimento', lb: 'Investimento', v: brl(T.investimento), t: I.brlInt(T.investimento), real: T.investimento, meta: meta.investimento, mTxt: 'R$ ' + I.milMeta(meta.investimento), a: A.investimento, neutro: true }
+    ];
+    $('herois').innerHTML = herois.map(function (h) {
+      var d = I.distancia(h.real, h.meta, h.mTxt, { neutro: h.neutro });
+      var corSpark = h.main ? '#1F2933' : '#FFF8E1';
+      return '<article class="k' + (h.main ? ' main' : '') + '">' +
+        '<div class="topo"><span class="lb">' + h.lb + '</span>' + delta(h.real, h.a, false, h.neutro) + '</div>' +
+        '<span class="v" title="' + h.t + '">' + h.v + '</span>' +
+        '<div class="linha">' + tag(d) + '</div>' +
+        '<div class="spark" role="img" aria-label="Evolução diária de ' + h.lb.toLowerCase() + '">' + I.spark(diaria('total', h.k, ini, fim), corSpark, 240, 30) + '</div>' +
+        '<div class="pg" aria-hidden="true"><i style="width:' + Math.min(100, h.real / h.meta * 100).toFixed(1) + '%"></i></div></article>';
+    }).join('');
+
+    // 5 cartões menores com medidor
+    var pl = T.pltvCac, plTag;
+    if (pl >= M.pltvCacMin && pl <= M.pltvCacMax) plTag = { texto: 'dentro da faixa de ' + br(M.pltvCacMin, 2) + ' a ' + br(M.pltvCacMax, 2), cls: 'ok' };
+    else if (pl > M.pltvCacMax) plTag = { texto: br(pl - M.pltvCacMax, 2) + ' acima do teto de ' + br(M.pltvCacMax, 2), cls: 'ok' };
+    else plTag = { texto: br(M.pltvCacMin - pl, 2) + ' abaixo do piso de ' + br(M.pltvCacMin, 2), cls: M.pltvCacMin - pl < 0.1 ? 'warn' : 'bad' };
+
+    var pp = T.ativacao - A.ativacao;
+    var dAtiv = '<span class="dl ' + (pp >= 0 ? 'up' : 'dn') + '">' + (pp >= 0 ? '+' : '−') + br(Math.abs(pp) * 100, 1) + ' p.p. <small>vs. anterior</small></span>';
+    var dCac = I.distancia(T.cac, M.cac, 'R$ ' + I.milMeta(M.cac), { menorMelhor: true });
+    var dCusto = I.distancia(T.custoDeposito, M.custoDeposito, 'R$ ' + I.milMeta(M.custoDeposito), { menorMelhor: true });
+    var dAt = I.distancia(T.ativacao, M.ativacao, pct(M.ativacao, 0), { pp: true });
+    var menores = [
+      { lb: 'CAC (custo por conta)', v: brl2(T.cac), med: medidor(T.cac / M.cac, dCac.cls), tag: dCac, d: delta(T.cac, A.cac, true) },
+      { lb: 'Custo por 1º depósito', v: brl2(T.custoDeposito), med: medidor(T.custoDeposito / M.custoDeposito, dCusto.cls), tag: dCusto, d: delta(T.custoDeposito, A.custoDeposito, true) },
+      { lb: 'Ativação (conta → 1º depósito)', v: pct(T.ativacao), med: medidor(T.ativacao / M.ativacao, dAt.cls), tag: dAt, d: dAtiv },
+      { lb: 'ROAS em 30 dias', v: br(T.roas, 2) + 'x', legenda: 'A receita dos 30 primeiros dias paga parte do investimento; o retorno completo aparece no pLTV/CAC.', d: delta(T.roas, A.roas) },
+      { lb: 'pLTV/CAC (180 dias)', v: br(pl, 2), med: medidor(pl / M.pltvCacMin, plTag.cls, [1, M.pltvCacMax / M.pltvCacMin]), tag: plTag, d: delta(pl, A.pltvCac) }
+    ];
+    $('menores').innerHTML = menores.map(function (s) {
+      var corpo = s.med
+        ? '<div class="corpo">' + s.med + '<div class="info"><span class="v">' + s.v + '</span><span class="pe">' + s.d + '</span></div></div><div class="pe">' + tag(s.tag) + '</div>'
+        : '<div class="corpo sem-medidor"><div class="info"><span class="v">' + s.v + '</span><span class="pe">' + s.d + '</span></div></div><div class="pe legenda">' + s.legenda + '</div>';
+      return '<article class="s"><span class="lb">' + s.lb + '</span>' + corpo + '</article>';
+    }).join('');
+
+    graficoAcumulado(ini, fim);
     graficoDiario(ini, fim);
-    graficoReceita(ini, fim);
+    metaPorCanal(porCanal, esc);
     graficoEficiencia(porCanal);
-    graficoParticipacao(ini, fim, T);
     funil(ini, fim);
   }
 
   // ---------- gráficos ----------
-  function graficoAcumulado(ini, fim, meta) {
+  function eixoY(fmt) {
+    return Object.assign({ type: 'value' }, I.EIXO, { axisLabel: { color: C.mudo, fontFamily: 'Manrope', formatter: fmt } });
+  }
+
+  function graficoAcumulado(ini, fim) {
     var cfg = {
       contas: { m: 'contas', metaDia: M.contas / DIAS_MES, f: br, nome: 'contas abertas' },
       depositos: { m: 'depositos', metaDia: M.depositos / DIAS_MES, f: br, nome: '1º depósitos' },
@@ -139,13 +151,12 @@ window.IPE_VISAO = (function () {
     var s = 0, real = diaria('total', cfg.m, ini, fim).map(function (v) { return Math.round(s += v); });
     var objetivo = real.map(function (_, i) { return Math.round(cfg.metaDia * (i + 1)); });
     I.grafico('gAcumulado', 'Acumulado de ' + cfg.nome + ' no período: realizado ' + cfg.f(real[real.length - 1]) + ' e ritmo da meta ' + cfg.f(objetivo[objetivo.length - 1])).setOption({
-      grid: { left: 60, right: 16, top: 30, bottom: 28 },
+      grid: { left: 54, right: 10, top: 12, bottom: 22 },
       tooltip: Object.assign({ trigger: 'axis', valueFormatter: function (v) { return cfg.f(v); } }, I.TOOLTIP),
-      legend: { top: 0, right: 8, itemGap: 18, textStyle: { color: C.mudo, fontFamily: 'Manrope' }, itemWidth: 18, data: ['Realizado', 'Ritmo da meta'] },
-      xAxis: Object.assign({ type: 'category', data: rotulos(ini, fim) }, I.EIXO, { splitLine: { show: false } }),
-      yAxis: Object.assign({ type: 'value' }, I.EIXO, { axisLabel: { color: C.mudo, fontFamily: 'Manrope', formatter: function (v) { return cfg.f(v); } } }),
+      xAxis: Object.assign({ type: 'category', data: rotulos(ini, fim) }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'Manrope', hideOverlap: true } }),
+      yAxis: eixoY(function (v) { return cfg.f(v); }),
       series: [
-        { name: 'Realizado', type: 'line', data: real, symbol: 'none', itemStyle: { color: C.amarelo }, lineStyle: { width: 3, color: C.amarelo }, areaStyle: { color: C.amarelo, opacity: 0.08 } },
+        { name: 'Realizado', type: 'line', data: real, symbol: 'none', itemStyle: { color: C.amarelo }, lineStyle: { width: 3, color: C.amarelo }, areaStyle: { color: C.amarelo, opacity: 0.1 } },
         { name: 'Ritmo da meta', type: 'line', data: objetivo, symbol: 'none', itemStyle: { color: C.mudo }, lineStyle: { width: 2, type: 'dashed', color: C.mudo } }
       ]
     }, true);
@@ -156,11 +167,10 @@ window.IPE_VISAO = (function () {
     var dep = diaria('total', 'depositos', ini, fim).map(Math.round);
     var metaDia = Math.round(M.contas / DIAS_MES);
     I.grafico('gDiario', 'Contas abertas e 1º depósitos por dia, com meta diária de contas de ' + br(metaDia)).setOption({
-      grid: { left: 52, right: 16, top: 30, bottom: 28 },
+      grid: { left: 42, right: 10, top: 12, bottom: 22 },
       tooltip: Object.assign({ trigger: 'axis', valueFormatter: function (v) { return br(v); } }, I.TOOLTIP),
-      legend: { top: 0, right: 8, itemGap: 18, textStyle: { color: C.mudo, fontFamily: 'Manrope' }, data: ['Contas abertas', '1º depósitos'] },
-      xAxis: Object.assign({ type: 'category', data: rotulos(ini, fim) }, I.EIXO, { splitLine: { show: false } }),
-      yAxis: Object.assign({ type: 'value' }, I.EIXO),
+      xAxis: Object.assign({ type: 'category', data: rotulos(ini, fim) }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'Manrope', hideOverlap: true } }),
+      yAxis: eixoY(null),
       series: [
         { name: 'Contas abertas', type: 'bar', data: contas, itemStyle: { color: C.barra, borderRadius: [3, 3, 0, 0] }, emphasis: { itemStyle: { color: C.amarelo } },
           markLine: { symbol: 'none', silent: true, label: { color: C.amarelo, position: 'insideEndTop', fontFamily: 'Manrope', formatter: 'Meta ' + br(metaDia) + '/dia' },
@@ -170,92 +180,55 @@ window.IPE_VISAO = (function () {
     }, true);
   }
 
-  // Semanas fechadas no último dia; os dias que sobram no começo viram uma 1ª barra parcial.
-  // No filtro de 7 dias o gráfico é diário.
-  function graficoReceita(ini, fim) {
-    var blocos = [], passo = periodo === 7 ? 1 : 7;
-    for (var b = fim; b > ini; b -= passo) blocos.unshift([Math.max(ini, b - passo), b]);
-    var diario = passo === 1;
-    $('tRec').textContent = 'Investimento x receita gerada por ' + (diario ? 'dia' : 'semana');
-    var rot = blocos.map(function (x) {
-      var n = x[1] - x[0];
-      return diario ? I.dia(x[0]) : (n < 7 ? I.dia(x[0]) + ' (' + n + ' d)' : 'sem. ' + I.dia(x[0]));
+  // Meta x realizado por canal: barras de progresso. O arco tem escala de 0 a 125% da meta,
+  // com a marca da meta (100%) fixa em 80% da largura.
+  function metaPorCanal(porCanal, esc) {
+    var html = '', ctTotalMeta = M.contas * esc;
+    porCanal.forEach(function (p, idx) {
+      var m = MC[p.c];
+      var itens = [
+        { rot: 'Investimento', real: p.t.investimento, meta: m.investimento * esc, fmt: brl, mTxt: 'R$ ' + I.milMeta(m.investimento * esc), neutro: true },
+        { rot: 'Contas', real: p.t.contas, meta: m.contas * esc, fmt: br, mTxt: I.milMeta(m.contas * esc) }
+      ];
+      html += '<div class="canal"><div class="nome"><i class="dot ' + p.c + '"></i>' + p.c + '</div><div class="cols2">';
+      itens.forEach(function (it) {
+        var d = I.distancia(it.real, it.meta, it.mTxt, { neutro: it.neutro });
+        var larg = Math.min(100, it.real / it.meta / 1.25 * 100);
+        html += '<div class="item"><div class="topo"><span>' + it.rot + '</span><b>' + it.fmt(it.real) + '</b></div>' +
+          '<div class="trilho"><i style="width:' + larg.toFixed(1) + '%;background:var(--' + p.c.toLowerCase() + ')"></i><u style="left:80%"></u></div>' +
+          '<div class="pe ' + d.cls + '">' + d.texto + '</div></div>';
+      });
+      html += '</div></div>';
     });
-    var sp = blocos.map(function (x) { return Math.round(soma('total', 'investimento', x[0], x[1])); });
-    var rc = blocos.map(function (x) { return Math.round(soma('total', 'receita30', x[0], x[1])); });
-    var roas = sp.map(function (v, i) { return +(rc[i] / v).toFixed(2); });
-    I.grafico('gReceita', 'Investimento, receita gerada e ROAS por ' + (diario ? 'dia' : 'semana') + ' no período').setOption({
-      grid: { left: 70, right: 50, top: 30, bottom: 28 },
-      tooltip: Object.assign({ trigger: 'axis' }, I.TOOLTIP),
-      legend: { top: 0, right: 8, itemGap: 18, textStyle: { color: C.mudo, fontFamily: 'Manrope' }, data: ['Investimento', 'Receita', 'ROAS'] },
-      xAxis: Object.assign({ type: 'category', data: rot }, I.EIXO, { splitLine: { show: false } }),
-      yAxis: [
-        Object.assign({ type: 'value' }, I.EIXO, { axisLabel: { color: C.mudo, fontFamily: 'Manrope', formatter: function (v) { return brl(v); } } }),
-        Object.assign({ type: 'value', min: 0 }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'Manrope', formatter: function (v) { return br(v, 2) + 'x'; } } })
-      ],
-      series: [
-        { name: 'Investimento', type: 'bar', data: sp, itemStyle: { color: C.barra, borderRadius: [3, 3, 0, 0] }, tooltip: { valueFormatter: brl } },
-        { name: 'Receita', type: 'bar', data: rc, itemStyle: { color: C.amarelo, borderRadius: [3, 3, 0, 0] }, tooltip: { valueFormatter: brl } },
-        { name: 'ROAS', type: 'line', yAxisIndex: 1, data: roas, symbol: 'circle', symbolSize: 6, lineStyle: { color: C.verde, width: 2 }, itemStyle: { color: C.verde }, tooltip: { valueFormatter: function (v) { return br(v, 2) + 'x'; } } }
-      ]
-    }, true);
+    $('metaCanal').innerHTML = html;
+    $('notaMetaCanal').textContent = 'Meta de contas: ' + I.milMeta(ctTotalMeta) + ' divididas por verba ÷ CAC de referência';
   }
 
   function graficoEficiencia(porCanal) {
     var maxSp = Math.max.apply(null, porCanal.map(function (p) { return p.t.investimento; }));
     var xs = porCanal.map(function (p) { return p.t.cac; }).concat([M.cac]);
     var ys = porCanal.map(function (p) { return p.t.pltvCac; }).concat([M.pltvCacMin, M.pltvCacMax]);
-    var xMin = Math.floor(Math.min.apply(null, xs) - 3), xMax = Math.ceil(Math.max.apply(null, xs) + 3);
+    var xMin = Math.floor(Math.min.apply(null, xs) - 3), xMax = Math.ceil(Math.max.apply(null, xs) + 4);
     var yMin = Math.floor((Math.min.apply(null, ys) - 0.25) * 10) / 10, yMax = Math.ceil((Math.max.apply(null, ys) + 0.25) * 10) / 10;
     I.grafico('gEficiencia', 'Eficiência por canal: ' + porCanal.map(function (p) { return p.c + ' CAC ' + brl2(p.t.cac) + ' e pLTV/CAC ' + br(p.t.pltvCac, 2); }).join('; ')).setOption({
-      grid: { left: 56, right: 56, top: 36, bottom: 48 },
+      grid: { left: 40, right: 64, top: 26, bottom: 34 },
       tooltip: Object.assign({ trigger: 'item', formatter: function (p) {
         return '<b>' + p.data.value[3] + '</b><br>CAC ' + brl2(p.data.value[0]) + '<br>pLTV/CAC ' + br(p.data.value[1], 2) + '<br>Investimento ' + brl(p.data.value[2]);
       } }, I.TOOLTIP),
-      xAxis: Object.assign({ type: 'value', name: 'CAC (R$)', nameLocation: 'middle', nameGap: 30, nameTextStyle: { color: C.mudo, fontFamily: 'Manrope' }, min: xMin, max: xMax }, I.EIXO),
+      xAxis: Object.assign({ type: 'value', name: 'CAC (R$)', nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: C.mudo, fontFamily: 'Manrope' }, min: xMin, max: xMax }, I.EIXO),
       yAxis: Object.assign({ type: 'value', name: 'pLTV/CAC', nameTextStyle: { color: C.mudo, fontFamily: 'Manrope' }, min: yMin, max: yMax }, I.EIXO),
       series: [{
         type: 'scatter',
         data: porCanal.map(function (p) {
-          return { value: [p.t.cac, p.t.pltvCac, p.t.investimento, p.c], itemStyle: { color: C[p.c], opacity: 0.85 } };
+          return { value: [p.t.cac, p.t.pltvCac, p.t.investimento, p.c], itemStyle: { color: C[p.c], opacity: 0.9 } };
         }),
-        symbolSize: function (v) { return 76 * Math.sqrt(v[2] / maxSp); },
+        symbolSize: function (v) { return 50 * Math.sqrt(v[2] / maxSp); },
         label: { show: true, formatter: function (p) { return p.data.value[3]; }, position: 'right', color: C.texto, fontWeight: 700, fontFamily: 'Manrope' },
         markArea: { silent: true, itemStyle: { color: 'rgba(242,183,5,.08)' }, data: [[{ coord: [xMin, M.pltvCacMin] }, { coord: [M.cac, yMax] }]] },
         markLine: { silent: true, symbol: 'none', lineStyle: { color: C.amarelo, type: 'dashed' }, label: { color: C.amarelo, fontFamily: 'Manrope' },
-          data: [{ xAxis: M.cac, label: { formatter: 'CAC ' + brl2(M.cac) } }, { yAxis: M.pltvCacMin, label: { formatter: br(M.pltvCacMin, 2), position: 'insideEndTop' } }] }
+          data: [{ xAxis: M.cac, label: { formatter: 'meta R$ ' + I.milMeta(M.cac), position: 'end' } }, { yAxis: M.pltvCacMin, label: { formatter: 'piso ' + br(M.pltvCacMin, 2), position: 'end' } }] }
       }]
     }, true);
-  }
-
-  function graficoParticipacao(ini, fim, T) {
-    var linhas = [['Investimento', 'investimento'], ['Contas', 'contas'], ['Receita', 'receita30']];
-    var part = {};
-    CANAIS.forEach(function (c) {
-      part[c] = {};
-      linhas.forEach(function (l) { part[c][l[1]] = soma('canal:' + c, l[1], ini, fim) / T[l[1]]; });
-    });
-    var lider = CANAIS.slice().sort(function (a, b) { return part[b].investimento - part[a].investimento; })[0];
-    $('nParticipacao').textContent = lider + ' concentra ' + pct(part[lider].investimento) + ' do investimento e ' + pct(part[lider].contas) + ' das contas.';
-    I.grafico('gParticipacao', 'Participação de cada canal no investimento, nas contas e na receita: ' + CANAIS.map(function (c) {
-      return c + ' ' + pct(part[c].investimento, 0) + ' do investimento, ' + pct(part[c].contas, 0) + ' das contas';
-    }).join('; ')).setOption({
-      grid: { left: 92, right: 20, top: 30, bottom: 8 },
-      legend: { top: 0, left: 0, textStyle: { color: C.mudo, fontFamily: 'Manrope' } },
-      tooltip: Object.assign({ trigger: 'item', formatter: function (p) { return p.seriesName + ' · ' + p.name + ': ' + br(p.value, 1) + '%'; } }, I.TOOLTIP),
-      xAxis: { type: 'value', max: 100, show: false },
-      yAxis: Object.assign({ type: 'category', data: linhas.map(function (l) { return l[0]; }), inverse: true }, I.EIXO, { axisLine: { show: false } }),
-      series: CANAIS.map(function (c) {
-        return { name: c, type: 'bar', stack: 's', barWidth: 26, itemStyle: { color: C[c] },
-          label: { show: true, color: '#111519', fontWeight: 700, fontFamily: 'Manrope', formatter: function (p) { return br(p.value, 0) + '%'; } },
-          data: linhas.map(function (l) { return +(part[c][l[1]] * 100).toFixed(2); }) };
-      })
-    }, true);
-    // distância da meta de participação do investimento, por canal
-    $('metaParticipacao').innerHTML = CANAIS.map(function (c) {
-      var d = I.distancia(part[c].investimento, M.participacao[c], pct(M.participacao[c], 0), { pp: true, neutro: true });
-      return '<li><i style="background:' + C[c] + '"></i><b>' + c + '</b> ' + pct(part[c].investimento) + ' da verba, ' + d.texto + '</li>';
-    }).join('');
   }
 
   function funil(ini, fim) {
@@ -265,30 +238,22 @@ window.IPE_VISAO = (function () {
     };
     $('funil').innerHTML = ['app', 'web'].map(function (k) {
       var f = def[k], v = f.etapas.map(function (e) { return soma('tipo:' + k, e[1], ini, fim); });
-      return '<div class="fn"><h4>' + f.nome + '</h4>' + f.etapas.map(function (e, i) {
-        return '<div class="fr"><span>' + e[0] + '</span><div class="tr"><i style="width:' + Math.max(2, v[i] / v[0] * 100).toFixed(1) + '%;background:' + f.cor + '"></i></div><span class="n">' + br(v[i]) + '</span>' +
-          (i ? '<span class="r">' + pct(v[i] / v[i - 1]) + ' da etapa anterior</span>' : '') + '</div>';
-      }).join('') + '</div>';
+      return '<div class="fn"><h4>' + f.nome + '</h4><div class="passos" style="--n:' + f.etapas.length + '">' + f.etapas.map(function (e, i) {
+        return '<div class="passo"><span class="rot">' + e[0] + '</span><b>' + br(v[i]) + '</b>' +
+          '<div class="tr"><i style="width:' + Math.max(3, v[i] / v[0] * 100).toFixed(1) + '%;background:' + f.cor + '"></i></div>' +
+          '<span class="r">' + (i ? pct(v[i] / v[i - 1]) : '&nbsp;') + '</span></div>';
+      }).join('') + '</div></div>';
     }).join('');
   }
 
   // ---------- controles ----------
   function iniciar() {
-    var botoes = document.querySelectorAll('#segPeriodo button');
-    Array.prototype.forEach.call(botoes, function (b) {
-      b.addEventListener('click', function () {
-        periodo = +b.dataset.d;
-        Array.prototype.forEach.call(botoes, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        render();
-      });
-    });
     var acc = document.querySelectorAll('#segAcumulado button');
     Array.prototype.forEach.call(acc, function (b) {
       b.addEventListener('click', function () {
         acumulado = b.dataset.k;
         Array.prototype.forEach.call(acc, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        var ini = N - periodo;
-        graficoAcumulado(ini, N, null);
+        graficoAcumulado(N - window.IPE_ESTADO.periodo, N);
       });
     });
   }

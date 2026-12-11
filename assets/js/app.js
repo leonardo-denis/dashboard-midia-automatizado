@@ -1,25 +1,46 @@
-// Navegação entre abas (pelo # da URL, funciona sem servidor) e arranque da página.
+// Navegação entre abas (pelo # da URL, funciona sem servidor), período global e arranque.
 (function () {
-  var ABAS = {
-    'visao-geral': 'Visão geral',
-    'canais': 'Canais',
-    'assets': 'Assets',
-    'sobre': 'Sobre o projeto'
-  };
-  var links = document.querySelectorAll('nav a');
+  var I = window.IPE;
+  var ABAS = [
+    { id: 'visao-geral', nome: 'Visão geral', icone: 'painel' },
+    { id: 'canais', nome: 'Canais', icone: 'canais' },
+    { id: 'assets', nome: 'Assets', icone: 'assets' },
+    { id: 'sobre', nome: 'Sobre o projeto', icone: 'sobre' }
+  ];
+  var nome = {}; ABAS.forEach(function (a) { nome[a.id] = a.nome; });
+
+  // menu lateral
+  document.getElementById('nav').innerHTML = ABAS.map(function (a) {
+    return '<a href="#' + a.id + '" data-aba="' + a.id + '">' + I.icone(a.icone) + '<span>' + a.nome + '</span></a>';
+  }).join('');
+  document.getElementById('rodapeMenu').innerHTML =
+    '<b>Dados simulados</b>' + I.diaAno(0) + ' a ' + I.diaAno(I.N - 1) + '<br>MMP simulado, semente ' + I.D.semente;
+
+  // período global: vale para todas as abas
+  window.IPE_ESTADO = { periodo: 30 };
+  var botoesPeriodo = document.querySelectorAll('.seg-periodo button');
+  Array.prototype.forEach.call(botoesPeriodo, function (b) {
+    b.addEventListener('click', function () {
+      window.IPE_ESTADO.periodo = +b.dataset.d;
+      Array.prototype.forEach.call(botoesPeriodo, function (x) {
+        x.setAttribute('aria-pressed', +x.dataset.d === window.IPE_ESTADO.periodo ? 'true' : 'false');
+      });
+      mostrar();
+    });
+  });
 
   function mostrar() {
     var aba = location.hash.replace('#', '');
-    if (!ABAS[aba]) aba = 'visao-geral';
-    Array.prototype.forEach.call(links, function (a) {
+    if (!nome[aba]) aba = 'visao-geral';
+    Array.prototype.forEach.call(document.querySelectorAll('#nav a'), function (a) {
       if (a.dataset.aba === aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     var visao = aba === 'visao-geral';
     document.getElementById('vVisao').hidden = !visao;
     document.getElementById('vEmBreve').hidden = visao;
-    document.title = ABAS[aba] + ' · Ipê Aquisição';
+    document.title = nome[aba] + ' · Ipê Aquisição';
     if (visao) window.IPE_VISAO.render();
-    else document.getElementById('ebTitulo').textContent = ABAS[aba];
+    else document.getElementById('ebTitulo').textContent = nome[aba];
   }
 
   window.IPE_VISAO.iniciar();

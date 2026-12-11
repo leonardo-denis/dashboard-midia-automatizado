@@ -43,10 +43,14 @@ Referências de CAC por canal e sistema (app derivado da referência do canal, c
 | Meta | R$ 21,50 | R$ 51,60 | Site R$ 38 |
 | TikTok | R$ 23,60 | R$ 56,60 | — |
 
+Metas por canal (investimento e contas), usadas na Visão geral:
+- **Investimento do canal** = participação do canal x R$ 1 milhão (Google R$ 450 mil, Meta R$ 350 mil, TikTok R$ 200 mil por mês).
+- **Contas do canal**: a meta total de 40.000 contas/mês é distribuída entre os canais em proporção à verba planejada ÷ CAC de referência do canal (R$ 19, R$ 27 e R$ 29). Pesos: Google 450.000/19, Meta 350.000/27, TikTok 200.000/29, normalizados para somar 40.000. Resultado: Google ~21.757, Meta ~11.908, TikTok ~6.335. As metas de canal escalam com o filtro de período (dias ÷ 30), como as demais.
+
 Metas sempre mostradas como distância exata ("4,3% acima", "0,7 p.p. abaixo"), nunca "fora da meta".
 
 ## Abas
-1. **Visão geral** (diretor): só filtro de período. 4 cartões grandes (contas, 1º depósitos, receita, investimento) com % da meta e minigráfico; 5 menores (CAC, custo por 1º depósito, ativação, ROAS 30d, pLTV/CAC); destaques factuais (sem recomendações); realizado x meta acumulado; contas e 1º depósitos por dia; investimento x receita semanal com ROAS; eficiência por canal (bolhas CAC x pLTV/CAC); participação dos canais; funil app x web.
+1. **Visão geral** (diretor, "sala de controle": densa, cabe em pouco mais de uma tela): só filtro de período. 4 cartões grandes (contas, 1º depósitos, receita, investimento) com distância da meta e minigráfico; 5 menores com medidor de meta (CAC, custo por 1º depósito, ativação, ROAS 30d sem medidor, pLTV/CAC); destaques factuais em faixas de insight com ícone (sem recomendações); realizado x meta acumulado; contas e 1º depósitos por dia; meta x realizado por canal (barras de progresso de investimento e contas); eficiência por canal (bolhas CAC x pLTV/CAC); funil app x web.
 2. **Canais** (operacional): seletor de canal e de sistema (iOS/Android/Web); KPIs do canal; **Diagnóstico** (recomendações escritas pelo Claude); tabela de campanhas com frequência (Meta/TikTok; "—" no Google), selo e botão Explicar; clique na campanha abre os grupos; palavras-chave top 10 no Google + Web; CAC diário x meta; quadro SKAN no filtro iOS.
 3. **Assets**: filtros canal, campanha e formato; Google App/PMax/Search = lista de recursos com rótulo de desempenho do Google (sem CAC por recurso, com nota); Meta/TikTok = cartões ou lista, alerta de criativo cansado, hook rate, retenção 25/50/75/100%.
 4. **Sobre o projeto**: dados simulados, método, regra do pLTV, metas, como a IA foi usada, racional da marca (Leo escreve), quem fez.
@@ -61,3 +65,6 @@ Aba SKAN completa; coluna plataforma x MMP; termos de busca e índice de qualida
 ## Mudanças de escopo
 - 10/12/2026: selo passa a depender só do pLTV/CAC; CAC vira distância da referência por canal e sistema.
 - 10/12/2026 (etapa 4): removidas as campanhas de Reengajamento; web passa a ser só web-to-app (conta sempre aberta no app); funil web = cliques › visitas › instalações › contas › 1º depósito; vídeos com visualizações de 3 segundos para o hook rate.
+- 11/12/2026 (redesenho): sistema visual com duas intensidades. Visão geral = sala de controle (densa e vibrante); Canais e Assets = mesa de trabalho (calma, tabelas legíveis, cor só para alerta e decisão). Menu lateral com as 4 abas, filtro de período em todas as abas, Manrope guardada no projeto.
+- 11/12/2026 (redesenho): saem da Visão geral o gráfico "investimento x receita semanal com ROAS" (o ROAS tem cartão próprio) e "participação dos canais" (vira a barra de investimento em "meta x realizado por canal"). Entra a regra de metas por canal descrita acima.
+- 11/12/2026 (redesenho): Canais ganha mapa de calor de contas por dia da semana (13 semanas fixas, ignora o filtro de período); selo Otimizar com contorno amarelo-ipê, Escalar em verde e Pausar em vermelho; Diagnóstico e Explicar entram na etapa 7 (a página só reserva o espaço).

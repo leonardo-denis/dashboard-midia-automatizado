@@ -5,7 +5,7 @@
 - [x] 2. Rascunho visual: Visão geral, Canais e Assets (10/12)
 - [x] 3. Pasta do projeto, CLAUDE.md, GitHub e primeiro teste no Claude Code (10/12)
 - [x] 4. Script de dados fictícios (10/12)
-- [ ] 5. Visão geral de verdade (feita em 11/12) + publicar no GitHub Pages (falta o push e ativar o Pages)
+- [ ] 5. Visão geral de verdade (redesenhada em 11/12 como "sala de controle") + publicar no GitHub Pages (falta o push e ativar o Pages)
 - [ ] 6. Abas Canais e Assets
 - [ ] 7. Textos da IA (Diagnóstico, Explicar) e selos (usar Opus)
 - [ ] 8. Aba Sobre, README PT/EN, GIF, post do LinkedIn, racional do nome
@@ -123,3 +123,23 @@ Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN
 **Aprendizado:** o gráfico "para onde foi cada real" (fluxo em reais: investimento › canais › instalações › contas › 1º depósito, com atribuição proporcional ao custo por instalação) foi aprovado como ideia e pode entrar na Visão geral. Últimos 30 dias, de cada R$ 1: R$ 0,62 em instalações sem conta, R$ 0,19 em contas sem 1º depósito, R$ 0,20 em clientes com 1º depósito. O código está nas explorações.
 
 **Próximo passo:** o Leo traz referências visuais; só depois o `index.html` é refeito.
+
+### 11/12: redesenho do sistema visual e nova Visão geral
+**Direção aprovada (referências em `docs/referencias/`, Auratech e NovaMart):** sistema visual com duas intensidades. Visão geral = "sala de controle" (densa, medidores, cor); Canais e Assets = "mesa de trabalho" (calma, tabelas legíveis, cor só para alerta e decisão). Elementos comuns: menu lateral com as 4 abas, mesma paleta (amarelo-ipê de destaque, uma cor fixa por canal: Google azul, Meta lilás, TikTok turquesa; verde/vermelho só para status), Manrope e cartões iguais.
+
+**Feito**
+- Regra nova de metas por canal registrada no `ESCOPO.md` e em `assets/js/regras.js` (`metasCanal`): investimento do canal = participação x R$ 1 mi; contas do canal = 40.000 distribuídas em proporção a verba planejada ÷ CAC de referência (R$ 19, 27, 29). Resultado mensal: Google 21.757, Meta 11.908, TikTok 6.335. Também registrado no ESCOPO: saem da Visão geral "investimento x receita semanal" e "participação dos canais"; mapa de calor de 13 semanas fixas na aba Canais; selo Otimizar com contorno amarelo-ipê; Diagnóstico e Explicar na etapa 7.
+- Manrope guardada em `assets/fonts/` (latin e latin-ext, pesos 400 a 800, 140 KB) e declarada em `assets/css/fontes.css`: o visual não depende da internet.
+- Casca nova: `index.html` com menu lateral (vira barra de ícones abaixo de 1240 px e barra inferior no celular), `assets/css/estilo.css` como sistema visual (classes `tela-sala` e `tela-mesa`), `assets/js/app.js` com abas pelo `#` e período global (7/30/90 dias valem para todas as abas, em `IPE_ESTADO`).
+- Visão geral reescrita (`assets/js/visao-geral.js`): 4 faixas de insight com ícone (só fatos); 4 cartões principais (contas em amarelo) com distância da meta, variação, minigráfico e barra; 5 menores com medidor em semicírculo (marca na meta; pLTV/CAC com marcas no piso e no teto; ROAS sem medidor e com a legenda aprovada); realizado x meta acumulado; contas e 1º depósitos por dia; eficiência por canal (bolhas); meta x realizado por canal (barras de investimento e contas com marca nos 100%); funil app x web na horizontal.
+- Ícones e minigráficos SVG em `comum.js` (`icone`, `spark`).
+
+**Conferência (últimos 30 dias, página x `conferir_dados.py` e cálculo independente em Python):** contas 41.719 (4,3% acima de 40 mil); 1º depósitos 21.282 (6,4% acima); receita R$ 399.444 (0,1% abaixo); investimento R$ 1.002.753 (0,3% acima); CAC R$ 24,04; custo por 1º depósito R$ 47,12; ativação 51,0%; pLTV/CAC 1,36; ROAS 0,40x. Por canal: investimento Google R$ 460.203 (2,3% acima de R$ 450 mil), Meta R$ 338.545 (3,3% abaixo de R$ 350 mil), TikTok R$ 204.005 (2,0% acima de R$ 200 mil); contas Google 22.757 (4,6% acima de 21,8 mil), Meta 11.848 (0,5% abaixo de 11,9 mil), TikTok 7.114 (12,3% acima de 6,3 mil). Funil app 690.473 › 96.538 › 35.867 › 18.230; web 113.670 › 97.253 › 14.689 › 5.852 › 3.052. Filtros de 7 e 90 dias testados; telas de 1440, 1100 e 390 px sem rolagem lateral.
+
+**Decisões e observações**
+- Altura da Visão geral: 1.207 px (cerca de 1,3 tela em 900 px de altura; 1,1 em 1080 px). Para caber, o gráfico de eficiência subiu para a linha dos gráficos de tempo e a última linha ficou com meta por canal + funil horizontal (ajuste em relação ao plano aprovado, mesmo conteúdo).
+- TikTok aparece 12,3% acima da meta de contas porque a meta do canal usa o CAC de referência dele (R$ 29), o mais alto; é consequência direta da regra aprovada.
+- "Canal com menor CAC" (Google R$ 20,22) usa investimento ÷ contas do canal inteiro (app + web).
+- Canais, Assets e Sobre continuam "Em breve". Os arquivos `docs/exploracoes/` (direções descartadas) não foram tocados.
+
+**Próximo passo:** aba Canais (mesa de trabalho), depois Assets; depois push e GitHub Pages.
