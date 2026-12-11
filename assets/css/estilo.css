@@ -1,0 +1,18 @@
+/* Visual do dashboard: cores, fonte, cartões e layout. */
+
+:root {
+  color-scheme: dark;
+  --fundo: #111519;
+  --cartao: #1A2027;
+  --grafite: #1F2933;
+  --amarelo-ipe: #F2B705; /* só para destaque */
+  --creme: #FFF8E1;       /* textos de destaque */
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: var(--fundo);
+  color: var(--creme);
+  font-family: Manrope, system-ui, sans-serif;
+}
