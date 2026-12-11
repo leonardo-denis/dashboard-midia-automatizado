@@ -167,3 +167,6 @@ Desfeito o agrupamento em painéis colados: a página ficava poluída. Regras qu
 ### 11/12: ordem dos gráficos e funil de verdade
 - "Meta x realizado por canal" passou a ser o primeiro gráfico depois dos KPIs, em largura total (é o que a diretoria olha primeiro). Seção "Canais e funil": meta x realizado; depois eficiência + funil. A seção "Ritmo e eficiência" virou "Ritmo do período" (acumulado + diário), já que a eficiência mudou de lugar.
 - Funil em forma de funil: cada etapa é um trapézio centrado, com nome, valor e % da etapa anterior ao lado; App (4 etapas, amarelo) e Web (5 etapas, azul) lado a lado. A largura é ilustrativa (suavizada por raiz, com mínimo de 30%), porque a queda real de cliques para depósitos é grande demais para caber em escala; os números e % reais estão escritos em cada etapa.
+
+### 11/12: funil por último
+Ordem final da Visão geral: Resultado do período (KPIs) › Canais (meta x realizado + eficiência) › Ritmo do período (acumulado + diário) › Funil (largura total, app e web lado a lado).
