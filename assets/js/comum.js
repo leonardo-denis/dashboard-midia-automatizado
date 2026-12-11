@@ -100,26 +100,79 @@ window.IPE = (function () {
   var EIXO = {
     axisLine: { lineStyle: { color: COR.linha } },
     axisTick: { show: false },
-    axisLabel: { color: COR.mudo, fontFamily: 'Manrope' },
+    axisLabel: { color: COR.mudo, fontFamily: 'IBM Plex Sans' },
     splitLine: { lineStyle: { color: '#232B34' } }
   };
   var TOOLTIP = {
     backgroundColor: '#202832', borderColor: COR.linha,
-    textStyle: { color: COR.texto, fontFamily: 'Manrope', fontSize: 13 }
+    textStyle: { color: COR.texto, fontFamily: 'IBM Plex Sans', fontSize: 13 }
   };
   var instancias = {};
   function grafico(id, rotulo) {
     var el = document.getElementById(id);
     var c = instancias[id];
     if (c && c.getDom() !== el) { c.dispose(); c = null; }
-    if (!c) c = instancias[id] = echarts.init(el, null, { renderer: 'svg' });
+    if (!c) {
+      c = instancias[id] = echarts.init(el, null, { renderer: 'svg' });
+      // guarda a opção original para o modo tela cheia reaproveitar (getOption devolve uma versão alterada)
+      var setOriginal = c.setOption.bind(c);
+      c.setOption = function (o, a, b) { c.opcaoOriginal = o; return setOriginal(o, a, b); };
+    }
     el.setAttribute('role', 'img');
     if (rotulo) el.setAttribute('aria-label', rotulo);
     return c;
   }
   window.addEventListener('resize', function () {
     Object.keys(instancias).forEach(function (k) { instancias[k].resize(); });
+    if (telaCheia) telaCheia.chart.resize();
   });
+
+  // ---------- gráfico em tela cheia (Esc, botão Fechar ou clique fora fecham) ----------
+  var telaCheia = null;
+  function fechar() {
+    if (!telaCheia) return;
+    var t = telaCheia; telaCheia = null;
+    document.removeEventListener('keydown', t.tecla, true);
+    t.chart.dispose(); t.el.remove();
+    if (t.volta) t.volta.focus();
+  }
+  function expandir(id, botao) {
+    var orig = instancias[id];
+    if (!orig) return;
+    fechar();
+    var painel = document.getElementById(id).closest('.painel');
+    var titulo = painel.querySelector('h3').textContent, nota = painel.querySelector('.nota');
+    var el = document.createElement('div');
+    el.className = 'tc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', titulo + ' em tela cheia');
+    el.innerHTML = '<div class="tc-caixa"><div class="tc-cab"><div><h2></h2><p></p></div><button class="tc-fechar" type="button">Fechar (Esc)</button></div><div class="tc-graf"></div></div>';
+    el.querySelector('h2').textContent = titulo;
+    el.querySelector('p').textContent = nota ? nota.textContent : '';
+    document.body.appendChild(el);
+    var chart = echarts.init(el.querySelector('.tc-graf'), null, { renderer: 'svg' });
+    var o = orig.opcaoOriginal;
+    function mais(x, f) { return [].concat(x || []).map(f); }
+    var nomes = (o.series || []).filter(function (s) { return s.name; }).map(function (s) { return s.name; });
+    chart.setOption(o, true);
+    chart.setOption({
+      textStyle: { fontSize: 14 },
+      legend: nomes.length ? { show: true, top: 0, right: 8, itemGap: 22, data: nomes, textStyle: { color: COR.mudo, fontFamily: 'IBM Plex Sans', fontSize: 14 } } : undefined,
+      tooltip: { padding: 14, textStyle: { fontSize: 16, color: COR.texto, fontFamily: 'IBM Plex Sans' } },
+      grid: mais(o.grid, function (g) { return { left: (g.left || 0) + 24, right: (g.right || 0) + 16, top: (g.top || 0) + (nomes.length ? 36 : 14), bottom: (g.bottom || 0) + 14 }; }),
+      xAxis: mais(o.xAxis, function () { return { axisLabel: { fontSize: 14 }, nameTextStyle: { fontSize: 14 } }; }),
+      yAxis: mais(o.yAxis, function () { return { axisLabel: { fontSize: 14 }, nameTextStyle: { fontSize: 14 } }; }),
+      series: mais(o.series, function (s) {
+        var r = { label: { fontSize: 14 } };
+        if (s.markLine && s.markLine.data) r.markLine = { label: { fontSize: 14 } };
+        if (s.type === 'scatter' && typeof s.symbolSize === 'function') { var f = s.symbolSize; r.symbolSize = function (v, p) { return f(v, p) * 1.6; }; }
+        return r;
+      })
+    });
+    telaCheia = { el: el, chart: chart, volta: botao || document.activeElement, tecla: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); } } };
+    document.addEventListener('keydown', telaCheia.tecla, true);
+    el.addEventListener('mousedown', function (e) { if (e.target === el) fechar(); });
+    el.querySelector('.tc-fechar').addEventListener('click', fechar);
+    el.querySelector('.tc-fechar').focus();
+  }
 
   // ---------- ícones (traço fino, herdam a cor do texto) ----------
   var ICONES = {
@@ -157,6 +210,6 @@ window.IPE = (function () {
     br: br, mil: mil, milMeta: milMeta, brl: brl, brl2: brl2, brlInt: brlInt, pct: pct,
     dia: dia, diaAno: diaAno, diaSemana: diaSemana, NOME_DIA: NOME_DIA,
     distancia: distancia, variacao: variacao, variacaoTxt: variacaoTxt,
-    COR: COR, EIXO: EIXO, TOOLTIP: TOOLTIP, grafico: grafico
+    COR: COR, EIXO: EIXO, TOOLTIP: TOOLTIP, grafico: grafico, expandir: expandir
   };
 })();

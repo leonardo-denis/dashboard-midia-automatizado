@@ -47,3 +47,9 @@
   window.addEventListener('hashchange', mostrar);
   mostrar();
 })();
+
+// Botão de tela cheia dos gráficos (vale para qualquer aba)
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.expandir');
+  if (b) window.IPE.expandir(b.getAttribute('data-graf'), b);
+});

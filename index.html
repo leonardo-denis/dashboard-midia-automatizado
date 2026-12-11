@@ -42,21 +42,24 @@
       <div class="linha-graficos">
         <div class="painel c4 alt-270">
           <div class="cab">
-            <div><h3>Realizado x meta, acumulado</h3><p class="nota">Cheia = realizado · tracejada = ritmo da meta</p></div>
-            <div class="mini" role="group" aria-label="Métrica do acumulado" id="segAcumulado">
-              <button data-k="contas" aria-pressed="true">Contas</button>
-              <button data-k="depositos" aria-pressed="false">1º dep.</button>
-              <button data-k="receita" aria-pressed="false">Receita</button>
+            <div><h3>Acumulado x meta</h3><p class="nota">Cheia = realizado · tracejada = ritmo da meta</p></div>
+            <div class="acoes">
+              <div class="mini" role="group" aria-label="Métrica do acumulado" id="segAcumulado">
+                <button data-k="contas" aria-pressed="true">Contas</button>
+                <button data-k="depositos" aria-pressed="false">1º dep.</button>
+                <button data-k="receita" aria-pressed="false">Receita</button>
+              </div>
+              <button class="expandir" type="button" data-graf="gAcumulado" aria-label="Abrir o gráfico de realizado x meta em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
             </div>
           </div>
           <div class="graf" id="gAcumulado"></div>
         </div>
         <div class="painel c4 alt-270">
-          <div class="cab"><div><h3>Contas e 1º depósitos por dia</h3><p class="nota">Barras = contas · linha = 1º depósitos · tracejado = meta diária</p></div></div>
+          <div class="cab"><div><h3>Contas e 1º depósitos por dia</h3><p class="nota">Barras = contas · linha = 1º depósitos · tracejado = meta diária</p></div><button class="expandir" type="button" data-graf="gDiario" aria-label="Abrir o gráfico de contas e 1º depósitos por dia em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
           <div class="graf" id="gDiario"></div>
         </div>
         <div class="painel c4 alt-270">
-          <div class="cab"><div><h3>Eficiência por canal</h3><p class="nota">Bolha = investimento · amarelo = CAC na meta e pLTV/CAC acima do piso</p></div></div>
+          <div class="cab"><div><h3>Eficiência por canal</h3><p class="nota">Bolha = investimento · amarelo = CAC na meta e pLTV/CAC acima do piso</p></div><button class="expandir" type="button" data-graf="gEficiencia" aria-label="Abrir o gráfico de eficiência por canal em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
           <div class="graf" id="gEficiencia"></div>
         </div>
       </div>

@@ -125,7 +125,7 @@ Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN
 **Próximo passo:** o Leo traz referências visuais; só depois o `index.html` é refeito.
 
 ### 11/12: redesenho do sistema visual e nova Visão geral
-**Direção aprovada (referências em `docs/referencias/`, Auratech e NovaMart):** sistema visual com duas intensidades. Visão geral = "sala de controle" (densa, medidores, cor); Canais e Assets = "mesa de trabalho" (calma, tabelas legíveis, cor só para alerta e decisão). Elementos comuns: menu lateral com as 4 abas, mesma paleta (amarelo-ipê de destaque, uma cor fixa por canal: Google azul, Meta lilás, TikTok turquesa; verde/vermelho só para status), Manrope e cartões iguais.
+**Direção aprovada (referências em `docs/referencias/`, Auratech e NovaMart):** sistema visual com duas intensidades. Visão geral = "sala de controle" (densa, medidores, cor); Canais e Assets = "mesa de trabalho" (calma, tabelas legíveis, cor só para alerta e decisão). Elementos comuns: menu lateral com as 4 abas, mesma paleta (amarelo-ipê de destaque, uma cor fixa por canal: Google azul, Meta lilás, TikTok turquesa; verde/vermelho só para status), IBM Plex Sans e cartões iguais.
 
 **Feito**
 - Regra nova de metas por canal registrada no `ESCOPO.md` e em `assets/js/regras.js` (`metasCanal`): investimento do canal = participação x R$ 1 mi; contas do canal = 40.000 distribuídas em proporção a verba planejada ÷ CAC de referência (R$ 19, 27, 29). Resultado mensal: Google 21.757, Meta 11.908, TikTok 6.335. Também registrado no ESCOPO: saem da Visão geral "investimento x receita semanal" e "participação dos canais"; mapa de calor de 13 semanas fixas na aba Canais; selo Otimizar com contorno amarelo-ipê; Diagnóstico e Explicar na etapa 7.
@@ -149,3 +149,10 @@ Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN
 - Faixas de insight sem o quadradinho: ícone solto, discreto, em cinza.
 - Medidores dos cartões menores: arco neutro; só o ponteiro e o eixo têm a cor do status, e a marca da meta fica em creme.
 - Gráfico de eficiência: eixos com intervalos fixos (CAC de 5 em 5, pLTV/CAC de 0,2 em 0,2) e folga no topo, então a bolha da Meta não corta.
+
+### 11/12: segunda rodada de acabamento da Visão geral
+- **Fonte:** Manrope saiu, IBM Plex Sans entrou (400, 500, 600 e 700, latin e latin-ext, guardada em `assets/fonts/`; a Manrope foi apagada do projeto). Números de largura fixa (`tabular-nums`) em toda a página, inclusive nos gráficos. A Plex não tem peso 800; o que era 800 virou 700.
+- **Cantos:** todos os cartões, painéis, botões e o menu com 4 px (`--raio`).
+- **Menos caixas:** de 15 cartões soltos para 5 painéis (faixas de insight, 4 cartões principais, 5 menores, 3 gráficos de tempo, meta por canal + funil), separados por linhas finas de 1 px. Borda externa discreta (`--linha-suave`).
+- **Tela cheia:** botão no canto de cada um dos 3 gráficos do ECharts; abre com fonte maior, legenda e dica (tooltip) maiores; fecha com Esc, botão Fechar ou clique fora. O código está em `comum.js` (`expandir`) e vale para qualquer aba futura.
+- Pequenas correções: rótulos do eixo de pLTV/CAC agora com vírgula (0,6; 0,8...), título do primeiro gráfico encurtado para "Acumulado x meta" para caber ao lado dos botões.

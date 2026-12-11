@@ -145,7 +145,7 @@ window.IPE_VISAO = (function () {
 
   // ---------- gráficos ----------
   function eixoY(fmt) {
-    return Object.assign({ type: 'value' }, I.EIXO, { axisLabel: { color: C.mudo, fontFamily: 'Manrope', formatter: fmt } });
+    return Object.assign({ type: 'value' }, I.EIXO, { axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans', formatter: fmt } });
   }
 
   function graficoAcumulado(ini, fim) {
@@ -159,7 +159,7 @@ window.IPE_VISAO = (function () {
     I.grafico('gAcumulado', 'Acumulado de ' + cfg.nome + ' no período: realizado ' + cfg.f(real[real.length - 1]) + ' e ritmo da meta ' + cfg.f(objetivo[objetivo.length - 1])).setOption({
       grid: { left: 54, right: 10, top: 12, bottom: 22 },
       tooltip: Object.assign({ trigger: 'axis', valueFormatter: function (v) { return cfg.f(v); } }, I.TOOLTIP),
-      xAxis: Object.assign({ type: 'category', data: rotulos(ini, fim) }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'Manrope', hideOverlap: true } }),
+      xAxis: Object.assign({ type: 'category', data: rotulos(ini, fim) }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans', hideOverlap: true } }),
       yAxis: eixoY(function (v) { return cfg.f(v); }),
       series: [
         { name: 'Realizado', type: 'line', data: real, symbol: 'none', itemStyle: { color: C.amarelo }, lineStyle: { width: 3, color: C.amarelo }, areaStyle: { color: C.amarelo, opacity: 0.1 } },
@@ -175,11 +175,11 @@ window.IPE_VISAO = (function () {
     I.grafico('gDiario', 'Contas abertas e 1º depósitos por dia, com meta diária de contas de ' + br(metaDia)).setOption({
       grid: { left: 42, right: 10, top: 12, bottom: 22 },
       tooltip: Object.assign({ trigger: 'axis', valueFormatter: function (v) { return br(v); } }, I.TOOLTIP),
-      xAxis: Object.assign({ type: 'category', data: rotulos(ini, fim) }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'Manrope', hideOverlap: true } }),
+      xAxis: Object.assign({ type: 'category', data: rotulos(ini, fim) }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans', hideOverlap: true } }),
       yAxis: eixoY(null),
       series: [
         { name: 'Contas abertas', type: 'bar', data: contas, itemStyle: { color: C.barra, borderRadius: [3, 3, 0, 0] }, emphasis: { itemStyle: { color: C.amarelo } },
-          markLine: { symbol: 'none', silent: true, label: { color: C.amarelo, position: 'insideEndTop', fontFamily: 'Manrope', formatter: 'Meta ' + br(metaDia) + '/dia' },
+          markLine: { symbol: 'none', silent: true, label: { color: C.amarelo, position: 'insideEndTop', fontFamily: 'IBM Plex Sans', formatter: 'Meta ' + br(metaDia) + '/dia' },
             lineStyle: { color: C.amarelo, type: 'dashed' }, data: [{ yAxis: metaDia }] } },
         { name: '1º depósitos', type: 'line', data: dep, symbol: 'none', smooth: true, itemStyle: { color: C.verde }, lineStyle: { width: 2.5, color: C.verde } }
       ]
@@ -221,17 +221,17 @@ window.IPE_VISAO = (function () {
       tooltip: Object.assign({ trigger: 'item', formatter: function (p) {
         return '<b>' + p.data.value[3] + '</b><br>CAC ' + brl2(p.data.value[0]) + '<br>pLTV/CAC ' + br(p.data.value[1], 2) + '<br>Investimento ' + brl(p.data.value[2]);
       } }, I.TOOLTIP),
-      xAxis: Object.assign({ type: 'value', name: 'CAC (R$)', nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: C.mudo, fontFamily: 'Manrope' }, min: xMin, max: xMax, interval: 5 }, I.EIXO),
-      yAxis: Object.assign({ type: 'value', name: 'pLTV/CAC', nameTextStyle: { color: C.mudo, fontFamily: 'Manrope' }, min: yMin, max: yMax, interval: 0.2, axisLabel: { color: C.mudo, fontFamily: 'Manrope', formatter: function (v) { return v.toFixed(1).replace('.', ','); } } }, I.EIXO),
+      xAxis: Object.assign({ type: 'value', name: 'CAC (R$)', nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: C.mudo, fontFamily: 'IBM Plex Sans' }, min: xMin, max: xMax, interval: 5 }, I.EIXO),
+      yAxis: Object.assign({ type: 'value', name: 'pLTV/CAC', nameTextStyle: { color: C.mudo, fontFamily: 'IBM Plex Sans' }, min: yMin, max: yMax, interval: 0.2 }, I.EIXO, { axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans', formatter: function (v) { return v.toFixed(1).replace('.', ','); } } }),
       series: [{
         type: 'scatter',
         data: porCanal.map(function (p) {
           return { value: [p.t.cac, p.t.pltvCac, p.t.investimento, p.c], itemStyle: { color: C[p.c], opacity: 0.9 } };
         }),
         symbolSize: function (v) { return 50 * Math.sqrt(v[2] / maxSp); },
-        label: { show: true, formatter: function (p) { return p.data.value[3]; }, position: 'right', color: C.texto, fontWeight: 700, fontFamily: 'Manrope' },
+        label: { show: true, formatter: function (p) { return p.data.value[3]; }, position: 'right', color: C.texto, fontWeight: 700, fontFamily: 'IBM Plex Sans' },
         markArea: { silent: true, itemStyle: { color: 'rgba(242,183,5,.08)' }, data: [[{ coord: [xMin, M.pltvCacMin] }, { coord: [M.cac, yMax] }]] },
-        markLine: { silent: true, symbol: 'none', lineStyle: { color: C.amarelo, type: 'dashed' }, label: { color: C.amarelo, fontFamily: 'Manrope' },
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: C.amarelo, type: 'dashed' }, label: { color: C.amarelo, fontFamily: 'IBM Plex Sans' },
           data: [{ xAxis: M.cac, label: { formatter: 'meta R$ ' + I.milMeta(M.cac), position: 'end' } }, { yAxis: M.pltvCacMin, label: { formatter: 'piso ' + br(M.pltvCacMin, 2), position: 'end' } }] }
       }]
     }, true);
