@@ -46,7 +46,7 @@
 ### 10/12: regra nova dos selos
 **Decisão (Leo):** o selo depende só do pLTV/CAC: > 1,5 Escalar; 1,0 a 1,5 Otimizar; < 1,0 Pausar. O CAC não decide o selo; aparece como distância da referência do mesmo canal e sistema. Registrado no ESCOPO.md.
 
-**Decisão (Claude, a confirmar):** o escopo só tinha CAC de referência por canal. As referências por sistema foram derivadas com iOS = 2,4x Android e a mistura de verba do gerador (Google 70/30, Meta 65/35, TikTok 68/32), de modo que a média volte a R$ 19, 27 e 29: Google R$ 15,70 / 37,70; Meta R$ 21,50 / 51,60; TikTok R$ 23,60 / 56,60. Web: Search R$ 35, PMax R$ 30, Meta site R$ 38.
+**Decisão (Claude, aprovada pelo Leo em 10/12):** o escopo só tinha CAC de referência por canal. As referências por sistema foram derivadas com iOS = 2,4x Android e a mistura de verba do gerador (Google 70/30, Meta 65/35, TikTok 68/32), de modo que a média volte a R$ 19, 27 e 29: Google R$ 15,70 / 37,70; Meta R$ 21,50 / 51,60; TikTok R$ 23,60 / 56,60. Web: Search R$ 35, PMax R$ 30, Meta site R$ 38.
 
 **Placar (últimos 30 dias, 10/11 a 09/12): 2 Escalar, 10 Otimizar, 3 Pausar.**
 
@@ -69,3 +69,6 @@
 | TikTok | App · Conta aberta | iOS | 0,76 | Pausar | R$ 55,27 (2,3% abaixo da ref. de R$ 56,60) |
 
 Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN, o que puxa o pLTV/CAC delas um pouco para baixo. Na etapa 7, a regra vai para `assets/js/regras.js`.
+
+### 10/12: fluxo do Git
+- Regra no CLAUDE.md: o Claude faz commits no `main`, mas não faz push; o Leo faz o push pelo GitHub Desktop.
