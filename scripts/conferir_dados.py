@@ -64,6 +64,18 @@ for tot in D["totais_dia"]:
         if soma_canais != tot[j + 1]:
             erros.append("dia %d %s: Visão geral %d != canais %d" % (t, m, tot[j + 1], soma_canais))
 
+# 3. Anúncios ativos por grupo (Meta e TikTok): entre 3 e 6 em todos os dias
+ativos = defaultdict(int)
+for ln in D["linhas"]:
+    u = unid[ln[1]]
+    if u["tipo"] == "anuncio":
+        ativos[(ln[0], u["grupo"])] += 1
+for g in D["grupos"]:
+    if any(u["tipo"] == "anuncio" for u in unid if u["grupo"] == g["id"]):
+        n = [ativos[(t, g["id"])] for t in range(N)]
+        if min(n) < 3 or max(n) > 6:
+            erros.append("grupo %s com %d a %d anúncios ativos" % (g["id"], min(n), max(n)))
+
 if erros:
     print("\n".join(erros[:30]))
     raise SystemExit("CONFERÊNCIA FALHOU: %d erros" % len(erros))
@@ -221,3 +233,27 @@ for nome, ch, ref in [("Search · Genérico", "Google", 35), ("PMax · Conta dig
 print("\nGeral 30 dias: %s contas, %s 1º depósitos (conta→1º depósito %s%%), receita 30d %s (%s)."
       % (br(total["contas"], 0), br(total["depositos"], 0), br(total["depositos"] / total["contas"] * 100),
          reais(total["receita30"] / 100, 0), dist(total["receita30"] / 100, 400000, lambda x: reais(x, 0))))
+
+
+# ---------------------------------------------------------------------------
+# Criativos, últimos 30 dias
+# ---------------------------------------------------------------------------
+print("\n## Criativos, últimos 30 dias (%s a %s)\n" % (dias[T0], dias[U]))
+print("| Canal | Criativo | Formato | Tema | Estreia | Investimento | CTR | Hook rate | Frequência |")
+print("|---|---|---|---|---|---|---|---|---|")
+cri = {c["id"]: c for c in D["criativos"]}
+acc = defaultdict(lambda: defaultdict(float))
+for ln in D["linhas"]:
+    u = unid[ln[1]]
+    if ln[0] >= T0 and u["tipo"] == "anuncio":
+        a = acc[u["criativo"]]
+        for m in ("investimento", "impressoes", "cliques", "video3s"):
+            a[m] += ln[C[m]]
+        a["freq_imp"] += ln[C["frequencia"]] / 100 * ln[C["impressoes"]]
+for cid, c in cri.items():
+    a = acc[cid]
+    hook = "%s%%" % br(a["video3s"] / a["impressoes"] * 100) if c["video"] else "—"
+    print("| %s | %s | %s | %s | %s | %s | %s%% | %s | %s |" % (
+        c["canal"], c["nome"], c["formato"], c["tema"],
+        dt.date.fromisoformat(c["estreia"]).strftime("%d/%m/%Y"), reais(a["investimento"] / 100, 0),
+        br(a["cliques"] / a["impressoes"] * 100, 2), hook, br(a["freq_imp"] / a["impressoes"])))

@@ -48,19 +48,30 @@ CAMPANHAS = [
     ("TikTok", "App · Conta aberta",          "Conta aberta", "iOS",      34000, 15, None, 13.8, .270, .43, 17, 42, None),
 ]
 
-# Criativos (Meta e TikTok), tirados do rascunho.
+# Criativos (Meta e TikTok). m1–m5 e t1–t4 vêm do rascunho; os demais foram criados na etapa 4.
 # id: canal, formato, nome, CTR, fator de custo (CPI), hook rate, retenção 25/50/75/100 (% das visualizações de 3s),
-#     frequência inicial e final (sem a história de cansaço), dia de estreia (índice 0..179)
+#     frequência inicial e final (sem a história de cansaço), dia de estreia (índice 0..179; 179 = 09/12), tema
 CRIATIVOS = {
-    "m1": ("Meta", "Vídeo UGC", '"Abri minha conta no ônibus"',         .016, .90, .41, (58, 39, 26, 17), 1.8, 2.5, 0),
-    "m2": ("Meta", "Carrossel", "4 motivos para trocar de banco",       .011, 1.08, None, None,             2.2, 3.1, 0),
-    "m3": ("Meta", "Vídeo", "Cartão amarelo, anuidade zero",            .013, 1.12, .33, (52, 33, 21, 13), 2.4, 3.4, 0),
-    "m4": ("Meta", "Estático", "Pix, cartão e rendimento num app só",   .009, 1.20, None, None,             2.6, 3.8, 0),
-    "m5": ("Meta", "Vídeo UGC", "Testei o cartão sem anuidade",         .018, .88, .44, (61, 42, 29, 19), 1.4, 1.9, 120),
-    "t1": ("TikTok", "Vídeo UGC", "Cartão sem anuidade (UGC)",          .015, .85, .40, (45, 27, 16, 9),  1.7, 2.6, 0),
-    "t2": ("TikTok", "Criador", "3 apps que uso pra organizar grana",  .015, .86, .47, (63, 44, 31, 21), 1.2, 1.6, 0),
-    "t3": ("TikTok", "Vídeo", "Rendendo enquanto você dorme",          .012, .97, .38, (55, 36, 23, 15), 1.6, 2.2, 0),
-    "t4": ("TikTok", "Criador", "Reagindo ao meu extrato",             .017, .84, .51, (66, 47, 33, 23), 1.0, 1.3, 140),
+    "m1":  ("Meta", "Vídeo UGC", '"Abri minha conta no ônibus"',           .016, .90, .41, (58, 39, 26, 17), 1.8, 2.5, 0,   "Depoimento de cliente"),
+    "m2":  ("Meta", "Carrossel", "4 motivos para trocar de banco",         .011, 1.08, None, None,             2.2, 3.1, 0,   "Comparação com banco tradicional"),
+    "m3":  ("Meta", "Vídeo", "Cartão amarelo, anuidade zero",              .013, 1.12, .33, (52, 33, 21, 13), 2.4, 3.4, 0,   "Cartão sem anuidade"),
+    "m4":  ("Meta", "Estático", "Pix, cartão e rendimento num app só",     .009, 1.20, None, None,             2.6, 3.8, 0,   "Pix"),
+    "m5":  ("Meta", "Vídeo UGC", "Testei o cartão sem anuidade",           .018, .88, .44, (61, 42, 29, 19), 1.4, 1.9, 120, "Cartão sem anuidade"),
+    "m6":  ("Meta", "Vídeo", "Cashback em toda compra no cartão",          .014, .95, .38, (54, 35, 22, 14), 1.9, 2.7, 0,   "Cashback"),
+    "m7":  ("Meta", "Carrossel", "Quem trocou conta: 4 clientes contam",   .012, 1.00, None, None,             1.8, 2.6, 60,  "Depoimento de cliente"),
+    "m8":  ("Meta", "Vídeo", "Seu banco cobra tarifa? O Ipê não",          .007, 1.30, .17, (40, 22, 12, 6),  2.0, 2.9, 0,   "Comparação com banco tradicional"),
+    "m9":  ("Meta", "Estático", "Abra sua conta em 5 minutos",             .005, 1.38, None, None,             2.3, 3.2, 0,   "Abrir conta em minutos"),
+    "m10": ("Meta", "Vídeo UGC", "Como organizo meu salário (criadora)",   .017, .92, .45, (60, 41, 28, 18), 1.5, 2.2, 90,  "Criador de finanças"),
+    "m11": ("Meta", "Reels", "Pix agendado, sem custo",                    .015, .95, .42, (57, 38, 25, 16), 1.0, 1.4, 160, "Pix"),
+    "m12": ("Meta", "Estático", "Seu dinheiro rende 100% do CDI",          .010, 1.05, None, None,             2.0, 2.9, 0,   "Rendimento"),
+    "t1":  ("TikTok", "Vídeo UGC", "Cartão sem anuidade (UGC)",            .015, .85, .40, (45, 27, 16, 9),  1.7, 2.6, 0,   "Cartão sem anuidade"),
+    "t2":  ("TikTok", "Criador", "3 apps que uso pra organizar grana",    .015, .86, .47, (63, 44, 31, 21), 1.2, 1.6, 0,   "Criador de finanças"),
+    "t3":  ("TikTok", "Vídeo", "Rendendo enquanto você dorme",            .012, .97, .38, (55, 36, 23, 15), 1.6, 2.2, 0,   "Rendimento"),
+    "t4":  ("TikTok", "Criador", "Reagindo ao meu extrato",               .017, .84, .51, (66, 47, 33, 23), 1.0, 1.3, 140, "Criador de finanças"),
+    "t5":  ("TikTok", "Criador", "Conta digital x banco tradicional",     .014, .90, .45, (60, 40, 27, 18), 1.3, 1.9, 0,   "Comparação com banco tradicional"),
+    "t6":  ("TikTok", "Vídeo UGC", "Ganhei cashback no primeiro mês",     .013, .95, .41, (56, 36, 23, 15), 1.4, 2.0, 0,   "Cashback"),
+    "t7":  ("TikTok", "Vídeo", "Passo a passo para abrir a conta",        .006, 1.40, .19, (42, 24, 13, 7),  1.5, 2.1, 0,   "Abrir conta em minutos"),
+    "t8":  ("TikTok", "Vídeo UGC", "Pix na hora, sem tarifa",             .016, .88, .46, (60, 41, 28, 18), 1.0, 1.2, 165, "Pix"),
 }
 # História: o criativo t1 cansa nos últimos 25 dias (frequência passa de 4, CTR cai).
 CANSACO = {"criativo": "t1", "inicio": N_DIAS - 25, "ctr_final": .007, "hook_final": .29,
@@ -77,15 +88,18 @@ GRUPOS = {
         ("Cartão sem anuidade", .17, 1.0, "kw:cartão sem anuidade|cartão de crédito fácil"),
         ("Banco digital", .16, 1.0, "kw:banco digital|conta que rende"),
     ],
-    ("Meta", "Advantage+ App · Instalação"): [("Advantage+ público", 1.0, 1.0, {"m1": .40, "m3": .35, "m4": .25})],
-    ("Meta", "App · Conta aberta"): [("Semelhante 1% depositantes", .60, .88, {"m2": .35, "m5": .40, "m3": .25}),
-                                     ("Interesse: finanças pessoais", .40, 1.15, {"m4": .45, "m1": .55})],
-    ("Meta", "Site · Web-to-app"): [("Semelhante 1% depositantes", .55, .92, {"m2": .60, "m4": .40}),
-                                    ("Interesse: finanças pessoais", .45, 1.08, {"m1": .50, "m2": .50})],
-    ("TikTok", "App · Instalação"):   [("Amplo 18 a 34 anos", .60, 1.04, {"t1": .55, "t3": .45}),
-                                       ("Interesse: finanças e investimentos", .40, .93, {"t2": .55, "t4": .45})],
-    ("TikTok", "App · Conta aberta"): [("Amplo 18 a 34 anos", .60, 1.04, {"t1": .55, "t3": .45}),
-                                       ("Interesse: finanças e investimentos", .40, .93, {"t2": .55, "t4": .45})],
+    ("Meta", "Advantage+ App · Instalação"): [("Advantage+ público", 1.0, 1.0,
+                                               {"m1": .22, "m3": .18, "m4": .12, "m6": .18, "m10": .15, "m11": .15})],
+    ("Meta", "App · Conta aberta"): [("Semelhante 1% depositantes", .60, .88,
+                                      {"m2": .20, "m5": .22, "m3": .15, "m7": .18, "m12": .13, "m8": .12}),
+                                     ("Interesse: finanças pessoais", .40, 1.15,
+                                      {"m4": .22, "m1": .28, "m9": .15, "m6": .20, "m10": .15})],
+    ("Meta", "Site · Web-to-app"): [("Semelhante 1% depositantes", .55, .92, {"m2": .35, "m4": .20, "m12": .25, "m7": .20}),
+                                    ("Interesse: finanças pessoais", .45, 1.08, {"m1": .30, "m2": .25, "m8": .20, "m11": .25})],
+    ("TikTok", "App · Instalação"):   [("Amplo 18 a 34 anos", .60, 1.04, {"t1": .35, "t3": .24, "t6": .20, "t7": .06, "t8": .15}),
+                                       ("Interesse: finanças e investimentos", .40, .93, {"t2": .32, "t4": .25, "t5": .36, "t7": .07})],
+    ("TikTok", "App · Conta aberta"): [("Amplo 18 a 34 anos", .60, 1.04, {"t1": .35, "t3": .24, "t6": .20, "t7": .06, "t8": .15}),
+                                       ("Interesse: finanças e investimentos", .40, .93, {"t2": .32, "t4": .25, "t5": .36, "t7": .07})],
 }
 
 # Palavras-chave (Search): participação na verba, CPC (R$), CTR, fator de custo — do rascunho.
@@ -150,7 +164,8 @@ campanhas, grupos, unidades, criativos, palavras, recursos = [], [], [], [], [],
 
 for cid, (cr_id, c) in enumerate(CRIATIVOS.items()):
     criativos.append({"id": cr_id, "canal": c[0], "formato": c[1], "nome": c[2],
-                      "video": c[5] is not None, "estreia": (INICIO + dt.timedelta(days=c[9])).isoformat()})
+                      "tema": c[10], "video": c[5] is not None,
+                      "estreia": (INICIO + dt.timedelta(days=c[9])).isoformat()})
 
 for ci, c in enumerate(CAMPANHAS):
     canal, nome, objetivo, sistema = c[0], c[1], c[2], c[3]

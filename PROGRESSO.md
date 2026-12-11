@@ -48,27 +48,41 @@
 
 **Decisão (Claude, aprovada pelo Leo em 10/12):** o escopo só tinha CAC de referência por canal. As referências por sistema foram derivadas com iOS = 2,4x Android e a mistura de verba do gerador (Google 70/30, Meta 65/35, TikTok 68/32), de modo que a média volte a R$ 19, 27 e 29: Google R$ 15,70 / 37,70; Meta R$ 21,50 / 51,60; TikTok R$ 23,60 / 56,60. Web: Search R$ 35, PMax R$ 30, Meta site R$ 38.
 
-**Placar (últimos 30 dias, 10/11 a 09/12): 2 Escalar, 10 Otimizar, 3 Pausar.**
+**Placar (últimos 30 dias, 10/11 a 09/12): 2 Escalar, 10 Otimizar, 3 Pausar.** (Valores recalculados após a ampliação dos criativos; o placar não mudou.)
 
 | Canal | Campanha | Sistema | pLTV/CAC | Selo | CAC x referência |
 | --- | --- | --- | --- | --- | --- |
-| Google | App · Instalação | Android | 1,79 | Escalar | R$ 14,50 (7,6% abaixo da ref. de R$ 15,70) |
-| Google | App · Instalação | iOS | 1,32 | Otimizar | R$ 34,24 (9,2% abaixo da ref. de R$ 37,70) |
-| Google | App · Conta aberta | Android | 1,93 | Escalar | R$ 14,57 (7,2% abaixo da ref. de R$ 15,70) |
-| Google | App · Conta aberta | iOS | 1,38 | Otimizar | R$ 35,40 (6,1% abaixo da ref. de R$ 37,70) |
-| Google | Search · Genérico | Web | 1,36 | Otimizar | R$ 34,56 (1,3% abaixo da ref. de R$ 35) |
-| Google | PMax · Conta digital | Web | 1,35 | Otimizar | R$ 29,61 (1,3% abaixo da ref. de R$ 30) |
-| Meta | Advantage+ App · Instalação | Android | 1,40 | Otimizar | R$ 21,71 (1,0% acima da ref. de R$ 21,50) |
-| Meta | Advantage+ App · Instalação | iOS | 1,06 | Otimizar | R$ 49,01 (5,0% abaixo da ref. de R$ 51,60) |
-| Meta | App · Conta aberta | Android | 1,47 | Otimizar | R$ 21,60 (0,5% acima da ref. de R$ 21,50) |
-| Meta | App · Conta aberta | iOS | 1,13 | Otimizar | R$ 49,08 (4,9% abaixo da ref. de R$ 51,60) |
-| Meta | Site · Web-to-app | Web | 1,10 | Otimizar | R$ 37,68 (0,8% abaixo da ref. de R$ 38) |
-| TikTok | App · Instalação | Android | 0,94 | Pausar | R$ 23,67 (0,3% acima da ref. de R$ 23,60) |
-| TikTok | App · Instalação | iOS | 0,70 | Pausar | R$ 57,13 (0,9% acima da ref. de R$ 56,60) |
-| TikTok | App · Conta aberta | Android | 1,04 | Otimizar | R$ 23,31 (1,2% abaixo da ref. de R$ 23,60) |
-| TikTok | App · Conta aberta | iOS | 0,76 | Pausar | R$ 55,27 (2,3% abaixo da ref. de R$ 56,60) |
+| Google | App · Instalação | Android | 1,80 | Escalar | R$ 14,42 (8,2% abaixo da ref. de R$ 15,70) |
+| Google | App · Instalação | iOS | 1,35 | Otimizar | R$ 33,78 (10,4% abaixo da ref. de R$ 37,70) |
+| Google | App · Conta aberta | Android | 1,96 | Escalar | R$ 14,33 (8,7% abaixo da ref. de R$ 15,70) |
+| Google | App · Conta aberta | iOS | 1,36 | Otimizar | R$ 35,29 (6,4% abaixo da ref. de R$ 37,70) |
+| Google | Search · Genérico | Web | 1,39 | Otimizar | R$ 34,08 (2,6% abaixo da ref. de R$ 35) |
+| Google | PMax · Conta digital | Web | 1,33 | Otimizar | R$ 30,08 (0,3% acima da ref. de R$ 30) |
+| Meta | Advantage+ App · Instalação | Android | 1,40 | Otimizar | R$ 21,56 (0,3% acima da ref. de R$ 21,50) |
+| Meta | Advantage+ App · Instalação | iOS | 1,05 | Otimizar | R$ 49,33 (4,4% abaixo da ref. de R$ 51,60) |
+| Meta | App · Conta aberta | Android | 1,48 | Otimizar | R$ 21,55 (0,2% acima da ref. de R$ 21,50) |
+| Meta | App · Conta aberta | iOS | 1,10 | Otimizar | R$ 50,08 (3,0% abaixo da ref. de R$ 51,60) |
+| Meta | Site · Web-to-app | Web | 1,07 | Otimizar | R$ 38,15 (0,4% acima da ref. de R$ 38) |
+| TikTok | App · Instalação | Android | 0,93 | Pausar | R$ 23,45 (0,6% abaixo da ref. de R$ 23,60) |
+| TikTok | App · Instalação | iOS | 0,69 | Pausar | R$ 57,95 (2,4% acima da ref. de R$ 56,60) |
+| TikTok | App · Conta aberta | Android | 1,03 | Otimizar | R$ 23,19 (1,7% abaixo da ref. de R$ 23,60) |
+| TikTok | App · Conta aberta | iOS | 0,78 | Pausar | R$ 54,48 (3,7% abaixo da ref. de R$ 56,60) |
 
 Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN, o que puxa o pLTV/CAC delas um pouco para baixo. Na etapa 7, a regra vai para `assets/js/regras.js`.
 
 ### 10/12: fluxo do Git
 - Regra no CLAUDE.md: o Claude faz commits no `main`, mas não faz push; o Leo faz o push pelo GitHub Desktop.
+
+### 10/12: mais criativos (Meta 12, TikTok 8)
+**Feito**
+- Mantidos os 9 criativos anteriores e o cansaço do "Cartão sem anuidade (UGC)" no TikTok (CTR 1,45% → 0,80%, frequência 2,4 → 4,3).
+- Novos na Meta (7): Cashback em toda compra no cartão (Vídeo), Quem trocou conta: 4 clientes contam (Carrossel), Seu banco cobra tarifa? O Ipê não (Vídeo, **fraco**), Abra sua conta em 5 minutos (Estático, **fraco**), Como organizo meu salário (Vídeo UGC, criadora), Pix agendado, sem custo (Reels, **estreia 20/11**), Seu dinheiro rende 100% do CDI (Estático).
+- Novos no TikTok (4): Conta digital x banco tradicional (Criador), Ganhei cashback no primeiro mês (Vídeo UGC), Passo a passo para abrir a conta (Vídeo, **fraco**), Pix na hora, sem tarifa (Vídeo UGC, **estreia 25/11**).
+- Cada criativo ganhou um campo `tema` (cartão sem anuidade, Pix, rendimento, abrir conta em minutos, cashback, depoimento, comparação com banco tradicional, criador de finanças).
+- Grupos com 3 a 6 anúncios ativos em todos os dias (checado pelo `conferir_dados.py`). Fracos recebem pouca verba, como a plataforma faria.
+- `conferir_dados.py` agora também lista os criativos dos últimos 30 dias (formato, tema, estreia, investimento, CTR, hook rate, frequência).
+- Base: 98 unidades, 15.160 linhas, ~1 MB. Totais praticamente iguais aos anteriores: investimento R$ 1,003 mi (0,3% acima da meta), CAC geral R$ 24,04 (3,9% abaixo da meta de R$ 25), custo por 1º depósito R$ 47,12 (5,8% abaixo da meta de R$ 50), pLTV/CAC 1,36, receita 30d R$ 399 mil (0,1% abaixo da meta).
+
+**Decisões**
+- "Estreia 13/06/2026" significa que o criativo já estava no ar no início do período.
+- Fracos: CTR de 0,5% a 0,7% e hook rate de 17% a 19% (os bons ficam entre 38% e 51%).
