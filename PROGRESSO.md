@@ -163,3 +163,7 @@ Desfeito o agrupamento em painéis colados: a página ficava poluída. Regras qu
 - Barra branca sob os 4 cartões principais removida (a distância da meta já está escrita no cartão).
 - Faixas de insight encurtadas para caber numa linha: "Menor CAC: Google, R$ 20,22", "Maior alta de CAC: TikTok, +5,8%", "Mais contas: sexta-feira, 1.486 por dia", "Fim de semana: 21,2% menos contas".
 - Mantidos: IBM Plex Sans, cantos de 4 px, botão de tela cheia.
+
+### 11/12: ordem dos gráficos e funil de verdade
+- "Meta x realizado por canal" passou a ser o primeiro gráfico depois dos KPIs, em largura total (é o que a diretoria olha primeiro). Seção "Canais e funil": meta x realizado; depois eficiência + funil. A seção "Ritmo e eficiência" virou "Ritmo do período" (acumulado + diário), já que a eficiência mudou de lugar.
+- Funil em forma de funil: cada etapa é um trapézio centrado, com nome, valor e % da etapa anterior ao lado; App (4 etapas, amarelo) e Web (5 etapas, azul) lado a lado. A largura é ilustrativa (suavizada por raiz, com mínimo de 30%), porque a queda real de cliques para depósitos é grande demais para caber em escala; os números e % reais estão escritos em cada etapa.

@@ -237,18 +237,24 @@ window.IPE_VISAO = (function () {
     }, true);
   }
 
+  // Funil de verdade: cada etapa é um trapézio centrado; a largura segue o volume de forma suavizada (raiz), para as etapas pequenas não sumirem.
   function funil(ini, fim) {
     var def = {
       app: { nome: 'App', cor: C.amarelo, etapas: [['Cliques', 'cliques'], ['Instalações', 'instalacoes'], ['Contas', 'contas'], ['1º depósito', 'depositos']] },
       web: { nome: 'Web (web-to-app)', cor: C.Google, etapas: [['Cliques', 'cliques'], ['Visitas', 'visitas'], ['Instalações', 'instalacoes'], ['Contas', 'contas'], ['1º depósito', 'depositos']] }
     };
+    var H = 40, G = 4;
     $('funil').innerHTML = ['app', 'web'].map(function (k) {
       var f = def[k], v = f.etapas.map(function (e) { return soma('tipo:' + k, e[1], ini, fim); });
-      return '<div class="fn"><h4>' + f.nome + '</h4><div class="passos" style="--n:' + f.etapas.length + '">' + f.etapas.map(function (e, i) {
-        return '<div class="passo"><span class="rot">' + e[0] + '</span><b>' + br(v[i]) + '</b>' +
-          '<div class="tr"><i style="width:' + Math.max(3, v[i] / v[0] * 100).toFixed(1) + '%;background:' + f.cor + '"></i></div>' +
-          '<span class="r">' + (i ? pct(v[i] / v[i - 1]) : '&nbsp;') + '</span></div>';
-      }).join('') + '</div></div>';
+      var w = v.map(function (x) { return 30 + 70 * Math.pow(x / v[0], 0.35); });
+      var n = v.length, svg = '<svg viewBox="0 0 100 ' + (n * (H + G) - G) + '" preserveAspectRatio="none" aria-hidden="true">', txt = '';
+      v.forEach(function (x, i) {
+        var topo = w[i], base = i < n - 1 ? w[i + 1] : w[i] * 0.82, y = i * (H + G);
+        var pts = [[50 - topo / 2, y], [50 + topo / 2, y], [50 + base / 2, y + H], [50 - base / 2, y + H]].map(function (p) { return p[0].toFixed(1) + ',' + p[1]; }).join(' ');
+        svg += '<polygon points="' + pts + '" fill="' + f.cor + '" fill-opacity="' + (1 - i * 0.14).toFixed(2) + '"/>';
+        txt += '<div class="fe"><span class="rot">' + f.etapas[i][0] + '</span><span class="val"><b>' + br(x) + '</b>' + (i ? ' <small>' + pct(x / v[i - 1]) + '</small>' : '') + '</span></div>';
+      });
+      return '<div class="fn"><h4>' + f.nome + '</h4><div class="fcorpo"><div class="ftxt" style="--h:' + H + 'px;--g:' + G + 'px">' + txt + '</div><div class="fsvg" style="height:' + (n * (H + G) - G) + 'px">' + svg + '</svg></div></div></div>';
     }).join('');
   }
 
