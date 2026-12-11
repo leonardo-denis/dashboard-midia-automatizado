@@ -84,10 +84,10 @@ window.IPE_VISAO = (function () {
     var difFds = (fds / util - 1) * 100;
     var vAlta = I.variacao(maiorAlta.t.cac, maiorAlta.a.cac);
     var insights = [
-      ['barras', 'Canal com menor CAC: <b>' + melhor.c + '</b> (' + brl2(melhor.t.cac) + ')'],
-      ['alta', (vAlta >= 0 ? 'Maior alta de CAC: ' : 'Menor queda de CAC: ') + '<b>' + maiorAlta.c + '</b> (' + I.variacaoTxt(vAlta) + ' vs. período anterior)'],
-      ['calendario', 'Dia da semana com mais contas: <b>' + I.NOME_DIA[melhorDia] + '</b> (' + br(mediaDia[melhorDia]) + ' por dia)'],
-      ['lua', 'Fins de semana: <b>' + br(Math.abs(difFds), 1) + '% ' + (difFds < 0 ? 'menos' : 'mais') + ' contas por dia</b> que nos dias úteis']
+      ['barras', 'Menor CAC: <b>' + melhor.c + '</b>, ' + brl2(melhor.t.cac)],
+      ['alta', (vAlta >= 0 ? 'Maior alta de CAC: ' : 'Menor queda de CAC: ') + '<b>' + maiorAlta.c + '</b>, ' + I.variacaoTxt(vAlta)],
+      ['calendario', 'Mais contas: <b>' + I.NOME_DIA[melhorDia] + '</b>, ' + br(mediaDia[melhorDia]) + ' por dia'],
+      ['lua', 'Fim de semana: <b>' + br(Math.abs(difFds), 1) + '% ' + (difFds < 0 ? 'menos' : 'mais') + '</b> contas']
     ];
     $('insights').innerHTML = insights.map(function (x) {
       return '<div class="faixa"><span class="ico">' + I.icone(x[0]) + '</span><span>' + x[1] + '</span></div>';
@@ -108,7 +108,7 @@ window.IPE_VISAO = (function () {
         '<span class="v" title="' + h.t + '">' + h.v + '</span>' +
         '<div class="linha">' + tag(d) + '</div>' +
         '<div class="spark" role="img" aria-label="Evolução diária de ' + h.lb.toLowerCase() + '">' + I.spark(diaria('total', h.k, ini, fim), corSpark, 240, 30) + '</div>' +
-        '<div class="pg" aria-hidden="true"><i style="width:' + Math.min(100, h.real / h.meta * 100).toFixed(1) + '%"></i></div></article>';
+        '</article>';
     }).join('');
 
     // 5 cartões menores com medidor

@@ -156,3 +156,10 @@ Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN
 - **Menos caixas:** de 15 cartões soltos para 5 painéis (faixas de insight, 4 cartões principais, 5 menores, 3 gráficos de tempo, meta por canal + funil), separados por linhas finas de 1 px. Borda externa discreta (`--linha-suave`).
 - **Tela cheia:** botão no canto de cada um dos 3 gráficos do ECharts; abre com fonte maior, legenda e dica (tooltip) maiores; fecha com Esc, botão Fechar ou clique fora. O código está em `comum.js` (`expandir`) e vale para qualquer aba futura.
 - Pequenas correções: rótulos do eixo de pLTV/CAC agora com vírgula (0,6; 0,8...), título do primeiro gráfico encurtado para "Acumulado x meta" para caber ao lado dos botões.
+
+### 11/12: Visão geral mais arejada (terceira rodada)
+Desfeito o agrupamento em painéis colados: a página ficava poluída. Regras que valem daqui para a frente: cartões e painéis soltos com 16 px de espaço, títulos de seção fora dos painéis (32 px entre seções), no máximo 2 gráficos por linha, mais espaço interno (20 a 22 px nos painéis).
+- Seções: "Resultado do período" (4 cartões principais + 5 menores), "Ritmo e eficiência" (acumulado + diário; eficiência + meta x realizado por canal), "Canais e funil" (funil em largura total, app e web lado a lado).
+- Barra branca sob os 4 cartões principais removida (a distância da meta já está escrita no cartão).
+- Faixas de insight encurtadas para caber numa linha: "Menor CAC: Google, R$ 20,22", "Maior alta de CAC: TikTok, +5,8%", "Mais contas: sexta-feira, 1.486 por dia", "Fim de semana: 21,2% menos contas".
+- Mantidos: IBM Plex Sans, cantos de 4 px, botão de tela cheia.
