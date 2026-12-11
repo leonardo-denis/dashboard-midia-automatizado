@@ -1,1 +1,320 @@
-# Gerador dos dados fictícios, com semente fixa. Etapa 4.
+#!/usr/bin/env python3
+"""Gerador dos dados fictícios do dashboard Ipê (MMP simulado). Etapa 4.
+
+Como rodar (na pasta do projeto):  python3 scripts/gerar_dados.py
+Grava data/dados.js. Só usa a biblioteca padrão do Python.
+
+Princípio: existe UMA base, no nível mais baixo (anúncio, palavra-chave ou grupo
+do Google App/PMax), com uma linha por dia. Grupo, campanha, canal e Visão geral
+são sempre SOMAS dessa base. Dinheiro em centavos (inteiros), para as somas
+baterem até o último centavo. Semente fixa: rodar de novo gera o mesmo arquivo.
+"""
+import datetime as dt
+import json
+import math
+import os
+import random
+
+SEMENTE = 20261209
+FIM = dt.date(2026, 12, 9)
+N_DIAS = 180
+INICIO = FIM - dt.timedelta(days=N_DIAS - 1)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SAIDA = os.path.join(RAIZ, "data", "dados.js")
+
+rng = random.Random(SEMENTE)
+
+# ---------------------------------------------------------------------------
+# Premissas de negócio (valores de referência para um mês típico, últimos 30 dias)
+# ---------------------------------------------------------------------------
+# Campanhas: canal, nome, objetivo, sistema, verba 30 dias (R$),
+#   CPM (R$), CTR, CPI (R$), inst→conta, conta→1º depósito,
+#   receita 30d por depositante (R$), pLTV 180d por conta (R$), cliques→visitas (só web)
+CAMPANHAS = [
+    ("Google", "App · Instalação",            "Instalação",   "Android", 100000, 16, .018,  6.0, .415, .53, 19, 26, None),
+    ("Google", "App · Instalação",            "Instalação",   "iOS",      42000, 30, .017, 14.0, .425, .56, 22, 45, None),
+    ("Google", "App · Conta aberta",          "Conta aberta", "Android", 124000, 18, .017,  6.9, .470, .55, 19, 28, None),
+    ("Google", "App · Conta aberta",          "Conta aberta", "iOS",      54000, 32, .016, 15.6, .460, .57, 22, 48, None),
+    ("Google", "Search · Genérico",           "Web-to-app",   "Web",      90000, None, None, 14.5, .420, .56, 21, 47, .90),
+    ("Google", "PMax · Conta digital",        "Web-to-app",   "Web",      40000, 22, .020, 10.5, .350, .50, 19, 40, .85),
+    ("Meta",   "Advantage+ App · Instalação", "Instalação",   "Android",  82000, 20, None,  8.0, .370, .49, 18, 30, None),
+    ("Meta",   "Advantage+ App · Instalação", "Instalação",   "iOS",      43000, 38, None, 18.0, .380, .52, 21, 52, None),
+    ("Meta",   "App · Conta aberta",          "Conta aberta", "Android", 100000, 22, None,  8.9, .410, .51, 18, 32, None),
+    ("Meta",   "App · Conta aberta",          "Conta aberta", "iOS",      55000, 40, None, 19.5, .410, .53, 21, 55, None),
+    ("Meta",   "Site · Web-to-app",           "Web-to-app",   "Web",      70000, 24, None, 15.6, .410, .48, 18, 41, .80),
+    ("TikTok", "App · Instalação",            "Instalação",   "Android",  66000,  8, None,  5.2, .230, .39, 15, 22, None),
+    ("TikTok", "App · Instalação",            "Instalação",   "iOS",      30000, 14, None, 12.5, .240, .42, 17, 40, None),
+    ("TikTok", "App · Conta aberta",          "Conta aberta", "Android",  70000,  9, None,  5.9, .265, .41, 15, 24, None),
+    ("TikTok", "App · Conta aberta",          "Conta aberta", "iOS",      34000, 15, None, 13.8, .270, .43, 17, 42, None),
+]
+
+# Criativos (Meta e TikTok), tirados do rascunho.
+# id: canal, formato, nome, CTR, fator de custo (CPI), hook rate, retenção 25/50/75/100 (% das visualizações de 3s),
+#     frequência inicial e final (sem a história de cansaço), dia de estreia (índice 0..179)
+CRIATIVOS = {
+    "m1": ("Meta", "Vídeo UGC", '"Abri minha conta no ônibus"',         .016, .90, .41, (58, 39, 26, 17), 1.8, 2.5, 0),
+    "m2": ("Meta", "Carrossel", "4 motivos para trocar de banco",       .011, 1.08, None, None,             2.2, 3.1, 0),
+    "m3": ("Meta", "Vídeo", "Cartão amarelo, anuidade zero",            .013, 1.12, .33, (52, 33, 21, 13), 2.4, 3.4, 0),
+    "m4": ("Meta", "Estático", "Pix, cartão e rendimento num app só",   .009, 1.20, None, None,             2.6, 3.8, 0),
+    "m5": ("Meta", "Vídeo UGC", "Testei o cartão sem anuidade",         .018, .88, .44, (61, 42, 29, 19), 1.4, 1.9, 120),
+    "t1": ("TikTok", "Vídeo UGC", "Cartão sem anuidade (UGC)",          .015, .85, .40, (45, 27, 16, 9),  1.7, 2.6, 0),
+    "t2": ("TikTok", "Criador", "3 apps que uso pra organizar grana",  .015, .86, .47, (63, 44, 31, 21), 1.2, 1.6, 0),
+    "t3": ("TikTok", "Vídeo", "Rendendo enquanto você dorme",          .012, .97, .38, (55, 36, 23, 15), 1.6, 2.2, 0),
+    "t4": ("TikTok", "Criador", "Reagindo ao meu extrato",             .017, .84, .51, (66, 47, 33, 23), 1.0, 1.3, 140),
+}
+# História: o criativo t1 cansa nos últimos 25 dias (frequência passa de 4, CTR cai).
+CANSACO = {"criativo": "t1", "inicio": N_DIAS - 25, "ctr_final": .007, "hook_final": .29,
+           "freq_final": 4.6, "custo_extra": .55}
+
+# Grupos: (nome, participação na verba da campanha, fator de custo, filhos)
+# filhos = criativos (Meta/TikTok), palavras-chave (Search) ou nada (Google App/PMax: o Google não dá custo por recurso)
+GRUPOS = {
+    ("Google", "App · Instalação"):   [("Público amplo", .55, 1.0, None), ("Sinais: finanças pessoais", .45, .92, None)],
+    ("Google", "App · Conta aberta"): [("Público amplo", .55, 1.0, None), ("Sinais: finanças pessoais", .45, .92, None)],
+    ("Google", "PMax · Conta digital"): [("Conta digital gratuita", .60, .97, None), ("Cartão sem anuidade", .40, 1.05, None)],
+    ("Google", "Search · Genérico"): [
+        ("Conta digital", .67, 1.0, "kw:conta digital|conta digital gratuita|abrir conta online|conta corrente gratuita|melhor conta digital|abrir conta pelo celular"),
+        ("Cartão sem anuidade", .17, 1.0, "kw:cartão sem anuidade|cartão de crédito fácil"),
+        ("Banco digital", .16, 1.0, "kw:banco digital|conta que rende"),
+    ],
+    ("Meta", "Advantage+ App · Instalação"): [("Advantage+ público", 1.0, 1.0, {"m1": .40, "m3": .35, "m4": .25})],
+    ("Meta", "App · Conta aberta"): [("Semelhante 1% depositantes", .60, .88, {"m2": .35, "m5": .40, "m3": .25}),
+                                     ("Interesse: finanças pessoais", .40, 1.15, {"m4": .45, "m1": .55})],
+    ("Meta", "Site · Web-to-app"): [("Semelhante 1% depositantes", .55, .92, {"m2": .60, "m4": .40}),
+                                    ("Interesse: finanças pessoais", .45, 1.08, {"m1": .50, "m2": .50})],
+    ("TikTok", "App · Instalação"):   [("Amplo 18 a 34 anos", .60, 1.04, {"t1": .55, "t3": .45}),
+                                       ("Interesse: finanças e investimentos", .40, .93, {"t2": .55, "t4": .45})],
+    ("TikTok", "App · Conta aberta"): [("Amplo 18 a 34 anos", .60, 1.04, {"t1": .55, "t3": .45}),
+                                       ("Interesse: finanças e investimentos", .40, .93, {"t2": .55, "t4": .45})],
+}
+
+# Palavras-chave (Search): participação na verba, CPC (R$), CTR, fator de custo — do rascunho.
+PALAVRAS = {
+    "conta digital": (.20, 1.9, .061, .95), "conta digital gratuita": (.14, 1.7, .074, .86),
+    "abrir conta online": (.12, 2.1, .052, .98), "cartão sem anuidade": (.12, 2.6, .048, 1.12),
+    "banco digital": (.10, 2.3, .041, 1.05), "conta corrente gratuita": (.08, 1.8, .066, .90),
+    "melhor conta digital": (.07, 2.4, .039, 1.18), "abrir conta pelo celular": (.06, 1.9, .058, .93),
+    "cartão de crédito fácil": (.05, 3.1, .032, 1.40), "conta que rende": (.06, 2.2, .044, 1.02),
+}
+
+# Recursos do Google (3º nível do Google App, PMax e Search): só rótulo e participação nas impressões.
+RECURSOS_GOOGLE = [
+    ("App · Conta aberta", "Vídeo", "Abra sua conta em 5 minutos", "Melhor", .24),
+    ("App · Conta aberta", "Vídeo", "Pix grátis e rendendo", "Bom", .18),
+    ("App · Conta aberta", "Imagem", "Cartão sem anuidade, pra sempre", "Bom", .16),
+    ("App · Conta aberta", "Título", "Conta digital grátis", "Melhor", .17),
+    ("App · Conta aberta", "Título", "Seu dinheiro rende 100% do CDI", "Bom", .13),
+    ("App · Conta aberta", "Descrição", "Abra em minutos, sem tarifa e com cartão sem anuidade", "Bom", .12),
+    ("App · Instalação", "Vídeo", "Abra sua conta em 5 minutos", "Bom", .34),
+    ("App · Instalação", "Imagem", "Seu dinheiro rende 100% do CDI", "Baixo", .18),
+    ("App · Instalação", "Título", "O banco que cabe no seu bolso", "Baixo", .20),
+    ("App · Instalação", "Título", "Pix, cartão e rendimento", "Bom", .28),
+    ("PMax · Conta digital", "Imagem", "Cartão amarelo, anuidade zero", "Melhor", .45),
+    ("PMax · Conta digital", "Título", "Conta digital Ipê", "Bom", .35),
+    ("PMax · Conta digital", "Descrição", "Conta gratuita com cartão sem anuidade", "Aprendendo", .20),
+    ("Search · Genérico", "Título", "Conta Digital Grátis | Ipê", "Melhor", .40),
+    ("Search · Genérico", "Título", "Abra Sua Conta em 5 Minutos", "Bom", .33),
+    ("Search · Genérico", "Descrição", "Sem tarifas, Pix grátis e cartão sem anuidade.", "Bom", .27),
+]
+
+# Histórias do calendário
+VERBA_SEMANA = {"util": 1.029, "fds": 0.926}      # fim de semana gasta 10% menos (média semanal = 1)
+CONVERSAO_SEMANA = {"util": 1.036, "fds": 0.898}  # e converte pior: contas ~22% abaixo do dia útil
+RITMO_CANAL = {"Google": 1.025, "Meta": 0.97, "TikTok": 1.015}  # ritmo de gasto: nenhum canal crava a meta
+ELASTICIDADE = 0.5                                # saturação: +10% de verba ≈ +5% no CPI
+SKAN = [0.9, 0.7, 0.4]                            # iOS: completude dos 3 últimos dias (antepenúltimo → ontem)
+
+
+def tendencia(t):
+    """Verba cresce ao longo dos 180 dias (0,72 → 1,00)."""
+    return 0.72 + 0.28 * t / (N_DIAS - 1)
+
+
+TEND_REF = sum(tendencia(t) for t in range(N_DIAS - 30, N_DIAS)) / 30
+
+
+def ruido(desvio):
+    return max(0.6, min(1.4, rng.gauss(1.0, desvio)))
+
+
+def inteiro(x):
+    """Arredondamento sorteado: mantém a média certa mesmo com números pequenos."""
+    base = math.floor(x)
+    return int(base + (1 if rng.random() < x - base else 0))
+
+
+# ---------------------------------------------------------------------------
+# Cadastro: canais, campanhas, grupos, criativos e unidades (a base)
+# ---------------------------------------------------------------------------
+campanhas, grupos, unidades, criativos, palavras, recursos = [], [], [], [], [], []
+
+for cid, (cr_id, c) in enumerate(CRIATIVOS.items()):
+    criativos.append({"id": cr_id, "canal": c[0], "formato": c[1], "nome": c[2],
+                      "video": c[5] is not None, "estreia": (INICIO + dt.timedelta(days=c[9])).isoformat()})
+
+for ci, c in enumerate(CAMPANHAS):
+    canal, nome, objetivo, sistema = c[0], c[1], c[2], c[3]
+    camp_id = "c%02d" % (ci + 1)
+    campanhas.append({"id": camp_id, "canal": canal, "nome": nome, "objetivo": objetivo, "sistema": sistema})
+    for gi, (gnome, gpart, gfator, filhos) in enumerate(GRUPOS[(canal, nome)]):
+        g_id = "%sg%d" % (camp_id, gi + 1)
+        grupos.append({"id": g_id, "campanha": camp_id, "nome": gnome})
+        if filhos is None:
+            unidades.append({"id": g_id + "u", "grupo": g_id, "tipo": "grupo", "parte": gpart, "fator": gfator})
+        elif isinstance(filhos, str):
+            kws = filhos[3:].split("|")
+            for kw in kws:
+                parte = PALAVRAS[kw][0] / sum(PALAVRAS[k][0] for k in kws)
+                unidades.append({"id": "%sk%d" % (g_id, len(palavras) + 1), "grupo": g_id, "tipo": "palavra",
+                                 "palavra": kw, "parte": gpart * parte, "fator": gfator * PALAVRAS[kw][3]})
+                palavras.append(kw)
+        else:
+            for cr_id, parte in filhos.items():
+                unidades.append({"id": "%s%s" % (g_id, cr_id), "grupo": g_id, "tipo": "anuncio", "criativo": cr_id,
+                                 "parte": gpart * parte, "fator": gfator * CRIATIVOS[cr_id][4]})
+
+for r in RECURSOS_GOOGLE:
+    for camp in campanhas:
+        if camp["canal"] == "Google" and camp["nome"] == r[0]:
+            recursos.append({"campanha": camp["id"], "tipo": r[1], "texto": r[2], "rotulo": r[3], "impressoes_parte": r[4]})
+
+grupo_de = {g["id"]: g for g in grupos}
+camp_de = {c["id"]: c for c in campanhas}
+param_de = {"c%02d" % (i + 1): c for i, c in enumerate(CAMPANHAS)}
+
+# Normaliza o fator de custo dentro de cada campanha: as unidades variam entre si,
+# mas a campanha como um todo fica no CPI de referência.
+for camp in campanhas:
+    us = [u for u in unidades if grupo_de[u["grupo"]]["campanha"] == camp["id"]]
+    h = sum(u["parte"] / u["fator"] for u in us)
+    for u in us:
+        u["fator"] *= h
+
+# ---------------------------------------------------------------------------
+# Geração diária
+# ---------------------------------------------------------------------------
+CAMPOS = ["dia", "unidade", "investimento", "impressoes", "cliques", "visitas", "instalacoes", "contas",
+          "depositos", "receita30", "pltv", "frequencia", "video3s", "video25", "video50", "video75", "video100"]
+SOMAVEIS = CAMPOS[2:11] + CAMPOS[12:]  # frequência não se soma (é média de pessoas alcançadas)
+
+datas = [INICIO + dt.timedelta(days=t) for t in range(N_DIAS)]
+linhas = []
+uidx = {u["id"]: i for i, u in enumerate(unidades)}
+
+# frequência: cada anúncio tem sua própria leve oscilação diária
+for t, data in enumerate(datas):
+    fds = data.weekday() >= 5
+    f_verba = VERBA_SEMANA["fds" if fds else "util"]
+    f_conv = CONVERSAO_SEMANA["fds" if fds else "util"]
+    tend = tendencia(t) / TEND_REF
+    for u in unidades:
+        camp = camp_de[grupo_de[u["grupo"]]["campanha"]]
+        p = param_de[camp["id"]]
+        verba30, cpm, ctr, cpi, r_conta, r_dep, rec_dep, pltv_conta, r_visita = p[4:]
+        sistema = camp["sistema"]
+
+        # criativo novo: até a estreia não roda; depois, a verba do grupo se redistribui
+        parte = u["parte"]
+        cr = CRIATIVOS.get(u.get("criativo"))
+        if u["tipo"] == "anuncio":
+            irmaos = [x for x in unidades if x["grupo"] == u["grupo"]]
+            ativos = [x for x in irmaos if t >= CRIATIVOS[x["criativo"]][9]]
+            if t < cr[9]:
+                continue
+            parte = u["parte"] * sum(x["parte"] for x in irmaos) / sum(x["parte"] for x in ativos)
+
+        n_verba = ruido(0.07)
+        investimento = verba30 / 30 * RITMO_CANAL[camp["canal"]] * parte * tend * f_verba * n_verba
+        # saturação: dias com mais verba pagam mais caro por instalação
+        custo = cpi * u["fator"] * (tend * n_verba) ** ELASTICIDADE * ruido(0.06)
+
+        freq = 0
+        ctr_u = ctr
+        hook = None
+        if u["tipo"] == "anuncio":
+            ctr_u = cr[3] * (0.9 if sistema == "iOS" else 1.0)
+            hook = cr[5]
+            idade = (t - cr[9]) / max(1, N_DIAS - 1 - cr[9])
+            freq = cr[7] + (cr[8] - cr[7]) * idade
+            if u["criativo"] == CANSACO["criativo"] and t >= CANSACO["inicio"]:
+                k = (t - CANSACO["inicio"]) / (N_DIAS - 1 - CANSACO["inicio"])
+                freq = cr[8] + (CANSACO["freq_final"] - cr[8]) * k
+                ctr_u = cr[3] + (CANSACO["ctr_final"] - cr[3]) * k
+                hook = cr[5] + (CANSACO["hook_final"] - cr[5]) * k
+                custo *= 1 + CANSACO["custo_extra"] * k
+            freq *= ruido(0.03)
+        elif u["tipo"] == "palavra":
+            _, cpc, ctr_kw, _ = PALAVRAS[u["palavra"]]
+            cpm = cpc * ctr_kw * 1000
+            ctr_u = ctr_kw
+
+        impressoes = inteiro(investimento / cpm * 1000 * ruido(0.05))
+        cliques = min(impressoes, inteiro(impressoes * ctr_u * ruido(0.05)))
+        visitas = inteiro(cliques * r_visita * ruido(0.03)) if sistema == "Web" else 0
+        teto = visitas if sistema == "Web" else cliques
+        instalacoes = min(teto, inteiro(investimento / custo))
+        contas = min(instalacoes, inteiro(instalacoes * r_conta * f_conv * ruido(0.05)))
+        depositos = min(contas, inteiro(contas * r_dep * ruido(0.05)))
+        receita = depositos * rec_dep * ruido(0.08)
+        pltv = contas * pltv_conta * ruido(0.06)
+
+        # iOS (SKAN): os 3 últimos dias chegam incompletos ao MMP
+        if sistema == "iOS" and t >= N_DIAS - 3:
+            comp = SKAN[t - (N_DIAS - 3)]
+            instalacoes = inteiro(instalacoes * comp)
+            contas = min(instalacoes, inteiro(contas * comp))
+            depositos = min(contas, inteiro(depositos * comp))
+            receita *= comp
+            pltv *= comp
+
+        v3 = v25 = v50 = v75 = v100 = 0
+        if hook is not None:
+            ret = cr[6]
+            v3 = min(impressoes, inteiro(impressoes * hook * ruido(0.04)))
+            v25 = inteiro(v3 * ret[0] / 100)
+            v50 = inteiro(v25 * ret[1] / ret[0])
+            v75 = inteiro(v50 * ret[2] / ret[1])
+            v100 = inteiro(v75 * ret[3] / ret[2])
+
+        linhas.append([t, uidx[u["id"]], round(investimento * 100), impressoes, cliques, visitas, instalacoes,
+                       contas, depositos, round(receita * 100), round(pltv * 100), round(freq * 100),
+                       v3, v25, v50, v75, v100])
+
+# Total por dia (para a Visão geral), somado a partir da mesma base
+totais_dia = [[t] + [0] * len(SOMAVEIS) for t in range(N_DIAS)]
+pos = [CAMPOS.index(c) for c in SOMAVEIS]
+for ln in linhas:
+    alvo = totais_dia[ln[0]]
+    for j, p in enumerate(pos):
+        alvo[j + 1] += ln[p]
+
+# ---------------------------------------------------------------------------
+# Gravação
+# ---------------------------------------------------------------------------
+dados = {
+    "sobre": "Dados 100% fictícios (MMP simulado), gerados por scripts/gerar_dados.py com semente fixa.",
+    "semente": SEMENTE,
+    "periodo": {"inicio": INICIO.isoformat(), "fim": FIM.isoformat(), "dias": [d.isoformat() for d in datas]},
+    "unidades_de_medida": {"investimento": "centavos", "receita30": "centavos", "pltv": "centavos",
+                           "frequencia": "x100 (média de 7 dias, não somar)"},
+    "skan": {"dias_atrasados": 3, "completude": SKAN, "nota": "iOS: os 3 últimos dias chegam incompletos ao MMP (SKAN)."},
+    "canais": ["Google", "Meta", "TikTok"],
+    "campanhas": campanhas,
+    "grupos": grupos,
+    "criativos": criativos,
+    "unidades": [{k: v for k, v in u.items() if k not in ("parte", "fator")} for u in unidades],
+    "recursos_google": recursos,
+    "campos": CAMPOS,
+    "linhas": linhas,
+    "campos_totais": ["dia"] + SOMAVEIS,
+    "totais_dia": totais_dia,
+}
+
+with open(SAIDA, "w", encoding="utf-8") as f:
+    f.write("// Dados fictícios (MMP simulado). Gerado por scripts/gerar_dados.py; não editar à mão.\n")
+    f.write("window.IPE_DADOS = ")
+    json.dump(dados, f, ensure_ascii=False, separators=(",", ":"))
+    f.write(";\n")
+
+print("Gravado %s: %d unidades, %d linhas diárias, %.0f KB"
+      % (os.path.relpath(SAIDA, RAIZ), len(unidades), len(linhas), os.path.getsize(SAIDA) / 1024))

@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""Conferência de data/dados.js (etapa 4). Lê o arquivo gravado, não o gerador.
+
+Como rodar:  python3 scripts/conferir_dados.py
+Para com erro se qualquer soma não bater; no fim imprime as histórias e a
+tabela dos últimos 30 dias por canal ao lado das metas do ESCOPO.md.
+"""
+import datetime as dt
+import json
+import os
+from collections import defaultdict
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+txt = open(os.path.join(RAIZ, "data", "dados.js"), encoding="utf-8").read()
+D = json.loads(txt[txt.index("{"): txt.rindex("}") + 1])
+
+C = {c: i for i, c in enumerate(D["campos"])}
+SOMA = D["campos_totais"][1:]
+dias = D["periodo"]["dias"]
+N = len(dias)
+grupo = {g["id"]: g for g in D["grupos"]}
+camp = {c["id"]: c for c in D["campanhas"]}
+unid = D["unidades"]
+erros = []
+
+# 1. Cadastro coerente: cada unidade aponta para um grupo, cada grupo para uma campanha
+for u in unid:
+    if u["grupo"] not in grupo or grupo[u["grupo"]]["campanha"] not in camp:
+        erros.append("unidade sem pai: %s" % u["id"])
+assert N == 180 and dias[-1] == "2026-12-09", "período errado"
+assert not any(c["nome"].find("Reengajamento") >= 0 for c in D["campanhas"]), "ainda há reengajamento"
+
+# 2. Somas em três caminhos independentes, para cada dia e cada métrica
+por_grupo = defaultdict(lambda: defaultdict(int))
+por_camp_direto = defaultdict(lambda: defaultdict(int))
+for ln in D["linhas"]:
+    u = unid[ln[1]]
+    g = u["grupo"]
+    for m in SOMA:
+        por_grupo[(ln[0], g)][m] += ln[C[m]]
+        por_camp_direto[(ln[0], grupo[g]["campanha"])][m] += ln[C[m]]
+    # funil coerente linha a linha
+    if not (ln[C["depositos"]] <= ln[C["contas"]] <= ln[C["instalacoes"]] <= ln[C["cliques"]] <= ln[C["impressoes"]]):
+        erros.append("funil invertido na linha %s" % ln[:2])
+    if camp[grupo[g]["campanha"]]["sistema"] == "Web" and not ln[C["instalacoes"]] <= ln[C["visitas"]] <= ln[C["cliques"]]:
+        erros.append("funil web invertido na linha %s" % ln[:2])
+    if not ln[C["video100"]] <= ln[C["video75"]] <= ln[C["video50"]] <= ln[C["video25"]] <= ln[C["video3s"]]:
+        erros.append("retenção de vídeo invertida na linha %s" % ln[:2])
+
+por_camp = defaultdict(lambda: defaultdict(int))
+for (t, g), v in por_grupo.items():
+    for m in SOMA:
+        por_camp[(t, grupo[g]["campanha"])][m] += v[m]
+por_canal = defaultdict(lambda: defaultdict(int))
+for (t, c), v in por_camp.items():
+    for m in SOMA:
+        por_canal[(t, camp[c]["canal"])][m] += v[m]
+        if v[m] != por_camp_direto[(t, c)][m]:
+            erros.append("campanha %s dia %d %s: grupos != anúncios" % (c, t, m))
+for tot in D["totais_dia"]:
+    t = tot[0]
+    for j, m in enumerate(SOMA):
+        soma_canais = sum(por_canal[(t, ch)][m] for ch in D["canais"])
+        if soma_canais != tot[j + 1]:
+            erros.append("dia %d %s: Visão geral %d != canais %d" % (t, m, tot[j + 1], soma_canais))
+
+if erros:
+    print("\n".join(erros[:30]))
+    raise SystemExit("CONFERÊNCIA FALHOU: %d erros" % len(erros))
+print("OK: unidade → grupo → campanha → canal → Visão geral batem em todos os %d dias e %d métricas (%d linhas)."
+      % (N, len(SOMA), len(D["linhas"])))
+
+
+# ---------------------------------------------------------------------------
+# Ajudantes de leitura
+# ---------------------------------------------------------------------------
+def soma(filtro, t0, t1):
+    s = defaultdict(int)
+    for ln in D["linhas"]:
+        if t0 <= ln[0] <= t1:
+            u = unid[ln[1]]
+            c = camp[grupo[u["grupo"]]["campanha"]]
+            if filtro(u, c):
+                for m in SOMA:
+                    s[m] += ln[C[m]]
+    return s
+
+
+def br(x, d=1):
+    return ("{:,.%df}" % d).format(x).replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def reais(x, d=2):
+    return "R$ " + br(x, d)
+
+
+def dist(v, meta, fmt):
+    p = (v / meta - 1) * 100
+    if abs(p) < 0.05:
+        return "na meta de %s" % fmt(meta)
+    return "%s%% %s da meta de %s" % (br(abs(p)), "acima" if p > 0 else "abaixo", fmt(meta))
+
+
+def faixa(v, lo, hi, fmt):
+    if lo <= v <= hi:
+        return "dentro da faixa %s–%s" % (fmt(lo), fmt(hi))
+    if v > hi:
+        return "%s%% acima do teto de %s" % (br((v / hi - 1) * 100), fmt(hi))
+    return "%s%% abaixo do piso de %s" % (br((1 - v / lo) * 100), fmt(lo))
+
+
+def faixa_pp(v, lo, hi):
+    if lo <= v <= hi:
+        return "dentro da faixa %s–%s%%" % (br(lo * 100, 0), br(hi * 100, 0))
+    if v > hi:
+        return "%s p.p. acima do teto de %s%%" % (br((v - hi) * 100), br(hi * 100, 0))
+    return "%s p.p. abaixo do piso de %s%%" % (br((lo - v) * 100), br(lo * 100, 0))
+
+
+def faixa_x(v, lo, hi):
+    if lo <= v <= hi:
+        return "dentro da faixa %s–%s" % (br(lo, 2), br(hi, 2))
+    if v > hi:
+        return "%s acima do teto de %s" % (br(v - hi, 2), br(hi, 2))
+    return "%s abaixo do piso de %s" % (br(lo - v, 2), br(lo, 2))
+
+
+U = N - 1  # último dia
+print("\n## Histórias embutidas")
+# fim de semana (últimos 90 dias)
+util, fds = [0, 0], [0, 0]
+for t in range(N - 90, N):
+    d = dt.date.fromisoformat(dias[t])
+    alvo = fds if d.weekday() >= 5 else util
+    alvo[0] += D["totais_dia"][t][1 + SOMA.index("contas")]
+    alvo[1] += 1
+print("- Fim de semana: contas por dia %s%% abaixo do dia útil (últimos 90 dias)."
+      % br((1 - (fds[0] / fds[1]) / (util[0] / util[1])) * 100))
+# saturação
+for ch in D["canais"]:
+    a = soma(lambda u, c: c["canal"] == ch, N - 180, N - 91)
+    b = soma(lambda u, c: c["canal"] == ch, N - 90, U - 3)
+    print("- Saturação %s: verba %s%%, CPI %s%% (90 dias recentes x 90 anteriores, sem os dias do SKAN)."
+          % (ch, br((b["investimento"] / a["investimento"] - 1) * 100),
+             br(((b["investimento"] / b["instalacoes"]) / (a["investimento"] / a["instalacoes"]) - 1) * 100)))
+# cansaço TikTok
+t1 = [i for i, u in enumerate(unid) if u.get("criativo") == "t1"]
+def criativo_semana(t0):
+    imp = cl = 0
+    fr = []
+    for ln in D["linhas"]:
+        if ln[1] in t1 and t0 <= ln[0] <= t0 + 6:
+            imp += ln[C["impressoes"]]; cl += ln[C["cliques"]]; fr.append(ln[C["frequencia"]] / 100)
+    return cl / imp * 100, sum(fr) / len(fr)
+c0, f0 = criativo_semana(N - 37)
+c1, f1 = criativo_semana(N - 7)
+print("- TikTok \"Cartão sem anuidade (UGC)\": CTR %s%% → %s%%, frequência %s → %s (semana há 5 semanas → última semana)."
+      % (br(c0, 2), br(c1, 2), br(f0), br(f1)))
+# SKAN
+ios = lambda u, c: c["sistema"] == "iOS"
+base = soma(ios, U - 10, U - 4)
+med = base["contas"] / 7
+print("- iOS (SKAN): contas dos 3 últimos dias = %s da média da semana anterior."
+      % ", ".join(br(soma(ios, t, t)["contas"] / med * 100, 0) + "%" for t in (U - 2, U - 1, U)))
+
+# ---------------------------------------------------------------------------
+# Tabela dos últimos 30 dias
+# ---------------------------------------------------------------------------
+T0 = N - 30
+METAS = {  # ESCOPO.md
+    "Google": {"inv": 450000, "cpi_a": (5, 7), "cpi_i": (12, 16), "conta": (.42, .47), "cac": 19},
+    "Meta":   {"inv": 350000, "cpi_a": (6, 9), "cpi_i": (16, 21), "conta": (.38, .42), "cac": 27},
+    "TikTok": {"inv": 200000, "cpi_a": (4, 6), "cpi_i": (11, 14), "conta": (.22, .28), "cac": 29},
+}
+print("\n## Últimos 30 dias (%s a %s), por canal\n" % (dias[T0], dias[U]))
+cab = ["Canal", "Investimento", "CPI Android (app)", "CPI iOS (app)", "Inst→conta (app)", "CAC app",
+       "Custo por 1º depósito", "pLTV/CAC"]
+print("| " + " | ".join(cab) + " |")
+print("|" + "---|" * len(cab))
+total = soma(lambda u, c: True, T0, U)
+for ch in D["canais"] + ["Total"]:
+    tudo = total if ch == "Total" else soma(lambda u, c: c["canal"] == ch, T0, U)
+    app = soma(lambda u, c: (ch == "Total" or c["canal"] == ch) and c["sistema"] != "Web", T0, U)
+    a = soma(lambda u, c: (ch == "Total" or c["canal"] == ch) and c["sistema"] == "Android", T0, U)
+    i = soma(lambda u, c: (ch == "Total" or c["canal"] == ch) and c["sistema"] == "iOS", T0, U)
+    inv = tudo["investimento"] / 100
+    cpi_a = a["investimento"] / 100 / a["instalacoes"]
+    cpi_i = i["investimento"] / 100 / i["instalacoes"]
+    r_conta = app["contas"] / app["instalacoes"]
+    cac_app = app["investimento"] / 100 / app["contas"]
+    cac = inv / tudo["contas"]
+    cdep = inv / tudo["depositos"]
+    pl = tudo["pltv"] / 100 / tudo["contas"] / cac
+    if ch == "Total":
+        cel = ["**Total**", "%s (%s)" % (reais(inv, 0), dist(inv, 1e6, lambda x: reais(x, 0))),
+               reais(cpi_a), reais(cpi_i), "%s%% (meta ~40%%: %s p.p.)" % (br(r_conta * 100), br((r_conta - .40) * 100)),
+               "%s; CAC geral %s (%s)" % (reais(cac_app), reais(cac), dist(cac, 25, lambda x: reais(x, 0))),
+               "%s (%s)" % (reais(cdep), dist(cdep, 50, lambda x: reais(x, 0))),
+               "%s (%s)" % (br(pl, 2), faixa_x(pl, 1.25, 1.5))]
+    else:
+        m = METAS[ch]
+        cel = [ch, "%s (%s)" % (reais(inv, 0), dist(inv, m["inv"], lambda x: reais(x, 0))),
+               "%s (%s)" % (reais(cpi_a), faixa(cpi_a, *m["cpi_a"], lambda x: reais(x, 0))),
+               "%s (%s)" % (reais(cpi_i), faixa(cpi_i, *m["cpi_i"], lambda x: reais(x, 0))),
+               "%s%% (%s)" % (br(r_conta * 100), faixa_pp(r_conta, *m["conta"])),
+               "%s (%s)" % (reais(cac_app), dist(cac_app, m["cac"], lambda x: reais(x, 0))),
+               "%s (%s)" % (reais(cdep), dist(cdep, 50, lambda x: reais(x, 0))),
+               "%s (%s)" % (br(pl, 2), faixa_x(pl, 1.25, 1.5))]
+    print("| " + " | ".join(cel) + " |")
+
+print("\n## Web-to-app, últimos 30 dias\n")
+print("| Campanha | Investimento | Visitas | Instalações | Inst→conta | CAC |")
+print("|---|---|---|---|---|---|")
+for nome, ch, ref in [("Search · Genérico", "Google", 35), ("PMax · Conta digital", "Google", 30), ("Site · Web-to-app", "Meta", 38)]:
+    s = soma(lambda u, c: c["nome"] == nome and c["canal"] == ch, T0, U)
+    cac = s["investimento"] / 100 / s["contas"]
+    print("| %s %s | %s | %s | %s | %s%% | %s (%s) |" % (ch, nome, reais(s["investimento"] / 100, 0),
+          br(s["visitas"], 0), br(s["instalacoes"], 0), br(s["contas"] / s["instalacoes"] * 100),
+          reais(cac), dist(cac, ref, lambda x: reais(x, 0))))
+
+print("\nGeral 30 dias: %s contas, %s 1º depósitos (conta→1º depósito %s%%), receita 30d %s (%s)."
+      % (br(total["contas"], 0), br(total["depositos"], 0), br(total["depositos"] / total["contas"] * 100),
+         reais(total["receita30"] / 100, 0), dist(total["receita30"] / 100, 400000, lambda x: reais(x, 0))))

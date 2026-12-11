@@ -10,11 +10,13 @@ Rascunho visual aprovado: `docs/rascunho-ipe.html` (abrir no navegador). Ele é 
 - Tudo em português. README em português e inglês.
 
 ## Dados (fictícios, script com semente fixa)
-- 90 dias (gerar 180 para ter período anterior), diário. Fonte única: MMP (simulado).
-- Canais: Google, Meta, TikTok. App é prioridade (80% da verba), web 20% (Google Search genérico + PMax, Meta conversão no site). Sem branded por enquanto.
+- 90 dias (gerar 180 para ter período anterior), diário, de 13/06/2026 a 09/12/2026. Fonte única: MMP (simulado).
+- Canais: Google, Meta, TikTok. App é prioridade (80% da verba), web 20% (Google Search genérico + PMax, Meta site). Sem branded por enquanto. Sem campanhas de reengajamento.
+- Web é sempre web-to-app: não existe abertura de conta no site. As campanhas web levam o usuário a instalar o app (atribuído pelo MMP via link de rastreamento) e a conta é aberta no app.
 - 3 níveis: campanha → grupo de anúncios → criativo/asset.
 - Funil app: impressões → cliques → instalações → contas abertas (métrica principal) → 1º depósito (ativação).
-- Funil web: impressões → cliques → visitas → conta aberta no site ou instalação do app (web-to-app) → 1º depósito.
+- Funil web: impressões → cliques → visitas → instalações (web-to-app) → contas abertas (no app) → 1º depósito.
+- Criativos de vídeo (Meta e TikTok) trazem visualizações de 3 segundos (para o hook rate) e retenção 25/50/75/100%.
 - Histórias embutidas: criativo do TikTok cansando (frequência > 4, CTR caindo); fim de semana ~22% mais fraco; TikTok com CPI barato mas CAC/pLTV piores; iOS com dados atrasados (SKAN); saturação (mais verba = CPI mais caro).
 
 ## Metas
@@ -45,3 +47,6 @@ Selo de decisão (por regra, não pela IA): Escalar se pLTV/CAC > 1,5 e CAC na m
 
 ## Fora da v1
 Aba SKAN completa; coluna plataforma x MMP; termos de busca e índice de qualidade; branded pago x orgânico; chat ao vivo.
+
+## Mudanças de escopo
+- 10/12/2026 (etapa 4): removidas as campanhas de Reengajamento; web passa a ser só web-to-app (conta sempre aberta no app); funil web = cliques › visitas › instalações › contas › 1º depósito; vídeos com visualizações de 3 segundos para o hook rate.

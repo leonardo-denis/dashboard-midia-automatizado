@@ -13,6 +13,7 @@ Este arquivo é lido pelo Claude Code no início de toda conversa. Ele traz o co
 - Explique termos técnicos com uma analogia simples na primeira vez que aparecerem.
 - Faça uma etapa por vez. No fim de cada etapa, atualize o `PROGRESSO.md` (o que foi feito, o que falta, decisões).
 - Se algo do escopo não fizer sentido tecnicamente, me avise antes de mudar.
+- Trabalhe direto no branch `main` (sem criar branches nem pull requests).
 
 ## Regras fixas
 - Dados 100% fictícios, gerados por script com semente fixa (sempre os mesmos números). Nunca dados reais de cliente.
