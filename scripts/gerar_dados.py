@@ -131,9 +131,18 @@ RECURSOS_GOOGLE = [
     ("Search · Genérico", "Descrição", "Sem tarifas, Pix grátis e cartão sem anuidade.", "Bom", .27),
 ]
 
-# Histórias do calendário
-VERBA_SEMANA = {"util": 1.029, "fds": 0.926}      # fim de semana gasta 10% menos (média semanal = 1)
-CONVERSAO_SEMANA = {"util": 1.036, "fds": 0.898}  # e converte pior: contas ~22% abaixo do dia útil
+# Histórias do calendário (etapa 4, refeitas em 11/12 para ficar mais realista)
+# Perfil da semana (weekday(): 0 = segunda ... 6 = domingo). Verba oscila pouco; a conversão cai ao longo da semana
+# e o fim de semana é o mais fraco (contas ~22% abaixo dos dias úteis).
+PERFIL_VERBA = {0: 1.03, 1: 1.02, 2: 1.01, 3: 1.00, 4: .98, 5: .95, 6: .93}
+PERFIL_CONV = {0: 1.10, 1: 1.05, 2: 1.01, 3: .97, 4: .92, 5: .86, 6: .83}
+SALARIO = (5, 20)                  # dias de salário: mais gente abre conta e deposita
+PICO_SALARIO = {"conv": .22, "ativ": .12}   # bônus no pico (cai em sino ao redor do dia 5 e do dia 20)
+FERIADOS = {dt.date(2026, 11, 15): (.90, .78),   # (verba, conversão): Proclamação da República
+            dt.date(2026, 11, 20): (.92, .80)}   # Consciência Negra
+BLACK_FRIDAY = dt.date(2026, 11, 27)
+BF_PESO = {-1: .35, 0: 1.0, 1: .35, 3: .25}      # quinta, sexta, sábado e a segunda seguinte (Cyber Monday)
+BF = {"verba": .25, "cpm": .45, "custo": .15, "conv": -.07, "ctr": -.06}   # efeito no dia cheio
 RITMO_CANAL = {"Google": 1.025, "Meta": 0.97, "TikTok": 1.015}  # ritmo de gasto: nenhum canal crava a meta
 ELASTICIDADE = 0.5                                # saturação: +10% de verba ≈ +5% no CPI
 SKAN = [0.9, 0.7, 0.4]                            # iOS: completude dos 3 últimos dias (antepenúltimo → ontem)
@@ -147,8 +156,45 @@ def tendencia(t):
 TEND_REF = sum(tendencia(t) for t in range(N_DIAS - 30, N_DIAS)) / 30
 
 
+def fatores_do_dia(data):
+    """Multiplicadores do calendário para um dia (antes da calibração)."""
+    d = data.day
+    pico = max(math.exp(-((d - x) ** 2) / (2 * 1.4 ** 2)) for x in SALARIO)
+    f = {"verba": PERFIL_VERBA[data.weekday()], "conv": PERFIL_CONV[data.weekday()] * (1 + PICO_SALARIO["conv"] * pico),
+         "ativ": 1 + PICO_SALARIO["ativ"] * pico, "cpm": 1.0, "custo": 1.0, "ctr": 1.0}
+    if data in FERIADOS:
+        f["verba"] *= FERIADOS[data][0]
+        f["conv"] *= FERIADOS[data][1]
+    peso = BF_PESO.get((data - BLACK_FRIDAY).days, 0)
+    if peso:
+        f["verba"] *= 1 + BF["verba"] * peso
+        f["cpm"] *= 1 + BF["cpm"] * peso
+        f["custo"] *= 1 + BF["custo"] * peso
+        f["conv"] *= 1 + BF["conv"] * peso
+        f["ctr"] *= 1 + BF["ctr"] * peso
+    return f
+
+
+# Calibração: nos últimos 30 dias a média de verba, conversão e ativação fica igual à do calendário antigo
+# (semana simples, sem feriado), então os totais mensais e as metas continuam perto dos de antes.
+_ANTIGO = {"verba": (5 * 1.029 + 2 * .926) / 7, "conv": (5 * 1.036 + 2 * .898) / 7, "ativ": 1.0}
+_ULT = [INICIO + dt.timedelta(days=t) for t in range(N_DIAS - 30, N_DIAS)]
+CALIBRA = {k: _ANTIGO[k] / (sum(fatores_do_dia(x)[k] for x in _ULT) / 30) for k in _ANTIGO}
+
+
 def ruido(desvio):
     return max(0.6, min(1.4, rng.gauss(1.0, desvio)))
+
+
+rng2 = random.Random(SEMENTE + 7)   # choques por campanha e dia (separado, para não mudar o resto do sorteio)
+CHOQUES = {}
+
+
+def choque(t, cid):
+    """Dia bom ou ruim da campanha inteira (todos os anúncios juntos): dá mais variação diária."""
+    if (t, cid) not in CHOQUES:
+        CHOQUES[(t, cid)] = (max(.7, min(1.3, rng2.gauss(1, .08))), max(.7, min(1.3, rng2.gauss(1, .09))))
+    return CHOQUES[(t, cid)]
 
 
 def inteiro(x):
@@ -218,9 +264,10 @@ uidx = {u["id"]: i for i, u in enumerate(unidades)}
 
 # frequência: cada anúncio tem sua própria leve oscilação diária
 for t, data in enumerate(datas):
-    fds = data.weekday() >= 5
-    f_verba = VERBA_SEMANA["fds" if fds else "util"]
-    f_conv = CONVERSAO_SEMANA["fds" if fds else "util"]
+    cal = fatores_do_dia(data)
+    f_verba = cal["verba"] * CALIBRA["verba"]
+    f_conv = cal["conv"] * CALIBRA["conv"]
+    f_ativ = cal["ativ"] * CALIBRA["ativ"]
     tend = tendencia(t) / TEND_REF
     for u in unidades:
         camp = camp_de[grupo_de[u["grupo"]]["campanha"]]
@@ -238,10 +285,11 @@ for t, data in enumerate(datas):
                 continue
             parte = u["parte"] * sum(x["parte"] for x in irmaos) / sum(x["parte"] for x in ativos)
 
-        n_verba = ruido(0.07)
-        investimento = verba30 / 30 * RITMO_CANAL[camp["canal"]] * parte * tend * f_verba * n_verba
+        ch_verba, ch_conv = choque(t, camp["id"])
+        n_verba = ruido(0.10)
+        investimento = verba30 / 30 * RITMO_CANAL[camp["canal"]] * parte * tend * f_verba * n_verba * ch_verba
         # saturação: dias com mais verba pagam mais caro por instalação
-        custo = cpi * u["fator"] * (tend * n_verba) ** ELASTICIDADE * ruido(0.06)
+        custo = cpi * u["fator"] * (tend * n_verba) ** ELASTICIDADE * ruido(0.09) * cal["custo"]
 
         freq = 0
         ctr_u = ctr
@@ -263,13 +311,15 @@ for t, data in enumerate(datas):
             cpm = cpc * ctr_kw * 1000
             ctr_u = ctr_kw
 
+        cpm *= cal["cpm"]
+        ctr_u *= cal["ctr"]
         impressoes = inteiro(investimento / cpm * 1000 * ruido(0.05))
         cliques = min(impressoes, inteiro(impressoes * ctr_u * ruido(0.05)))
         visitas = inteiro(cliques * r_visita * ruido(0.03)) if sistema == "Web" else 0
         teto = visitas if sistema == "Web" else cliques
         instalacoes = min(teto, inteiro(investimento / custo))
-        contas = min(instalacoes, inteiro(instalacoes * r_conta * f_conv * ruido(0.05)))
-        depositos = min(contas, inteiro(contas * r_dep * ruido(0.05)))
+        contas = min(instalacoes, inteiro(instalacoes * r_conta * f_conv * ch_conv * ruido(0.07)))
+        depositos = min(contas, inteiro(contas * r_dep * f_ativ * ruido(0.05)))
         receita = depositos * rec_dep * ruido(0.08)
         pltv = contas * pltv_conta * ruido(0.06)
 

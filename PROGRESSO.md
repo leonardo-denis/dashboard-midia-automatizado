@@ -211,3 +211,16 @@ Ordem final da Visão geral: Resultado do período (KPIs) › Canais (meta x rea
 
 ### Para depois da v1
 - **Chat ao vivo com o Claude, rodando localmente no Mac, não público, para gravar em vídeo:** o dashboard conversaria com o Claude (por exemplo, "por que o CAC do TikTok subiu?") a partir dos dados simulados, só na máquina do Leo (sem chave na página publicada, sem versão pública), para demonstrar em vídeo no portfólio.
+
+### 11/12: D30, gráfico "CAC e contas por dia" e dados mais realistas
+- **"Receita D30" e "ROAS D30"** em todas as abas (Visão geral, Canais, botão do gráfico acumulado, cabeçalho da tabela), com a legenda "receita dos clientes nos primeiros 30 dias de conta" visível nos cartões e em dica no cabeçalho da tabela. O ESCOPO.md também usa D30.
+- **Gráfico "CAC e contas por dia":** eixo das contas à direita com escala completa (0 a 3.000, de 600 em 600) e as barras ocupando cerca de 70% da altura; as linhas de grade valem para os dois eixos (5 intervalos iguais).
+- **Dados (`scripts/gerar_dados.py`, mesma semente 20261209; a conferência passou):**
+  - Perfil semanal: conversão da segunda (1,10) caindo até a sexta (0,92); sábado 0,86 e domingo 0,83; verba oscila pouco (1,03 a 0,93). Fim de semana fica ~21% abaixo do dia útil (antes 21,7%).
+  - Dias de salário: pico em sino ao redor dos dias 5 e 20 (até +22% na conversão e +12% na ativação).
+  - Feriados 15/11 (domingo) e 20/11 (sexta): verba −10% e −8%, conversão −22% e −20%.
+  - Black Friday 27/11: verba +25%, CPM +45%, custo por instalação +15%, conversão −7%, CTR −6%; efeito de 35% na quinta e no sábado e de 25% na segunda (Cyber Monday). CAC do dia: R$ 30,70 (normal ~R$ 22).
+  - Mais variação diária: ruídos maiores (verba 10%, custo 9%, conversão 7%) e um "choque" por campanha e dia, sorteado com um gerador separado para não embaralhar o resto.
+  - Calibração: nos últimos 30 dias a média de verba, conversão e ativação continua igual à do calendário antigo, então totais e metas ficam perto.
+- **Antes x depois (30 dias):** investimento R$ 1.002.753 → R$ 1.004.989; contas 41.719 → 41.491; CAC geral R$ 24,04 → R$ 24,22; custo por 1º depósito R$ 47,12 → R$ 47,53; ativação 51,0% → 51,0%; receita D30 R$ 399,4 mil → R$ 396,7 mil; pLTV/CAC 1,36 → 1,35. Por canal: Google CAC R$ 17,49 → R$ 17,9 (6% abaixo de R$ 19), Meta R$ 26,89 → R$ 26,9, TikTok R$ 28,68 → R$ 28,65.
+- **Placar dos selos inalterado:** 2 Escalar (c01 e c03), 10 Otimizar, 3 Pausar (c12, c13, c15). Os pLTV/CAC mexeram no máximo 0,06 (Google iOS Conta aberta 1,36 → 1,30). Números das entradas anteriores deste arquivo (CAC R$ 24,04 etc.) são os da geração antiga.

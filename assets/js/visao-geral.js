@@ -88,16 +88,16 @@ window.IPE_VISAO = (function () {
     var herois = [
       { k: 'contas', lb: 'Contas abertas', v: br(T.contas), t: br(T.contas), real: T.contas, meta: meta.contas, mTxt: I.milMeta(meta.contas), a: A.contas, main: true },
       { k: 'depositos', lb: '1º depósitos', v: br(T.depositos), t: br(T.depositos), real: T.depositos, meta: meta.depositos, mTxt: I.milMeta(meta.depositos), a: A.depositos },
-      { k: 'receita30', lb: 'Receita (30 dias)', v: brl(T.receita30), t: I.brlInt(T.receita30), real: T.receita30, meta: meta.receita, mTxt: 'R$ ' + I.milMeta(meta.receita), a: A.receita30 },
+      { k: 'receita30', lb: 'Receita D30', leg: 'receita dos clientes nos primeiros 30 dias de conta', v: brl(T.receita30), t: I.brlInt(T.receita30), real: T.receita30, meta: meta.receita, mTxt: 'R$ ' + I.milMeta(meta.receita), a: A.receita30 },
       { k: 'investimento', lb: 'Investimento', v: brl(T.investimento), t: I.brlInt(T.investimento), real: T.investimento, meta: meta.investimento, mTxt: 'R$ ' + I.milMeta(meta.investimento), a: A.investimento, neutro: true }
     ];
     $('herois').innerHTML = herois.map(function (h) {
       var d = I.distancia(h.real, h.meta, h.mTxt, { neutro: h.neutro });
       var corSpark = h.main ? '#1F2933' : '#FFF8E1';
       return '<article class="k' + (h.main ? ' main' : '') + '">' +
-        '<div class="topo"><span class="lb">' + h.lb + '</span>' + delta(h.real, h.a, false, h.neutro) + '</div>' +
+        '<div class="topo"><span class="lb"' + (h.leg ? ' title="' + h.leg + '"' : '') + '>' + h.lb + '</span>' + delta(h.real, h.a, false, h.neutro) + '</div>' +
         '<span class="v" title="' + h.t + '">' + h.v + '</span>' +
-        '<div class="linha">' + tag(d) + '</div>' +
+        '<div class="linha">' + tag(d) + '</div>' + (h.leg ? '<div class="leg-k">' + h.leg + '</div>' : '') +
         '<div class="spark" role="img" aria-label="Evolução diária de ' + h.lb.toLowerCase() + '">' + I.spark(diaria('total', h.k, ini, fim), corSpark, 240, 30) + '</div>' +
         '</article>';
     }).join('');
@@ -117,7 +117,7 @@ window.IPE_VISAO = (function () {
       { lb: 'CAC (custo por conta)', v: brl2(T.cac), med: medidor(T.cac / M.cac, dCac.cls), tag: dCac, d: delta(T.cac, A.cac, true) },
       { lb: 'Custo por 1º depósito', v: brl2(T.custoDeposito), med: medidor(T.custoDeposito / M.custoDeposito, dCusto.cls), tag: dCusto, d: delta(T.custoDeposito, A.custoDeposito, true) },
       { lb: 'Ativação (conta → 1º depósito)', v: pct(T.ativacao), med: medidor(T.ativacao / M.ativacao, dAt.cls), tag: dAt, d: dAtiv },
-      { lb: 'ROAS em 30 dias', v: br(T.roas, 2) + 'x', legenda: 'A receita dos 30 primeiros dias paga parte do investimento; o retorno completo aparece no pLTV/CAC.', d: delta(T.roas, A.roas) },
+      { lb: 'ROAS D30', v: br(T.roas, 2) + 'x', legenda: 'Receita dos clientes nos primeiros 30 dias de conta ÷ investimento; o retorno completo aparece no pLTV/CAC.', d: delta(T.roas, A.roas) },
       { lb: 'pLTV/CAC (180 dias)', v: br(pl, 2), med: medidor(pl / M.pltvCacMin, plTag.cls, [1, M.pltvCacMax / M.pltvCacMin]), tag: plTag, d: delta(pl, A.pltvCac) }
     ];
     $('menores').innerHTML = menores.map(function (s) {

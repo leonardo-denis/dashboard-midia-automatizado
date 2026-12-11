@@ -102,7 +102,7 @@ window.IPE_CANAIS = (function () {
   function cartao(k) {
     var m = k.tag ? tag(k.tag) : (k.nota ? '<span class="sem-meta">' + k.nota + '</span>' : '');
     return '<article class="kpi"><span class="lb">' + k.lb + '</span><span class="v"' + (k.t ? ' title="' + k.t + '"' : '') + '>' + k.v + '</span>' +
-      '<span class="m">' + m + '</span>' + k.d + '</article>';
+      '<span class="m">' + m + '</span>' + k.d + (k.leg ? '<span class="leg">' + k.leg + '</span>' : '') + '</article>';
   }
   function kpis(camps, ini, fim, antIni) {
     var ch = chavesC(camps), T = totais(ch, ini, fim), A = totais(ch, antIni, ini);
@@ -133,8 +133,8 @@ window.IPE_CANAIS = (function () {
       { lb: 'Custo por 1º depósito', v: brl2(T.custoDeposito), tag: dCusto, d: delta(T.custoDeposito, A.custoDeposito, true) },
       { lb: 'Ativação', v: pct(T.ativacao), tag: dAtiv, d: pp(T.ativacao, A.ativacao) },
       { lb: '1º depósitos', v: br(T.depositos), nota: 'contas que fizeram o 1º depósito', d: delta(T.depositos, A.depositos) },
-      { lb: 'Receita 30d', v: brl(T.receita30), t: I.brlInt(T.receita30), tag: mRec ? I.distancia(T.receita30, mRec, 'R$ ' + I.milMeta(mRec)) : null, nota: mRec ? null : 'dos clientes, nos 30 primeiros dias', d: delta(T.receita30, A.receita30) },
-      { lb: 'ROAS 30d', v: br(T.roas, 2) + 'x', nota: 'receita 30d ÷ investimento', d: delta(T.roas, A.roas) },
+      { lb: 'Receita D30', leg: 'receita dos clientes nos primeiros 30 dias de conta', v: brl(T.receita30), t: I.brlInt(T.receita30), tag: mRec ? I.distancia(T.receita30, mRec, 'R$ ' + I.milMeta(mRec)) : null, nota: null, d: delta(T.receita30, A.receita30) },
+      { lb: 'ROAS D30', leg: 'receita dos clientes nos primeiros 30 dias de conta ÷ investimento', v: br(T.roas, 2) + 'x', d: delta(T.roas, A.roas) },
       { lb: 'pLTV médio por conta', v: brl2(T.pltvConta), nota: 'previsto para 180 dias', d: delta(T.pltvConta, A.pltvConta) },
       { lb: 'pLTV/CAC (180 dias)', v: br(pl, 2), tag: plTag, d: delta(pl, A.pltvCac) }
     ];
@@ -221,7 +221,7 @@ window.IPE_CANAIS = (function () {
         '<td class="d n">' + pct(t.ctr, 2) + '</td><td class="d n">' + brl2(t.cpc) + '</td><td class="d n">' + br(t.instalacoes) + '</td><td class="d n">' + brl2(t.cpi) + '</td>';
     }
     var cab = neg
-      ? '<th class="d">Investimento</th><th class="d">Contas</th><th class="d">CAC</th><th class="d">Inst. › conta</th><th class="d">Ativação</th><th class="d">ROAS 30d</th><th class="d">pLTV/CAC</th><th>Selo</th><th class="ex"></th>'
+      ? '<th class="d">Investimento</th><th class="d">Contas</th><th class="d">CAC</th><th class="d">Inst. › conta</th><th class="d">Ativação</th><th class="d" title="ROAS D30: receita dos clientes nos primeiros 30 dias de conta ÷ investimento">ROAS D30</th><th class="d">pLTV/CAC</th><th>Selo</th><th class="ex"></th>'
       : '<th class="d">Investimento</th><th class="d">Impressões</th><th class="d">Cliques</th><th class="d" title="Estimativa: impressões ÷ frequência média (os dados não trazem alcance)">Alcance (est.) / freq.</th><th class="d">CPM</th><th class="d">CTR</th><th class="d">CPC</th><th class="d">Instalações</th><th class="d">CPI</th>';
     var h = '<table class="tabela' + (neg ? ' neg' : ' mid') + '"><thead><tr><th class="e">Campanha</th>' + cab + '</tr></thead><tbody>';
     linhas.forEach(function (l) {
@@ -270,21 +270,24 @@ window.IPE_CANAIS = (function () {
     var x = [], y = [];
     for (var i = ini; i < fim; i++) { x.push(I.dia(i)); y.push(con[i] > 0 ? +(inv[i] / con[i]).toFixed(2) : null); }
     var vals = y.filter(function (v) { return v !== null; });
+    // 5 intervalos iguais nos dois eixos, para as linhas de grade valerem para os dois
     var mn = Math.floor(Math.min.apply(null, vals.concat([ref])) - 2), mx = Math.ceil(Math.max.apply(null, vals.concat([ref])) + 2);
+    var passoL = Math.ceil((mx - mn) / 5); mx = mn + passoL * 5;
     var rotulo = estado.sistema === 'Todos' && estado.canal === 'Todos' ? 'meta ' : 'ref. ';
     var barras = []; for (var j = ini; j < fim; j++) barras.push(con[j]);
     var maxBar = Math.max.apply(null, barras);
+    var cru = maxBar / 0.72 / 5, passoR = [50, 100, 200, 250, 300, 400, 500, 600, 800, 1000, 2000, 2500, 5000, 10000].filter(function (p) { return p >= cru; })[0] || Math.ceil(cru / 1000) * 1000;
     var fonte = { color: C.mudo, fontFamily: 'IBM Plex Sans' };
-    I.grafico('gCacDia', 'CAC diário (linha) e contas do dia (barras), com referência de ' + brl2(ref)).setOption({
-      grid: { left: 52, right: 52, top: 22, bottom: 24 },
+    I.grafico('gCacDia', 'CAC (linha) e contas por dia (barras), com referência de ' + brl2(ref)).setOption({
+      grid: { left: 52, right: 56, top: 26, bottom: 24 },
       tooltip: Object.assign({ trigger: 'axis', formatter: function (p) {
         var cac = p.filter(function (q) { return q.seriesName === 'CAC'; })[0], b = p.filter(function (q) { return q.seriesName === 'Contas'; })[0];
         return p[0].axisValue + '<br>CAC ' + (cac && cac.value !== null && cac.value !== undefined ? brl2(cac.value) : '—') + '<br>Contas ' + (b ? br(b.value) : '—');
       } }, I.TOOLTIP),
       xAxis: Object.assign({ type: 'category', data: x }, I.EIXO, { splitLine: { show: false }, axisLabel: Object.assign({ hideOverlap: true }, fonte) }),
       yAxis: [
-        Object.assign({ type: 'value', min: mn, max: mx, scale: true }, I.EIXO, { axisLabel: Object.assign({ formatter: function (v) { return 'R$ ' + br(v); } }, fonte) }),
-        Object.assign({ type: 'value', min: 0, max: Math.ceil(maxBar / 500) * 500 * 2.2, position: 'right' }, I.EIXO, { splitLine: { show: false }, axisLabel: Object.assign({ formatter: function (v) { return v > maxBar * 1.2 ? '' : br(v); } }, fonte) })
+        Object.assign({ type: 'value', min: mn, max: mx, interval: passoL }, I.EIXO, { axisLabel: Object.assign({ formatter: function (v) { return 'R$ ' + br(v); } }, fonte) }),
+        Object.assign({ type: 'value', min: 0, max: passoR * 5, interval: passoR, position: 'right', name: 'contas', nameTextStyle: { color: C.mudo, fontFamily: 'IBM Plex Sans', fontSize: 11, align: 'right' } }, I.EIXO, { splitLine: { show: false }, axisLabel: Object.assign({ formatter: function (v) { return br(v); } }, fonte) })
       ],
       series: [
         { name: 'Contas', type: 'bar', yAxisIndex: 1, data: barras, barWidth: '70%', itemStyle: { color: '#2C4258', opacity: 0.85 }, z: 1 },

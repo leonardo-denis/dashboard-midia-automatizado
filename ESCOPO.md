@@ -28,7 +28,7 @@ Rascunho visual aprovado: `docs/rascunho-ipe.html` (abrir no navegador). Ele é 
 | CAC (custo por conta aberta) | R$ 25 |
 | Conta → 1º depósito | ~50% |
 | Custo por 1º depósito | R$ 50 |
-| Receita gerada | R$ 400 mil/mês (receita dos clientes nos 30 primeiros dias) |
+| Receita D30 | R$ 400 mil/mês (receita dos clientes nos primeiros 30 dias de conta; "D30" para não confundir com o filtro de período) |
 | pLTV/CAC (pLTV 180 dias, previsto pelos 7 primeiros dias) | 1,25 a 1,5 |
 
 Faixas por canal (app): Google App CPI Android R$5-7 / iOS R$12-16, inst→conta 42-47%, CAC ~R$19. Meta CPI R$6-9 / R$16-21, 38-42%, CAC ~R$27. TikTok CPI R$4-6 / R$11-14, 22-28%, CAC ~R$29. iOS ≈ 2,4x Android. Web: Search genérico CAC ~R$35, PMax ~R$30, Meta web ~R$38.
