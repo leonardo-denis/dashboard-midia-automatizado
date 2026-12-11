@@ -111,30 +111,44 @@
 
       <section class="secao" aria-labelledby="cs1">
         <h2 id="cs1">Indicadores</h2>
-        <div class="kpis" id="cKpis"></div>
+        <div class="kpi-grupo"><h3>Negócio</h3><div class="kpis" id="cKpisNeg"></div></div>
+        <div class="kpi-grupo"><h3>Mídia</h3><div class="kpis" id="cKpisMid"></div></div>
+        <div id="cVazio"></div>
       </section>
 
-      <section class="secao" aria-labelledby="cs2">
+      <section class="secao" id="cSecDiag" aria-labelledby="cs2">
         <h2 id="cs2">Diagnóstico</h2>
         <div id="cDiag"></div>
       </section>
 
-      <section class="secao" aria-labelledby="cs3">
+      <section class="secao" id="cSecCamp" aria-labelledby="cs3">
         <h2 id="cs3">Campanhas</h2>
         <div class="painel">
-          <div class="cab"><div><h3>Desempenho por campanha</h3><p class="nota" id="cNotaTabela"></p></div></div>
+          <div class="cab">
+            <div><h3>Desempenho por campanha</h3><p class="nota" id="cNotaTabela"></p></div>
+            <div class="mini" id="segColunas" role="group" aria-label="Colunas da tabela">
+              <button type="button" data-m="negocio" aria-pressed="true">Negócio</button>
+              <button type="button" data-m="midia" aria-pressed="false">Mídia</button>
+            </div>
+          </div>
           <div class="rolagem" id="cTabela"></div>
         </div>
       </section>
 
-      <section class="secao" aria-labelledby="cs4">
-        <h2 id="cs4">Ritmo e padrão semanal</h2>
+      <section class="secao" id="cSecRitmo" aria-labelledby="cs4">
+        <h2 id="cs4">Ritmo, funil e padrão semanal</h2>
         <div class="linha-graficos">
           <div class="painel c6">
             <div class="cab"><div><h3>CAC diário</h3><p class="nota" id="cNotaCac"></p></div><button class="expandir" type="button" data-graf="gCacDia" aria-label="Abrir o gráfico de CAC diário em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
             <div class="graf" id="gCacDia"></div>
           </div>
           <div class="painel c6">
+            <div class="cab"><div><h3>Funil do canal</h3><p class="nota" id="cNotaFunil"></p></div></div>
+            <div class="funil um" id="cFunil"></div>
+          </div>
+        </div>
+        <div class="linha-graficos">
+          <div class="painel c12">
             <div class="cab"><div><h3>Contas por dia da semana</h3><p class="nota" id="cNotaMapa"></p></div><button class="expandir" type="button" data-graf="gMapa" aria-label="Abrir o mapa de contas por dia da semana em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
             <div class="graf" id="gMapa"></div>
           </div>

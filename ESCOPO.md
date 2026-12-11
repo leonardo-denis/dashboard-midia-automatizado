@@ -43,6 +43,8 @@ Referências de CAC por canal e sistema (app derivado da referência do canal, c
 | Meta | R$ 21,50 | R$ 51,60 | Site R$ 38 |
 | TikTok | R$ 23,60 | R$ 56,60 | — |
 
+Referências de ativação e de custo por 1º depósito por canal (aba Canais), como o CAC: **ativação** Google 52%, Meta 50%, TikTok 40%; **custo por 1º depósito** = CAC de referência ÷ ativação de referência (Google R$ 36,54; Meta R$ 54,00; TikTok R$ 72,50). Em Todos os canais vale a meta geral (50% e R$ 50). Com sistema escolhido, a referência é a média das campanhas selecionadas, ponderada pelo investimento (verba ÷ contas esperadas). CPI e instalação → conta usam as faixas por canal acima (CPI só com canal e sistema Android/iOS escolhidos; instalação → conta com canal e sistema Android/iOS, ou a meta geral de ~40% em Todos x Todos).
+
 Metas por canal (investimento e contas), usadas na Visão geral:
 - **Investimento do canal** = participação do canal x R$ 1 milhão (Google R$ 450 mil, Meta R$ 350 mil, TikTok R$ 200 mil por mês).
 - **Contas do canal**: a meta total de 40.000 contas/mês é distribuída entre os canais em proporção à verba planejada ÷ CAC de referência do canal (R$ 19, R$ 27 e R$ 29). Pesos: Google 450.000/19, Meta 350.000/27, TikTok 200.000/29, normalizados para somar 40.000. Resultado: Google ~21.757, Meta ~11.908, TikTok ~6.335. As metas de canal escalam com o filtro de período (dias ÷ 30), como as demais.
@@ -68,3 +70,4 @@ Aba SKAN completa; coluna plataforma x MMP; termos de busca e índice de qualida
 - 11/12/2026 (redesenho): sistema visual com duas intensidades. Visão geral = sala de controle (densa e vibrante); Canais e Assets = mesa de trabalho (calma, tabelas legíveis, cor só para alerta e decisão). Menu lateral com as 4 abas, filtro de período em todas as abas, Manrope guardada no projeto.
 - 11/12/2026 (redesenho): saem da Visão geral o gráfico "investimento x receita semanal com ROAS" (o ROAS tem cartão próprio) e "participação dos canais" (vira a barra de investimento em "meta x realizado por canal"). Entra a regra de metas por canal descrita acima.
 - 11/12/2026 (redesenho): Canais ganha mapa de calor de contas por dia da semana (13 semanas fixas, ignora o filtro de período); selo Otimizar com contorno amarelo-ipê, Escalar em verde e Pausar em vermelho; Diagnóstico e Explicar entram na etapa 7 (a página só reserva o espaço).
+- 11/12/2026 (Canais): indicadores em duas linhas, Negócio e Mídia; funil do canal ao lado do CAC diário; seletor de colunas Negócio | Mídia na tabela de campanhas; ativação e custo por 1º depósito passam a ser comparados com a referência do canal (Google 52%, Meta 50%, TikTok 40%). "Alcance" não existe nos dados: aparece como estimativa (impressões ÷ frequência média).

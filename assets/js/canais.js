@@ -6,16 +6,15 @@ window.IPE_CANAIS = (function () {
   var D = I.D, R = I.R, M = R.metas, MC = R.metasCanal, N = I.N, C = I.COR;
   var br = I.br, brl = I.brl, brl2 = I.brl2, pct = I.pct, tag = I.tag, delta = I.delta;
   var SISTEMAS = ['Todos', 'iOS', 'Android', 'Web'];
-  var estado = { canal: 'Todos', sistema: 'Todos', abertas: {} };
+  var estado = { canal: 'Todos', sistema: 'Todos', abertas: {}, colunas: 'negocio' };
   var NEUTRO = '#7F93A8';
 
   function $(id) { return document.getElementById(id); }
 
   // ---------- agregação: uma passada nas linhas, por campanha, grupo e palavra-chave ----------
   var ci = {}; D.campos.forEach(function (c, i) { ci[c] = i; });
-  var MET = ['investimento', 'impressoes', 'cliques', 'visitas', 'instalacoes', 'contas', 'depositos', 'pltv'];
-  var DIN = { investimento: 1, pltv: 1 };
-  var campPorId = {}; D.campanhas.forEach(function (c) { campPorId[c.id] = c; });
+  var MET = ['investimento', 'impressoes', 'cliques', 'visitas', 'instalacoes', 'contas', 'depositos', 'receita30', 'pltv'];
+  var DIN = { investimento: 1, receita30: 1, pltv: 1 };
   var grupoPorId = {}; D.grupos.forEach(function (g) { grupoPorId[g.id] = g; });
   var agg = {};
   function pega(k) {
@@ -50,9 +49,16 @@ window.IPE_CANAIS = (function () {
     t.cac = t.investimento / t.contas;
     t.custoDeposito = t.investimento / t.depositos;
     t.ativacao = t.depositos / t.contas;
+    t.roas = t.receita30 / t.investimento;
     t.pltvCac = t.pltv / t.investimento;
+    t.cpm = t.investimento / t.impressoes * 1000;
+    t.ctr = t.cliques / t.impressoes;
+    t.cpc = t.investimento / t.cliques;
+    t.cpi = t.investimento / t.instalacoes;
+    t.instConta = t.contas / t.instalacoes;
     var fi = somaLista(chaves, 'freqImp', ini, fim), iw = somaLista(chaves, 'impFreq', ini, fim);
-    t.freq = iw > 0 ? fi / iw : null;   // média ponderada pelas impressões; Google não tem (null)
+    t.freq = iw > 0 ? fi / iw : null;                 // média ponderada pelas impressões; Google não tem (null)
+    t.alcance = t.freq ? iw / t.freq : null;          // ESTIMATIVA: os dados não trazem alcance
     return t;
   }
 
@@ -63,53 +69,90 @@ window.IPE_CANAIS = (function () {
   }
   function chavesC(camps) { return camps.map(function (c) { return 'c:' + c.id; }); }
 
-  // CAC de referência da seleção. Tudo (Todos x Todos): meta do sistema (R$ 25). Um canal inteiro: referência do canal.
-  // Com sistema escolhido: média das referências de cada campanha, ponderada pelo investimento (verba ÷ contas esperadas).
-  function refCac(camps, ini, fim) {
-    if (estado.sistema === 'Todos') return estado.canal === 'Todos' ? M.cac : MC[estado.canal].cacReferencia;
-    var inv = 0, esperadas = 0;
+  // Referências da seleção (CAC, ativação, custo por 1º depósito).
+  // Todos x Todos: metas gerais. Um canal inteiro: referência do canal (custo por 1º depósito = CAC ÷ ativação).
+  // Com sistema escolhido: média das referências das campanhas, ponderada pelo investimento (verba ÷ contas esperadas).
+  function refs(camps, ini, fim) {
+    if (estado.sistema === 'Todos') {
+      if (estado.canal === 'Todos') return { cac: M.cac, ativ: M.ativacao, custoDep: M.custoDeposito, global: true };
+      var cr = MC[estado.canal].cacReferencia, ar = R.ativacaoReferenciaCanal[estado.canal];
+      return { cac: cr, ativ: ar, custoDep: cr / ar, global: false };
+    }
+    var inv = 0, esp = 0, dep = 0;
     camps.forEach(function (c) {
-      var i = soma('c:' + c.id, 'investimento', ini, fim);
-      inv += i; esperadas += i / R.cacReferenciaCampanha[c.id];
+      var i = soma('c:' + c.id, 'investimento', ini, fim), e = i / R.cacReferenciaCampanha[c.id];
+      inv += i; esp += e; dep += e * R.ativacaoReferenciaCanal[c.canal];
     });
-    return inv / esperadas;
+    return { cac: inv / esp, ativ: dep / esp, custoDep: inv / dep, global: false };
   }
   function refTxt(v) { return 'R$ ' + (Math.abs(v - Math.round(v)) < 0.005 ? br(Math.round(v)) : br(v, 2)); }
   function comoRef(texto, global) { return global ? texto : texto.replace('da meta de', 'da ref. de'); }
 
-  // ---------- indicadores ----------
+  // Distância de uma faixa (mín a máx): dentro, ou quanto passou do piso/teto.
+  function faixaDist(v, f, fmt, o) {
+    var mn = f[0], mx = f[1];
+    if (v >= mn && v <= mx) return { texto: 'dentro da faixa de ' + fmt(mn) + ' a ' + fmt(mx), cls: 'ok' };
+    var acima = v > mx, ref = acima ? mx : mn;
+    var d = o.pp ? Math.abs(v - ref) * 100 : Math.abs(v / ref - 1) * 100;
+    var bom = o.menorMelhor ? !acima : acima;
+    return { texto: br(d, 1) + (o.pp ? ' p.p.' : '%') + (acima ? ' acima do teto de ' : ' abaixo do piso de ') + fmt(ref), cls: bom ? 'ok' : d < (o.pp ? 1 : 3) ? 'warn' : 'bad' };
+  }
+
+  // ---------- indicadores: Negócio e Mídia ----------
+  function cartao(k) {
+    var m = k.tag ? tag(k.tag) : (k.nota ? '<span class="sem-meta">' + k.nota + '</span>' : '');
+    return '<article class="kpi"><span class="lb">' + k.lb + '</span><span class="v"' + (k.t ? ' title="' + k.t + '"' : '') + '>' + k.v + '</span>' +
+      '<span class="m">' + m + '</span>' + k.d + '</article>';
+  }
   function kpis(camps, ini, fim, antIni) {
     var ch = chavesC(camps), T = totais(ch, ini, fim), A = totais(ch, antIni, ini);
-    var esc = (fim - ini) / R.diasMes;
-    var global = estado.sistema === 'Todos' && estado.canal === 'Todos';
+    var esc = (fim - ini) / R.diasMes, ref = refs(camps, ini, fim), g = ref.global;
     var temMeta = estado.sistema === 'Todos';
     var mInv = temMeta ? (estado.canal === 'Todos' ? M.investimento : MC[estado.canal].investimento) * esc : null;
     var mCont = temMeta ? (estado.canal === 'Todos' ? M.contas : MC[estado.canal].contas) * esc : null;
-    var ref = refCac(camps, ini, fim);
-    var semMeta = { texto: 'sem meta por sistema', cls: 'neu', plano: true };
+    var semMeta = { texto: 'sem meta por sistema', cls: 'neu' };
 
     var pl = T.pltvCac, plTag;
     if (pl >= M.pltvCacMin && pl <= M.pltvCacMax) plTag = { texto: 'dentro da faixa de ' + br(M.pltvCacMin, 2) + ' a ' + br(M.pltvCacMax, 2), cls: 'ok' };
     else if (pl > M.pltvCacMax) plTag = { texto: br(pl - M.pltvCacMax, 2) + ' acima do teto de ' + br(M.pltvCacMax, 2), cls: 'ok' };
     else plTag = { texto: br(M.pltvCacMin - pl, 2) + ' abaixo do piso de ' + br(M.pltvCacMin, 2), cls: M.pltvCacMin - pl < 0.1 ? 'warn' : 'bad' };
 
-    var pp = T.ativacao - A.ativacao;
-    var dAtiv = '<span class="dl ' + (pp >= 0 ? 'up' : 'dn') + '">' + (pp >= 0 ? '+' : '−') + br(Math.abs(pp) * 100, 1) + ' p.p. <small>vs. anterior</small></span>';
-    var dCac = I.distancia(T.cac, ref, refTxt(ref), { menorMelhor: true });
-    dCac.texto = comoRef(dCac.texto, global);
-    var lista = [
-      { lb: 'Investimento', v: brl(T.investimento), t: I.brlInt(T.investimento), tag: mInv ? I.distancia(T.investimento, mInv, 'R$ ' + I.milMeta(mInv), { neutro: true }) : semMeta, d: delta(T.investimento, A.investimento, false, true) },
-      { lb: 'Contas abertas', v: br(T.contas), tag: mCont ? I.distancia(T.contas, mCont, I.milMeta(mCont)) : semMeta, d: delta(T.contas, A.contas) },
-      { lb: 'CAC (custo por conta)', v: brl2(T.cac), tag: dCac, d: delta(T.cac, A.cac, true) },
-      { lb: 'Custo por 1º depósito', v: brl2(T.custoDeposito), tag: I.distancia(T.custoDeposito, M.custoDeposito, 'R$ ' + I.milMeta(M.custoDeposito), { menorMelhor: true }), d: delta(T.custoDeposito, A.custoDeposito, true) },
-      { lb: 'Ativação', v: pct(T.ativacao), tag: I.distancia(T.ativacao, M.ativacao, pct(M.ativacao, 0), { pp: true }), d: dAtiv },
+    function pp(a, b) {
+      var v = (a - b) * 100;
+      return '<span class="dl ' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '−') + br(Math.abs(v), 1) + ' p.p. <small>vs. anterior</small></span>';
+    }
+    var dCac = I.distancia(T.cac, ref.cac, refTxt(ref.cac), { menorMelhor: true }); dCac.texto = comoRef(dCac.texto, g);
+    var dCusto = I.distancia(T.custoDeposito, ref.custoDep, refTxt(ref.custoDep), { menorMelhor: true }); dCusto.texto = comoRef(dCusto.texto, g);
+    var dAtiv = I.distancia(T.ativacao, ref.ativ, pct(ref.ativ, 0), { pp: true }); dAtiv.texto = comoRef(dAtiv.texto, g);
+
+    var negocio = [
+      { lb: 'Investimento', v: brl(T.investimento), t: I.brlInt(T.investimento), tag: mInv ? I.distancia(T.investimento, mInv, 'R$ ' + I.milMeta(mInv), { neutro: true }) : null, nota: mInv ? null : semMeta.texto, d: delta(T.investimento, A.investimento, false, true) },
+      { lb: 'Contas abertas', v: br(T.contas), tag: mCont ? I.distancia(T.contas, mCont, I.milMeta(mCont)) : null, nota: mCont ? null : semMeta.texto, d: delta(T.contas, A.contas) },
+      { lb: 'CAC', v: brl2(T.cac), tag: dCac, d: delta(T.cac, A.cac, true) },
+      { lb: 'Custo por 1º depósito', v: brl2(T.custoDeposito), tag: dCusto, d: delta(T.custoDeposito, A.custoDeposito, true) },
+      { lb: 'Ativação', v: pct(T.ativacao), tag: dAtiv, d: pp(T.ativacao, A.ativacao) },
+      { lb: 'ROAS 30d', v: br(T.roas, 2) + 'x', nota: 'receita dos 30 primeiros dias ÷ investimento', d: delta(T.roas, A.roas) },
       { lb: 'pLTV/CAC (180 dias)', v: br(pl, 2), tag: plTag, d: delta(pl, A.pltvCac) }
     ];
-    $('cKpis').innerHTML = lista.map(function (k) {
-      return '<article class="kpi"><span class="lb">' + k.lb + '</span><span class="v"' + (k.t ? ' title="' + k.t + '"' : '') + '>' + k.v + '</span>' +
-        '<span class="m">' + (k.tag.plano ? '<span class="sem-meta">' + k.tag.texto + '</span>' : tag(k.tag)) + '</span>' + k.d + '</article>';
-    }).join('');
-    return { T: T, ref: ref, global: global };
+
+    // Mídia: referências só onde o ESCOPO as define (faixas por canal em app; meta geral de ~40% de instalação → conta)
+    var fx = estado.canal !== 'Todos' && (estado.sistema === 'iOS' || estado.sistema === 'Android') ? R.faixasApp[estado.canal] : null;
+    var tCpi = fx ? faixaDist(T.cpi, fx.cpi[estado.sistema], refTxt, { menorMelhor: true }) : null;
+    var tIc = fx ? faixaDist(T.instConta, fx.instConta, function (x) { return pct(x, 0); }, { pp: true })
+      : (g ? I.distancia(T.instConta, M.instalacaoConta, pct(M.instalacaoConta, 0), { pp: true }) : null);
+    var SEMREF = 'sem referência neste recorte';
+    var midia = [
+      { lb: 'Impressões', v: I.mil(T.impressoes), t: br(T.impressoes), d: delta(T.impressoes, A.impressoes) },
+      { lb: 'CPM', v: brl2(T.cpm), d: delta(T.cpm, A.cpm, true) },
+      { lb: 'CTR', v: pct(T.ctr, 2), d: delta(T.ctr, A.ctr) },
+      { lb: 'CPC', v: brl2(T.cpc), d: delta(T.cpc, A.cpc, true) },
+      { lb: 'Instalações', v: br(T.instalacoes), d: delta(T.instalacoes, A.instalacoes) },
+      { lb: 'CPI', v: brl2(T.cpi), tag: tCpi, nota: tCpi ? null : SEMREF, d: delta(T.cpi, A.cpi, true) },
+      { lb: 'Instalação › conta', v: pct(T.instConta), tag: tIc, nota: tIc ? null : SEMREF, d: pp(T.instConta, A.instConta) }
+    ];
+    $('cKpisNeg').innerHTML = negocio.map(cartao).join('');
+    $('cKpisMid').innerHTML = midia.map(cartao).join('');
+    return { T: T, ref: ref };
   }
 
   // ---------- diagnóstico (reservado) ----------
@@ -125,59 +168,74 @@ window.IPE_CANAIS = (function () {
       '<p>Aqui entram as recomendações do canal escolhido, escritas pelo Claude e salvas na página. Os selos da tabela abaixo já seguem a regra fixa de pLTV/CAC.</p></div></div>';
   }
 
-  // ---------- tabela de campanhas ----------
+  // ---------- tabela de campanhas (colunas Negócio | Mídia) ----------
   var SELO_COR = { Escalar: 'escalar', Otimizar: 'otimizar', Pausar: 'pausar' };
-  function celCac(t, ref, comDist) {
+  function celCac(t, ref) {
     var h = '<span class="n">' + brl2(t.cac) + '</span>';
-    if (comDist) {
+    if (ref) {
       var d = I.distancia(t.cac, ref, refTxt(ref), { menorMelhor: true });
       h += '<br>' + tag({ texto: d.texto.replace('da meta de', 'da ref. de'), cls: d.cls });
     }
     return h;
   }
+  function celAtiv(t, ref) {
+    var h = '<span class="n">' + pct(t.ativacao) + '</span>';
+    if (ref) {
+      var d = I.distancia(t.ativacao, ref, pct(ref, 0), { pp: true });
+      h += '<br>' + tag({ texto: d.texto.replace('da meta de', 'da ref. de'), cls: d.cls });
+    }
+    return h;
+  }
+  function celAlcance(t) {
+    return t.freq === null ? '<span class="n">—</span>' : '<span class="n">' + I.mil(t.alcance) + '</span><br><small class="muted">freq. ' + br(t.freq, 1) + '</small>';
+  }
+  function barra(v, mx) { return '<span class="cb"><i style="width:' + Math.max(2, v / mx * 100).toFixed(1) + '%"></i></span>'; }
+
   function tabela(camps, ini, fim) {
-    var linhas = camps.map(function (c) {
-      return { c: c, t: totais(['c:' + c.id], ini, fim), ch: ['c:' + c.id] };
-    }).sort(function (a, b) { return b.t.investimento - a.t.investimento; });
+    var neg = estado.colunas === 'negocio';
+    var linhas = camps.map(function (c) { return { c: c, t: totais(['c:' + c.id], ini, fim) }; })
+      .sort(function (a, b) { return b.t.investimento - a.t.investimento; });
     var maxInv = Math.max.apply(null, linhas.map(function (l) { return l.t.investimento; }));
     var tot = totais(chavesC(camps), ini, fim);
     function trend(chaves) {
-      var s = serieLista(chaves, 'contas');
-      return I.spark(Array.prototype.slice.call(s, ini, fim), NEUTRO, 84, 24);
+      return I.spark(Array.prototype.slice.call(serieLista(chaves, 'contas'), ini, fim), NEUTRO, 84, 24);
     }
-    function freqTxt(t) { return t.freq === null ? '—' : br(t.freq, 1); }
-    function barra(v, mx) { return '<span class="cb"><i style="width:' + Math.max(2, v / mx * 100).toFixed(1) + '%"></i></span>'; }
-
-    var h = '<table class="tabela"><thead><tr><th class="e">Campanha</th><th class="d">Investimento</th><th class="d">Contas</th><th class="d">CAC</th><th class="d">pLTV/CAC</th><th class="d">Freq.</th><th>Contas por dia</th><th>Selo</th><th></th></tr></thead><tbody>';
+    function colunas(t, o) {   // o: {ref (CAC), ativRef, max (barra), selo, spark (chaves), explicar}
+      var inv = '<td class="d"><span class="n">' + brl(t.investimento) + '</span>' + (o.max ? barra(t.investimento, o.max) : '') + '</td>';
+      if (neg) {
+        return inv + '<td class="d n">' + br(t.contas) + '</td><td class="d">' + celCac(t, o.ref) + '</td>' +
+          '<td class="d n">' + pct(t.instConta) + '</td><td class="d">' + celAtiv(t, o.ativRef) + '</td>' +
+          '<td class="d n">' + br(t.roas, 2) + 'x</td><td class="d n">' + br(t.pltvCac, 2) + '</td>' +
+          '<td>' + (o.selo ? '<span class="selo ' + SELO_COR[o.selo] + '">' + o.selo + '</span>' : '') + '</td>' +
+          '<td class="d">' + (o.explicar ? '<button type="button" class="explicar" disabled title="O botão Explicar chega na etapa 7">Explicar</button>' : '') + '</td>';
+      }
+      return inv + '<td class="d n">' + I.mil(t.impressoes) + '</td><td class="d">' + celAlcance(t) + '</td><td class="d n">' + brl2(t.cpm) + '</td>' +
+        '<td class="d n">' + pct(t.ctr, 2) + '</td><td class="d n">' + brl2(t.cpc) + '</td><td class="d n">' + br(t.instalacoes) + '</td><td class="d n">' + brl2(t.cpi) + '</td>';
+    }
+    var cab = neg
+      ? '<th class="d">Investimento</th><th class="d">Contas</th><th class="d">CAC</th><th class="d">Inst. › conta</th><th class="d">Ativação</th><th class="d">ROAS 30d</th><th class="d">pLTV/CAC</th><th>Selo</th><th></th>'
+      : '<th class="d">Investimento</th><th class="d">Impressões</th><th class="d" title="Estimativa: impressões ÷ frequência média (os dados não trazem alcance)">Alcance (est.) / freq.</th><th class="d">CPM</th><th class="d">CTR</th><th class="d">CPC</th><th class="d">Instalações</th><th class="d">CPI</th>';
+    var h = '<table class="tabela' + (neg ? ' neg' : ' mid') + '"><thead><tr><th class="e">Campanha</th>' + cab + '</tr></thead><tbody>';
     linhas.forEach(function (l) {
-      var c = l.c, t = l.t, ref = R.cacReferenciaCampanha[c.id], aberta = !!estado.abertas[c.id], selo = R.selo(t.pltvCac);
+      var c = l.c, t = l.t, aberta = !!estado.abertas[c.id];
       h += '<tr class="camp" data-id="' + c.id + '"><td class="e"><button type="button" class="chev" aria-expanded="' + aberta + '" aria-label="' + (aberta ? 'Fechar' : 'Abrir') + ' grupos de ' + c.canal + ' ' + c.nome + ' ' + c.sistema + '"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 7 5 3 8.5"/></svg></button>' +
         '<span class="nome"><b>' + c.nome + '</b><small>' + c.canal + ' · ' + c.sistema + '</small></span></td>' +
-        '<td class="d"><span class="n">' + brl(t.investimento) + '</span>' + barra(t.investimento, maxInv) + '</td>' +
-        '<td class="d n">' + br(t.contas) + '</td>' +
-        '<td class="d">' + celCac(t, ref, true) + '</td>' +
-        '<td class="d n">' + br(t.pltvCac, 2) + '</td>' +
-        '<td class="d n">' + freqTxt(t) + '</td>' +
-        '<td class="sp">' + trend(l.ch) + '</td>' +
-        '<td><span class="selo ' + SELO_COR[selo] + '">' + selo + '</span></td>' +
-        '<td class="d"><button type="button" class="explicar" disabled title="O botão Explicar chega na etapa 7">Explicar</button></td></tr>';
+        colunas(t, { ref: R.cacReferenciaCampanha[c.id], ativRef: R.ativacaoReferenciaCanal[c.canal], max: maxInv, selo: R.selo(t.pltvCac), spark: ['c:' + c.id], explicar: true }) + '</tr>';
       if (aberta) {
         var grupos = D.grupos.filter(function (g) { return g.campanha === c.id; });
         var maxG = Math.max.apply(null, grupos.map(function (g) { return soma('g:' + g.id, 'investimento', ini, fim); }));
         grupos.forEach(function (g) {
-          var tg = totais(['g:' + g.id], ini, fim);
           h += '<tr class="grupo"><td class="e"><span class="nome rec"><b>' + g.nome + '</b></span></td>' +
-            '<td class="d"><span class="n">' + brl(tg.investimento) + '</span>' + barra(tg.investimento, maxG) + '</td>' +
-            '<td class="d n">' + br(tg.contas) + '</td><td class="d">' + celCac(tg, ref, false) + '</td>' +
-            '<td class="d n">' + br(tg.pltvCac, 2) + '</td><td class="d n">' + freqTxt(tg) + '</td>' +
-            '<td class="sp">' + trend(['g:' + g.id]) + '</td><td></td><td></td></tr>';
+            colunas(totais(['g:' + g.id], ini, fim), { max: maxG, spark: ['g:' + g.id] }) + '</tr>';
         });
       }
     });
-    h += '<tr class="total"><td class="e"><span class="nome"><b>Total da seleção</b></span></td><td class="d n">' + brl(tot.investimento) + '</td><td class="d n">' + br(tot.contas) + '</td>' +
-      '<td class="d n">' + brl2(tot.cac) + '</td><td class="d n">' + br(tot.pltvCac, 2) + '</td><td class="d n">' + freqTxt(tot) + '</td><td></td><td></td><td></td></tr>';
+    h += '<tr class="total"><td class="e"><span class="nome"><b>Total da seleção</b></span></td>' + colunas(tot, {}) + '</tr>';
     $('cTabela').innerHTML = h + '</tbody></table>';
-    $('cNotaTabela').textContent = 'Selo pela regra fixa de pLTV/CAC: acima de 1,5 Escalar, de 1,0 a 1,5 Otimizar, abaixo de 1,0 Pausar · CAC contra a referência do mesmo canal e sistema · clique na campanha para ver os grupos';
+    $('cNotaTabela').textContent = neg
+      ? 'Selo pela regra fixa de pLTV/CAC: acima de 1,5 Escalar, de 1,0 a 1,5 Otimizar, abaixo de 1,0 Pausar · CAC contra a referência do mesmo canal e sistema, ativação contra a referência do canal · clique na campanha para ver os grupos'
+      : 'Alcance é estimativa (impressões ÷ frequência média; o Google não informa frequência) · clique na campanha para ver os grupos';
+    Array.prototype.forEach.call($('segColunas').children, function (b) { b.setAttribute('aria-pressed', b.dataset.m === estado.colunas ? 'true' : 'false'); });
   }
 
   // ---------- gráficos ----------
@@ -187,6 +245,7 @@ window.IPE_CANAIS = (function () {
     for (var i = ini; i < fim; i++) { x.push(I.dia(i)); y.push(con[i] > 0 ? +(inv[i] / con[i]).toFixed(2) : null); }
     var vals = y.filter(function (v) { return v !== null; });
     var mn = Math.floor(Math.min.apply(null, vals.concat([ref])) - 2), mx = Math.ceil(Math.max.apply(null, vals.concat([ref])) + 2);
+    var rotulo = estado.sistema === 'Todos' && estado.canal === 'Todos' ? 'meta ' : 'ref. ';
     I.grafico('gCacDia', 'CAC diário no período, com referência de ' + brl2(ref)).setOption({
       grid: { left: 52, right: 14, top: 22, bottom: 24 },
       tooltip: Object.assign({ trigger: 'axis', formatter: function (p) { return p[0].axisValue + '<br>CAC ' + (p[0].value === null || p[0].value === undefined ? '—' : brl2(p[0].value)); } }, I.TOOLTIP),
@@ -194,10 +253,20 @@ window.IPE_CANAIS = (function () {
       yAxis: Object.assign({ type: 'value', min: mn, max: mx, scale: true }, I.EIXO, { axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans', formatter: function (v) { return 'R$ ' + br(v); } } }),
       series: [{
         name: 'CAC', type: 'line', data: y, showSymbol: false, smooth: false, lineStyle: { color: '#C9D3DE', width: 1.8 }, itemStyle: { color: '#C9D3DE' },
-        markLine: { silent: true, symbol: 'none', lineStyle: { color: C.mudo, type: 'dashed' }, label: { color: C.mudo, fontFamily: 'IBM Plex Sans', position: 'insideEndTop', formatter: (estado.sistema === 'Todos' && estado.canal === 'Todos' ? 'meta ' : 'ref. ') + refTxt(ref) }, data: [{ yAxis: ref }] }
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: C.mudo, type: 'dashed' }, label: { color: C.mudo, fontFamily: 'IBM Plex Sans', position: 'insideStartTop', formatter: rotulo + refTxt(ref) }, data: [{ yAxis: ref }] }
       }]
     }, true);
-    $('cNotaCac').textContent = 'Investimento ÷ contas de cada dia · tracejado = ' + (estado.sistema === 'Todos' && estado.canal === 'Todos' ? 'meta' : 'referência') + ' de ' + refTxt(ref);
+    $('cNotaCac').textContent = 'Investimento ÷ contas de cada dia · tracejado = ' + (rotulo === 'meta ' ? 'meta' : 'referência') + ' de ' + refTxt(ref);
+  }
+
+  // Funil do canal: reage aos filtros; no web (sistema Web) entram as visitas
+  function funil(camps, ini, fim) {
+    var t = totais(chavesC(camps), ini, fim), web = estado.sistema === 'Web';
+    var et = [['Impressões', t.impressoes], ['Cliques', t.cliques]];
+    if (web) et.push(['Visitas', t.visitas]);
+    et.push(['Instalações', t.instalacoes], ['Contas', t.contas], ['1º depósito', t.depositos]);
+    $('cFunil').innerHTML = I.funilHtml('', et, '#5F86AB', web ? 38 : 44);
+    $('cNotaFunil').textContent = (web ? 'Web-to-app: a conta é aberta no app' : (estado.sistema === 'Todos' ? 'Inclui web-to-app; as visitas aparecem no filtro Web' : 'App')) + ' · largura ilustrativa · % = parte da etapa anterior';
   }
 
   // 13 semanas completas (domingo a sábado), ignora o filtro de período
@@ -218,12 +287,12 @@ window.IPE_CANAIS = (function () {
         var idx = primDom + 7 * p.value[0] + p.value[1];
         return I.diaAno(idx) + ' (' + I.NOME_DIA[p.value[1]] + ')<br><b>' + br(p.value[2]) + '</b> contas';
       } }, I.TOOLTIP),
-      xAxis: Object.assign({ type: 'category', data: semanas, splitArea: { show: false }, name: 'semana começando em', nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: C.mudo, fontFamily: 'IBM Plex Sans', fontSize: 11 } }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans', fontSize: 10, interval: 1 } }),
+      xAxis: Object.assign({ type: 'category', data: semanas, splitArea: { show: false }, name: 'semana começando em', nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: C.mudo, fontFamily: 'IBM Plex Sans', fontSize: 11 } }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans', fontSize: 10 } }),
       yAxis: Object.assign({ type: 'category', data: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], inverse: true, splitArea: { show: false } }, I.EIXO, { splitLine: { show: false }, axisLabel: { color: C.mudo, fontFamily: 'IBM Plex Sans' } }),
       visualMap: { show: false, min: mn, max: mx, inRange: { color: ['#1E2A36', '#2C4258', '#41607F', '#5F86AB'] } },
       series: [{
         type: 'heatmap', data: dados,
-        label: { show: true, color: '#E6EDF4', fontFamily: 'IBM Plex Sans', fontSize: 10, formatter: function (p) { return br(p.value[2]); } },
+        label: { show: true, color: '#E6EDF4', fontFamily: 'IBM Plex Sans', fontSize: 11, formatter: function (p) { return br(p.value[2]); } },
         itemStyle: { borderColor: '#1A2027', borderWidth: 2, borderRadius: 2 }, emphasis: { itemStyle: { borderColor: '#FFF8E1' } }
       }]
     }, true);
@@ -244,8 +313,8 @@ window.IPE_CANAIS = (function () {
     ls.forEach(function (l) {
       var t = l.t, d = I.distancia(t.cac, ref, refTxt(ref), { menorMelhor: true });
       h += '<tr><td class="e"><span class="nome"><b>' + l.u.palavra + '</b></span></td><td class="e muted">' + l.g.nome + '</td>' +
-        '<td class="d"><span class="n">' + brl(t.investimento) + '</span><span class="cb"><i style="width:' + Math.max(2, t.investimento / mx * 100).toFixed(1) + '%"></i></span></td>' +
-        '<td class="d n">' + br(t.cliques) + '</td><td class="d n">' + brl2(t.investimento / t.cliques) + '</td><td class="d n">' + br(t.contas) + '</td>' +
+        '<td class="d"><span class="n">' + brl(t.investimento) + '</span>' + barra(t.investimento, mx) + '</td>' +
+        '<td class="d n">' + br(t.cliques) + '</td><td class="d n">' + brl2(t.cpc) + '</td><td class="d n">' + br(t.contas) + '</td>' +
         '<td class="d"><span class="n">' + brl2(t.cac) + '</span><br>' + tag({ texto: d.texto.replace('da meta de', 'da ref. de'), cls: d.cls }) + '</td></tr>';
     });
     $('cPalavras').innerHTML = h + '</tbody></table>';
@@ -273,18 +342,23 @@ window.IPE_CANAIS = (function () {
   function render() {
     var P = window.IPE_ESTADO.periodo, fim = N, ini = N - P, antIni = N - 2 * P;
     var camps = campanhasSel();
-    var global = estado.canal === 'Todos' && estado.sistema === 'Todos';
     $('cSub').textContent = I.dia(ini) + ' a ' + I.diaAno(fim - 1) + ' · ' + (estado.canal === 'Todos' ? 'todos os canais' : estado.canal) + ' · ' + (estado.sistema === 'Todos' ? 'todos os sistemas' : estado.sistema) + ' · comparação com os ' + P + ' dias anteriores (' + I.dia(antIni) + ' a ' + I.dia(ini - 1) + ')';
     ['segCanal', 'segSistema'].forEach(function (id) {
       Array.prototype.forEach.call($(id).children, function (b) {
-        var ativo = b.dataset.v === (id === 'segCanal' ? estado.canal : estado.sistema);
-        b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+        b.setAttribute('aria-pressed', b.dataset.v === (id === 'segCanal' ? estado.canal : estado.sistema) ? 'true' : 'false');
       });
     });
+    // combinação sem campanhas (ex.: TikTok x Web)
+    var vazio = camps.length === 0;
+    $('cVazio').innerHTML = vazio ? '<div class="reservado"><span class="ico">' + I.icone('sobre') + '</span><div><b>' + estado.canal + ' não tem campanhas em ' + estado.sistema + '</b><p>Escolha outro canal ou sistema.</p></div></div>' : '';
+    ['cSecDiag', 'cSecCamp', 'cSecRitmo'].forEach(function (id) { $(id).hidden = vazio; });
+    Array.prototype.forEach.call(document.querySelectorAll('#vCanais .kpi-grupo'), function (e) { e.hidden = vazio; });
+    if (vazio) { $('cSecPalavras').hidden = true; $('cSecSkan').hidden = true; return; }
     var k = kpis(camps, ini, fim, antIni);
     diagnostico();
     tabela(camps, ini, fim);
-    graficoCac(camps, ini, fim, k.ref);
+    graficoCac(camps, ini, fim, k.ref.cac);
+    funil(camps, ini, fim);
     graficoMapa(camps);
     palavras(ini, fim);
     skan(camps);
@@ -300,6 +374,10 @@ window.IPE_CANAIS = (function () {
     }
     botoes('segCanal', ['Todos'].concat(D.canais), 'canal');
     botoes('segSistema', SISTEMAS, 'sistema');
+    $('segColunas').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      estado.colunas = b.dataset.m; var P = window.IPE_ESTADO.periodo; tabela(campanhasSel(), N - P, N);
+    });
     $('cTabela').addEventListener('click', function (e) {
       var tr = e.target.closest('tr.camp'); if (!tr || e.target.closest('.explicar')) return;
       var id = tr.dataset.id; estado.abertas[id] = !estado.abertas[id];

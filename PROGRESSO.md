@@ -190,3 +190,10 @@ Ordem final da Visão geral: Resultado do período (KPIs) › Canais (meta x rea
 - Nas campanhas iOS os 3 últimos dias entram no CAC e no pLTV/CAC (SKAN), como já anotado em 10/12.
 
 **Próximo passo:** aba Assets.
+
+### 11/12: aba Canais, métricas que faltavam
+- **Indicadores em 2 linhas rotuladas:** "Negócio" (investimento, contas, CAC, custo por 1º depósito, ativação, ROAS 30d, pLTV/CAC) e "Mídia" (impressões, CPM, CTR, CPC, instalações, CPI, instalação › conta). Mídia tem referência só onde o escopo define: instalação › conta contra ~40% (Todos x Todos) ou a faixa do canal; CPI contra a faixa do canal com canal e iOS/Android escolhidos. Nos demais recortes o cartão diz "sem referência neste recorte".
+- **Funil do canal** (impressões › cliques › instalações › contas › 1º depósito; com visitas no filtro Web) ao lado do CAC diário, reagindo a canal, sistema e período. O desenho do funil virou função compartilhada em `comum.js` (`funilHtml`), usada também pela Visão geral.
+- **Tabela de campanhas com seletor Negócio | Mídia.** Negócio: investimento, contas, CAC, inst › conta, ativação, ROAS 30d, pLTV/CAC, selo (minigráfico removido para caber). Mídia: investimento, impressões, alcance/frequência, CPM, CTR, CPC, instalações, CPI. Alcance é estimativa (impressões ÷ frequência), porque os dados não trazem alcance.
+- **Ativação e custo por 1º depósito comparam com a referência do canal** (Google 52%, Meta 50%, TikTok 40%; custo = CAC de referência ÷ ativação: R$ 36,54, R$ 54,00, R$ 72,50). Em Todos x Todos continuam as metas gerais (50% e R$ 50). Em `regras.js` (`ativacaoReferenciaCanal`, `faixasApp`) e no ESCOPO.md.
+- **Conferido** (30 dias, Python sobre `dados.js`): impressões 53.601.316, CPM R$ 18,71, CTR 1,50%, CPC R$ 1,25, instalações 111.227, CPI R$ 9,02, inst › conta 37,5%, ROAS 0,40x, ativação 51,0%, custo 1º depósito R$ 47,12, 21.282 depósitos. Recortes Meta iOS (CPI R$ 19,46, ativação 52,6%, custo R$ 94,49), Google Android (CPI R$ 6,39) e Google Web (71.459 visitas) também batem.

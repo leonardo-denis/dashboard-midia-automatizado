@@ -11,6 +11,7 @@ window.IPE_REGRAS = (function () {
     ativacao: 0.5,           // conta -> 1º depósito
     pltvCacMin: 1.25,        // faixa de pLTV/CAC
     pltvCacMax: 1.5,
+    instalacaoConta: 0.40,   // instalação -> conta (meta geral, ~40%)
     participacao: { Google: 0.45, Meta: 0.35, TikTok: 0.20 } // fatia do investimento
   };
   // Metas de volume derivadas das de cima (o ESCOPO não as lista):
@@ -38,6 +39,17 @@ window.IPE_REGRAS = (function () {
     };
   });
 
+  // Ativação (conta -> 1º depósito) de referência por canal. O custo por 1º depósito de referência
+  // do canal é o CAC de referência ÷ a ativação de referência (Google R$ 36,54; Meta R$ 54; TikTok R$ 72,50).
+  var ativacaoReferenciaCanal = { Google: 0.52, Meta: 0.50, TikTok: 0.40 };
+
+  // Faixas por canal (app), do ESCOPO.md: CPI por sistema e instalação -> conta.
+  var faixasApp = {
+    Google: { cpi: { Android: [5, 7], iOS: [12, 16] }, instConta: [0.42, 0.47] },
+    Meta:   { cpi: { Android: [6, 9], iOS: [16, 21] }, instConta: [0.38, 0.42] },
+    TikTok: { cpi: { Android: [4, 6], iOS: [11, 14] }, instConta: [0.22, 0.28] }
+  };
+
   // CAC de referência por campanha (ESCOPO.md + PROGRESSO.md de 10/12): iOS = 2,4x Android; web por campanha.
   // Base da "distância da referência" do CAC na aba Canais (iOS com iOS, Android com Android, Web com Web).
   var cacReferenciaCampanha = {
@@ -57,6 +69,8 @@ window.IPE_REGRAS = (function () {
     metas: metas,
     metasCanal: porCanal,
     cacReferenciaCampanha: cacReferenciaCampanha,
+    ativacaoReferenciaCanal: ativacaoReferenciaCanal,
+    faixasApp: faixasApp,
     selos: selos,
     selo: selo
   };

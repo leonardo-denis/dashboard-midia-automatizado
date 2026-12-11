@@ -99,6 +99,21 @@ window.IPE = (function () {
     var cls = neutro ? 'neu' : ((menorMelhor ? v <= 0 : v >= 0) ? 'up' : 'dn');
     return '<span class="dl ' + cls + '">' + variacaoTxt(v) + ' <small>vs. anterior</small></span>';
   }
+  // Funil em forma de funil: um trapézio centrado por etapa, largura suavizada (raiz) com mínimo de 30%.
+  // etapas = [[rótulo, valor], ...]; cada etapa mostra o valor e a % da etapa anterior.
+  function funilHtml(titulo, etapas, cor, H) {
+    H = H || 40;
+    var G = 4, v = etapas.map(function (e) { return e[1]; }), n = v.length, alto = n * (H + G) - G;
+    var w = v.map(function (x) { return 30 + 70 * Math.pow(x / v[0], 0.35); });
+    var svg = '<svg viewBox="0 0 100 ' + alto + '" preserveAspectRatio="none" aria-hidden="true">', txt = '';
+    v.forEach(function (x, i) {
+      var topo = w[i], base = i < n - 1 ? w[i + 1] : w[i] * 0.82, y = i * (H + G);
+      var pts = [[50 - topo / 2, y], [50 + topo / 2, y], [50 + base / 2, y + H], [50 - base / 2, y + H]].map(function (p) { return p[0].toFixed(1) + ',' + p[1]; }).join(' ');
+      svg += '<polygon points="' + pts + '" fill="' + cor + '" fill-opacity="' + (1 - i * 0.12).toFixed(2) + '"/>';
+      txt += '<div class="fe"><span class="rot">' + etapas[i][0] + '</span><span class="val"><b>' + br(x) + '</b>' + (i ? ' <small>' + pct(x / v[i - 1]) + '</small>' : '') + '</span></div>';
+    });
+    return '<div class="fn">' + (titulo ? '<h4>' + titulo + '</h4>' : '') + '<div class="fcorpo"><div class="ftxt" style="--h:' + H + 'px;--g:' + G + 'px">' + txt + '</div><div class="fsvg" style="height:' + alto + 'px">' + svg + '</svg></div></div></div>';
+  }
   // variação contra o período anterior, em %
   function variacao(atual, anterior) { return (atual / anterior - 1) * 100; }
   function variacaoTxt(v) { return (v >= 0 ? '+' : '−') + br(Math.abs(v), 1) + '%'; }
@@ -220,7 +235,7 @@ window.IPE = (function () {
     serie: serie, soma: soma,
     br: br, mil: mil, milMeta: milMeta, brl: brl, brl2: brl2, brlInt: brlInt, pct: pct,
     dia: dia, diaAno: diaAno, diaSemana: diaSemana, NOME_DIA: NOME_DIA,
-    distancia: distancia, variacao: variacao, variacaoTxt: variacaoTxt, tag: tag, delta: delta,
+    distancia: distancia, variacao: variacao, variacaoTxt: variacaoTxt, tag: tag, delta: delta, funilHtml: funilHtml,
     COR: COR, EIXO: EIXO, TOOLTIP: TOOLTIP, grafico: grafico, expandir: expandir
   };
 })();
