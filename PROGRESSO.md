@@ -16,7 +16,9 @@
 - Skill `frontend-design` (plugin oficial da Anthropic, versão 1.1.1) instalada no Claude Code, válida para todos os projetos deste computador.
 - Estrutura de pastas criada (esqueleto, sem conteúdo do rascunho): `index.html`, `assets/`, `data/`, `scripts/`, READMEs.
 - Decisão: arquivos separados por função; dados em `.js` para a página abrir com dois cliques.
-- Pendências para a etapa 4:
-  - Linguagem do gerador de dados: o Node não está instalado; há Python 3.9.6. Sugestão: Python (`scripts/gerar_dados.py`).
-  - Selos: rascunho (Escalar >= 1,45; Pausar < 1,05) difere do escopo (> 1,5; < 1,0). Definir também quanto é "CAC muito acima".
+- Decisão aprovada: gerador de dados em Python (`scripts/gerar_dados.py`, Python 3.9.6 já instalado; o Node não está).
+- Decisão aprovada: selos conforme o escopo (os valores do rascunho, 1,45 e 1,05, não valem):
+  - Escalar: pLTV/CAC > 1,5 e CAC na meta (até R$ 25).
+  - Pausar: pLTV/CAC < 1,0 ou CAC mais de 30% acima da meta (acima de R$ 32,50).
+  - Otimizar: todos os outros casos.
 - Próximo passo: etapa 4.
