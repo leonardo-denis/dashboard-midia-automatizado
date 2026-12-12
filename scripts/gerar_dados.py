@@ -78,6 +78,8 @@ CANSACO = {"criativo": "t1", "inicio": N_DIAS - 25, "ctr_final": .007, "hook_fin
            "freq_final": 4.6, "custo_extra": .55}
 
 # Grupos: (nome, participação na verba da campanha, fator de custo, filhos)
+# (11/12, aba Assets) No TikTok "Amplo 18 a 34 anos", a plataforma concentra ~45% da verba no t1 (o vencedor
+# antigo), que é o mesmo criativo que cansa: concentração e cansaço contam a mesma história.
 # filhos = criativos (Meta/TikTok), palavras-chave (Search) ou nada (Google App/PMax: o Google não dá custo por recurso)
 GRUPOS = {
     ("Google", "App · Instalação"):   [("Público amplo", .55, 1.0, None), ("Sinais: finanças pessoais", .45, .92, None)],
@@ -96,9 +98,9 @@ GRUPOS = {
                                       {"m4": .22, "m1": .28, "m9": .15, "m6": .20, "m10": .15})],
     ("Meta", "Site · Web-to-app"): [("Semelhante 1% depositantes", .55, .92, {"m2": .35, "m4": .20, "m12": .25, "m7": .20}),
                                     ("Interesse: finanças pessoais", .45, 1.08, {"m1": .30, "m2": .25, "m8": .20, "m11": .25})],
-    ("TikTok", "App · Instalação"):   [("Amplo 18 a 34 anos", .60, 1.04, {"t1": .35, "t3": .24, "t6": .20, "t7": .06, "t8": .15}),
+    ("TikTok", "App · Instalação"):   [("Amplo 18 a 34 anos", .60, 1.04, {"t1": .42, "t3": .21, "t6": .18, "t7": .05, "t8": .14}),
                                        ("Interesse: finanças e investimentos", .40, .93, {"t2": .32, "t4": .25, "t5": .36, "t7": .07})],
-    ("TikTok", "App · Conta aberta"): [("Amplo 18 a 34 anos", .60, 1.04, {"t1": .35, "t3": .24, "t6": .20, "t7": .06, "t8": .15}),
+    ("TikTok", "App · Conta aberta"): [("Amplo 18 a 34 anos", .60, 1.04, {"t1": .42, "t3": .21, "t6": .18, "t7": .05, "t8": .14}),
                                        ("Interesse: finanças e investimentos", .40, .93, {"t2": .32, "t4": .25, "t5": .36, "t7": .07})],
 }
 

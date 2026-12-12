@@ -6,7 +6,7 @@
 - [x] 3. Pasta do projeto, CLAUDE.md, GitHub e primeiro teste no Claude Code (10/12)
 - [x] 4. Script de dados fictícios (10/12)
 - [ ] 5. Visão geral de verdade (redesenhada em 11/12 como "sala de controle") + publicar no GitHub Pages (falta o push e ativar o Pages)
-- [ ] 6. Abas Canais (feita em 11/12) e Assets (falta)
+- [x] 6. Abas Canais e Assets (11/12)
 - [ ] 7. Textos da IA (Diagnóstico, Explicar) e selos (usar Opus)
 - [ ] 8. Aba Sobre, README PT/EN, GIF, post do LinkedIn, racional do nome
 
@@ -250,3 +250,37 @@ Ordem final da Visão geral: Resultado do período (KPIs) › Canais (meta x rea
 - A ativação dos cartões continua com os 1º depósitos em até 30 dias atribuídos ao dia de abertura (por isso a coorte deixa vazias as idades ainda não alcançadas).
 - As páginas de `docs/exploracoes/` não foram tocadas; seguem usando `receita30`, que continua no arquivo de dados.
 
+### 11/12: aba Assets ("mesa de trabalho")
+Responde três perguntas: quais criativos funcionam, quais cansaram e o que produzir a seguir.
+
+**Dados (`scripts/gerar_dados.py`, mesma semente; `conferir_dados.py` com OK)**
+- O criativo t1 ("Cartão sem anuidade (UGC)", TikTok) passa a levar cerca de 45% da verba dos grupos "Amplo 18 a 34 anos" (de 44,6% a 45,5% nas 4 campanhas de TikTok; antes o máximo era 38%), para a regra de concentração ter um caso real: o criativo concentrou verba e cansou.
+- Efeito em 30 dias: contas 41.479 → 41.445, receita do período R$ 399,6 mil → R$ 399,4 mil, CAC do TikTok R$ 28,84. Placar dos selos igual (2 Escalar, 10 Otimizar, 3 Pausar).
+
+**Regras novas (`assets/js/regras.js`, bloco `criativos`)**
+- **Cansado:** nos últimos 7 dias, frequência acima de 3,5 e CTR mais de 30% abaixo do CTR dos 7 dias de 4 semanas antes. É fixo e não segue o filtro de período (com 30 dias a queda se dilui e o alerta chegaria tarde).
+- **Fraco:** CTR ou hook rate 35% ou mais abaixo da média do canal no período (com 30% o m4 ficava no limite).
+- **Concentração:** criativo com mais de 40% da verba do grupo de anúncios no período.
+- **Novo:** estreou há 28 dias ou menos (é "verba em teste").
+- Status de cada criativo: Cansado › Fraco › Novo › Ativo.
+
+**Tela (`index.html`, `assets/js/assets.js`, `app.js`, `estilo.css`)**
+1. **Filtros:** canal, tipo e período em botões; campanha (a lista segue canal e tipo), formato e tema em listas.
+2. **Indicadores:** criativos ativos, % da verba nos 3 maiores, novos em 4 semanas e % da verba em teste, cansados, CTR médio e hook rate médio (com variação contra o período anterior).
+3. **Alertas por regra**, sempre com o número e a regra ao lado (ex.: "frequência 4,3 (regra: acima de 3,5) · CTR 0,80% contra 1,45%, 44,6% de queda (regra: mais de 30%)"). O clique abre o ciclo de vida.
+4. **Matriz de decisão:** bolhas CTR x CAC, onde bolha = verba e cor = canal. O CAC aparece como índice da referência das campanhas onde o criativo rodou (100 = na referência), porque o mesmo criativo roda em iOS e Android, com referências diferentes. Tem os 4 quadrantes nomeados e linhas no CTR médio e na referência.
+5. **Criativos em tabela ou cartões:** formato, tema, dias no ar, verba e %, CTR, hook, retenção 100%, frequência, CPI, inst › conta, contas, CAC contra a referência, pLTV/CAC, CTR por dia e status. "180+" = no ar desde antes do começo da base. A tabela cabe sem rolagem lateral em 1440 e 1280 px.
+6. **Formato e tema:** verba e %, nº de criativos, CTR, hook, contas, CAC contra a referência e pLTV/CAC.
+7. **Ciclo de vida:** CTR e frequência (médias de 7 dias) desde a estreia, com a linha de frequência 3,5 e a marca do 1º dia em que a regra de cansaço vale (t1: 03/12/2026). Abre no criativo cansado.
+8. **Retenção e hook:** curvas 3 s › 25% › 50% › 75% › 100% (em % de quem passou dos 3 s) de até 3 vídeos, que abrem nos 3 de maior verba, e ranking de hook rate com o traço da média do canal.
+9. **Google:** top 10 palavras-chave do Search (código antigo da aba Canais) e recursos de App/PMax com o rótulo do Google e as impressões estimadas. A nota diz que o Google não informa custo nem CAC por recurso. Com canal Google só esta parte aparece, com um aviso explicando por quê.
+
+**Conferência (cálculo independente em Python sobre `dados.js` x página, 30 dias):**
+- 20 criativos ativos, 27,6% da verba nos 3 maiores, 2 novos (m11 e t8) com 4,9% da verba, CTR 1,27% e hook 39,7%.
+- t1: verba R$ 55,1 mil, CTR 1,17%, frequência 3,4, CAC R$ 32,41 contra ref. R$ 29,03 (índice 112), pLTV/CAC 0,79, retenção 100% de 9,0%.
+- Regra de cansaço do t1: frequência 4,33 e CTR 0,80% contra 1,45% (queda de 44,6%).
+- Fracos: m8, t7 e m9. Verba por formato: Vídeo UGC 38,3%, Vídeo 23,8%, Criador 14,0%, Estático 12,2%, Carrossel 11,7%.
+- Filtros testados (Google, TikTok, TikTok + Carrossel sem criativos, Web-to-app, tema Pix, cartões, agrupar por tema, períodos 7/30/90) sem erro.
+- Sem rolagem lateral na página em 375 px (celular).
+
+**Próximo passo:** etapa 7 (textos da IA e selos).

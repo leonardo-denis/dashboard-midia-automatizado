@@ -189,6 +189,114 @@
       </section>
     </section>
 
+    <section id="vAssets" class="tela-mesa" aria-labelledby="aTitulo" hidden>
+      <div class="cabeca">
+        <div>
+          <h1 id="aTitulo">Assets</h1>
+          <p class="sub" id="aSub"></p>
+        </div>
+        <div class="controles filtros">
+          <div class="filtro"><span>Canal</span><div class="seg" id="aSegCanal" role="group" aria-label="Canal"></div></div>
+          <div class="filtro"><span>Tipo</span><div class="seg" id="aSegTipo" role="group" aria-label="Tipo de campanha"></div></div>
+          <div class="filtro"><span>Período</span>
+            <div class="seg seg-periodo" role="group" aria-label="Período">
+              <button data-d="7" aria-pressed="false">7 dias</button>
+              <button data-d="30" aria-pressed="true">30 dias</button>
+              <button data-d="90" aria-pressed="false">90 dias</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="filtros-sel">
+        <label class="sel"><span>Campanha</span><select id="aCamp"></select></label>
+        <label class="sel"><span>Formato</span><select id="aFormato"></select></label>
+        <label class="sel"><span>Tema</span><select id="aTema"></select></label>
+      </div>
+      <div id="aVazio"></div>
+
+      <section class="secao" id="aSecInd" aria-labelledby="as1">
+        <h2 id="as1">Indicadores</h2>
+        <div class="kpis kpis-6" id="aKpis"></div>
+      </section>
+
+      <section class="secao" id="aSecAlertas" aria-labelledby="as2">
+        <h2 id="as2">Alertas</h2>
+        <div class="painel">
+          <div class="cab"><div><h3>Por regra fixa</h3><p class="nota" id="aNotaAlertas"></p></div></div>
+          <div class="alertas" id="aAlertas"></div>
+        </div>
+      </section>
+
+      <section class="secao" id="aSecMatriz" aria-labelledby="as3">
+        <h2 id="as3">Matriz de decisão</h2>
+        <div class="painel">
+          <div class="cab"><div><h3>CTR x CAC, bolha = verba</h3><p class="nota" id="aNotaMatriz"></p></div><button class="expandir" type="button" data-graf="gMatriz" aria-label="Abrir a matriz de decisão em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
+          <div class="graf graf-alto" id="gMatriz"></div>
+        </div>
+      </section>
+
+      <section class="secao" id="aSecCriativos" aria-labelledby="as4">
+        <h2 id="as4">Criativos</h2>
+        <div class="painel">
+          <div class="cab">
+            <div><h3>Desempenho por criativo</h3><p class="nota" id="aNotaLista"></p></div>
+            <div class="mini" id="segVista" role="group" aria-label="Ver como">
+              <button type="button" data-m="tabela" aria-pressed="true">Tabela</button>
+              <button type="button" data-m="cartoes" aria-pressed="false">Cartões</button>
+            </div>
+          </div>
+          <div class="rolagem" id="aLista"></div>
+        </div>
+      </section>
+
+      <section class="secao" id="aSecGrupos" aria-labelledby="as5">
+        <h2 id="as5">Formato e tema</h2>
+        <div class="painel">
+          <div class="cab">
+            <div><h3>Desempenho agrupado</h3><p class="nota" id="aNotaGrupos"></p></div>
+            <div class="mini" id="segGrupo" role="group" aria-label="Agrupar por">
+              <button type="button" data-m="formato" aria-pressed="true">Formato</button>
+              <button type="button" data-m="tema" aria-pressed="false">Tema</button>
+            </div>
+          </div>
+          <div class="rolagem" id="aGrupos"></div>
+        </div>
+      </section>
+
+      <section class="secao" id="aSecVida" aria-labelledby="as6">
+        <h2 id="as6">Ciclo de vida, retenção e hook</h2>
+        <div class="linha-graficos">
+          <div class="painel c12" id="aPainelVida">
+            <div class="cab"><div><h3>Ciclo de vida: CTR x frequência</h3><p class="nota" id="aNotaVida"></p></div><div class="acoes"><label class="sel compacto"><span class="vh">Criativo</span><select id="aSelVida"></select></label><button class="expandir" type="button" data-graf="gVida" aria-label="Abrir o ciclo de vida do criativo em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div></div>
+            <div class="graf" id="gVida"></div>
+          </div>
+        </div>
+        <div class="linha-graficos">
+          <div class="painel c7">
+            <div class="cab"><div><h3>Curvas de retenção</h3><p class="nota" id="aNotaRet"></p></div><button class="expandir" type="button" data-graf="gRet" aria-label="Abrir as curvas de retenção em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
+            <div class="chips" id="aRetChips" role="group" aria-label="Vídeos comparados (até 3)"></div>
+            <div class="graf" id="gRet"></div>
+          </div>
+          <div class="painel c5">
+            <div class="cab"><div><h3>Ranking de hook rate</h3><p class="nota" id="aNotaHook"></p></div></div>
+            <div class="ranking" id="aHook"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao" id="aSecGoogle" aria-labelledby="as7">
+        <h2 id="as7">Google</h2>
+        <div class="painel" id="aPainelPalavras">
+          <div class="cab"><div><h3>Top 10 palavras-chave do Search</h3><p class="nota" id="aNotaPalavras"></p></div></div>
+          <div class="rolagem" id="aPalavras"></div>
+        </div>
+        <div class="painel" id="aPainelRecursos">
+          <div class="cab"><div><h3>Recursos de App e PMax</h3><p class="nota" id="aNotaRecursos"></p></div></div>
+          <div class="rolagem" id="aRecursos"></div>
+        </div>
+      </section>
+    </section>
+
     <section id="vEmBreve" class="tela-mesa" hidden>
       <div class="em-breve">
         <h1 id="ebTitulo"></h1>

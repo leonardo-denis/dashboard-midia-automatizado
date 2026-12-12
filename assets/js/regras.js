@@ -64,7 +64,21 @@ window.IPE_REGRAS = (function () {
     return pltvCac > selos.escalarAcima ? 'Escalar' : pltvCac >= selos.pausarAbaixo ? 'Otimizar' : 'Pausar';
   }
 
+  // Regras dos criativos (aba Assets). Alertas e status saem daqui; a tela só aplica.
+  // Cansado: nos últimos 7 dias da base, frequência acima de 3,5 e CTR mais de 30% abaixo do CTR dos 7 dias
+  //          de 4 semanas antes (fixo: não segue o filtro de período).
+  // Fraco: CTR ou hook rate 35% ou mais abaixo da média do canal no período.
+  // Concentração: criativo com mais de 40% da verba do grupo de anúncios no período.
+  // Novo: estreou há 28 dias ou menos ("em teste").
+  var criativos = {
+    cansado: { freqAcima: 3.5, quedaCtr: 0.30, janela: 7, distancia: 28 },
+    fraco: { abaixoDaMedia: 0.35 },
+    concentracao: { acimaDoGrupo: 0.40 },
+    novoDias: 28
+  };
+
   return {
+    criativos: criativos,
     diasMes: 30,   // as metas mensais valem para 30 dias e escalam com o filtro
     metas: metas,
     metasCanal: porCanal,
