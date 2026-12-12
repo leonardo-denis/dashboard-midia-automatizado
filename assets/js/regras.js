@@ -5,7 +5,7 @@ window.IPE_REGRAS = (function () {
   // Metas mensais, direto do ESCOPO.md.
   var metas = {
     investimento: 1000000,   // R$ 1 milhão por mês
-    receita: 400000,         // receita dos clientes nos 30 primeiros dias
+    receita: 400000,         // receita do período (receita gerada nas datas do filtro, por data de calendário)
     cac: 25,                 // custo por conta aberta, em R$
     custoDeposito: 50,       // custo por 1º depósito, em R$
     ativacao: 0.5,           // conta -> 1º depósito

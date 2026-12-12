@@ -44,6 +44,10 @@ for ln in D["linhas"]:
         erros.append("funil invertido na linha %s" % ln[:2])
     if camp[grupo[g]["campanha"]]["sistema"] == "Web" and not ln[C["instalacoes"]] <= ln[C["visitas"]] <= ln[C["cliques"]]:
         erros.append("funil web invertido na linha %s" % ln[:2])
+    if not (ln[C["dep_d0"]] <= ln[C["dep_d1"]] <= ln[C["dep_d3"]] <= ln[C["dep_d7"]] <= ln[C["dep_d14"]] <= ln[C["depositos"]]):
+        erros.append("1º depósitos acumulados (D0 a D30) diminuem na linha %s" % ln[:2])
+    if ln[C["receita"]] < 0:
+        erros.append("receita negativa na linha %s" % ln[:2])
     if not ln[C["video100"]] <= ln[C["video75"]] <= ln[C["video50"]] <= ln[C["video25"]] <= ln[C["video3s"]]:
         erros.append("retenção de vídeo invertida na linha %s" % ln[:2])
 
@@ -75,6 +79,14 @@ for g in D["grupos"]:
         n = [ativos[(t, g["id"])] for t in range(N)]
         if min(n) < 3 or max(n) > 6:
             erros.append("grupo %s com %d a %d anúncios ativos" % (g["id"], min(n), max(n)))
+
+# 4. Receita por data de calendário: é a receita D30 das safras espalhada nos 30 dias seguintes.
+# Fica abaixo do total das safras (as safras recentes ainda não viraram receita) e acima de 95% dele
+# (as safras anteriores a 13/06 entram no começo da base).
+rec_safra = sum(ln[C["receita30"]] for ln in D["linhas"])
+rec_cal = sum(ln[C["receita"]] for ln in D["linhas"])
+if not 0.95 * rec_safra < rec_cal < rec_safra:
+    erros.append("receita por calendário (%d) fora do esperado contra as safras (%d)" % (rec_cal, rec_safra))
 
 if erros:
     print("\n".join(erros[:30]))
@@ -168,6 +180,28 @@ c0, f0 = criativo_semana(N - 37)
 c1, f1 = criativo_semana(N - 7)
 print("- TikTok \"Cartão sem anuidade (UGC)\": CTR %s%% → %s%%, frequência %s → %s (semana há 5 semanas → última semana)."
       % (br(c0, 2), br(c1, 2), br(f0), br(f1)))
+# dias de salário (5 e 20): contas do dia contra o mesmo dia da semana nas 2 semanas antes e depois
+tc = {t: tot[1 + SOMA.index("contas")] for t, tot in enumerate(D["totais_dia"])}
+FER = {"2026-09-07": "Independência", "2026-10-12": "N. Sra. Aparecida", "2026-11-02": "Finados",
+       "2026-11-15": "Proclamação da República", "2026-11-20": "Consciência Negra"}
+def vs_vizinhas(t):
+    viz = [tc[t + k] for k in (-14, -7, 7, 14) if 0 <= t + k < N - 3 and dias[t + k] not in FER]
+    return (tc[t] / (sum(viz) / len(viz)) - 1) * 100
+picos = [vs_vizinhas(t) for t in range(14, N - 3) if dt.date.fromisoformat(dias[t]).day in (5, 20) and dias[t] not in FER]
+print("- Dias de salário (5 e 20): contas %s%% acima do mesmo dia da semana nas semanas vizinhas (média de %d dias; de %s%% a %s%%)."
+      % (br(sum(picos) / len(picos)), len(picos), br(min(picos)), br(max(picos))))
+for d, nome in FER.items():
+    t = dias.index(d)
+    print("- Feriado %s (%s, %s): contas %s%% contra o mesmo dia da semana nas semanas vizinhas."
+          % (dt.date.fromisoformat(d).strftime("%d/%m"), nome,
+             ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"][dt.date.fromisoformat(d).weekday()], br(vs_vizinhas(t))))
+# tempo até o 1º depósito (safras de 60 a 31 dias atrás: todas já completaram 30 dias)
+print("- Tempo até o 1º depósito (safras de %s a %s, %% das contas abertas):" % (dias[N - 60], dias[N - 31]))
+for ch in D["canais"] + ["Total"]:
+    s_ = soma(lambda u, c: ch == "Total" or c["canal"] == ch, N - 60, N - 31)
+    print("    %s: %s" % (ch, " · ".join("%s %s%%" % (r, br(s_[m] / s_["contas"] * 100))
+          for r, m in [("D0", "dep_d0"), ("D1", "dep_d1"), ("D3", "dep_d3"), ("D7", "dep_d7"), ("D14", "dep_d14"), ("D30", "depositos")])))
+print("- Receita por data de calendário: %s%% da receita das safras da base (o resto ainda vai acontecer)." % br(rec_cal / rec_safra * 100))
 # SKAN
 ios = lambda u, c: c["sistema"] == "iOS"
 base = soma(ios, U - 10, U - 4)
@@ -230,9 +264,10 @@ for nome, ch, ref in [("Search · Genérico", "Google", 35), ("PMax · Conta dig
           br(s["visitas"], 0), br(s["instalacoes"], 0), br(s["contas"] / s["instalacoes"] * 100),
           reais(cac), dist(cac, ref, lambda x: reais(x, 0))))
 
-print("\nGeral 30 dias: %s contas, %s 1º depósitos (conta→1º depósito %s%%), receita 30d %s (%s)."
+print("\nGeral 30 dias: %s contas, %s 1º depósitos (conta→1º depósito %s%%), receita do período %s (%s), ROAS do período %sx."
       % (br(total["contas"], 0), br(total["depositos"], 0), br(total["depositos"] / total["contas"] * 100),
-         reais(total["receita30"] / 100, 0), dist(total["receita30"] / 100, 400000, lambda x: reais(x, 0))))
+         reais(total["receita"] / 100, 0), dist(total["receita"] / 100, 400000, lambda x: reais(x, 0)),
+         br(total["receita"] / total["investimento"], 2)))
 
 
 # ---------------------------------------------------------------------------

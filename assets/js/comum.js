@@ -6,8 +6,8 @@ window.IPE = (function () {
 
   // ---------- agregação ----------
   // Dinheiro vem em centavos; aqui já convertemos para reais.
-  var METRICAS = ['investimento', 'impressoes', 'cliques', 'visitas', 'instalacoes', 'contas', 'depositos', 'receita30', 'pltv'];
-  var DINHEIRO = { investimento: 1, receita30: 1, pltv: 1 };
+  var METRICAS = ['investimento', 'impressoes', 'cliques', 'visitas', 'instalacoes', 'contas', 'depositos', 'receita', 'receita30', 'pltv'];
+  var DINHEIRO = { investimento: 1, receita: 1, receita30: 1, pltv: 1 };
 
   var campPorId = {};
   D.campanhas.forEach(function (c) { campPorId[c.id] = c; });

@@ -67,7 +67,7 @@
                 <div class="mini" role="group" aria-label="Métrica do acumulado" id="segAcumulado">
                   <button data-k="contas" aria-pressed="true">Contas</button>
                   <button data-k="depositos" aria-pressed="false">1º dep.</button>
-                  <button data-k="receita" aria-pressed="false" title="Receita dos clientes nos primeiros 30 dias de conta">Receita D30</button>
+                  <button data-k="receita" aria-pressed="false" title="Receita gerada nas datas do filtro">Receita do período</button>
                 </div>
                 <button class="expandir" type="button" data-graf="gAcumulado" aria-label="Abrir o gráfico de acumulado x meta em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
               </div>
@@ -99,6 +99,7 @@
         <div class="controles filtros">
           <div class="filtro"><span>Canal</span><div class="seg" id="segCanal" role="group" aria-label="Canal"></div></div>
           <div class="filtro"><span>Sistema</span><div class="seg" id="segSistema" role="group" aria-label="Sistema"></div></div>
+          <div class="filtro"><span>Tipo</span><div class="seg" id="segTipo" role="group" aria-label="Tipo de campanha"></div></div>
           <div class="filtro"><span>Período</span>
             <div class="seg seg-periodo" role="group" aria-label="Período">
               <button data-d="7" aria-pressed="false">7 dias</button>
@@ -114,6 +115,17 @@
         <div class="kpi-grupo"><h3>Negócio</h3><div class="kpis" id="cKpisNeg"></div></div>
         <div class="kpi-grupo"><h3>Mídia</h3><div class="kpis" id="cKpisMid"></div></div>
         <div id="cVazio"></div>
+      </section>
+
+      <section class="secao" id="cSecRitmoMes" aria-labelledby="csRm">
+        <h2 id="csRm">Ritmo do mês</h2>
+        <div class="painel">
+          <div class="cab"><div><h3 id="cRitmoSub"></h3><p class="nota" id="cNotaRitmo"></p></div><div class="acoes"><div class="mini" id="segRitmo" role="group" aria-label="Métrica do ritmo do mês"><button type="button" data-m="investimento" aria-pressed="true">Investimento</button><button type="button" data-m="contas" aria-pressed="false">Contas</button></div><button class="expandir" type="button" data-graf="gRitmo" aria-label="Abrir o gráfico do ritmo do mês em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div></div>
+          <div class="ritmo-mes">
+            <div class="rm-num" id="cRitmoNum"></div>
+            <div class="graf" id="gRitmo"></div>
+          </div>
+        </div>
       </section>
 
       <section class="secao" id="cSecDiag" aria-labelledby="cs2">
@@ -140,11 +152,12 @@
       </section>
 
       <section class="secao" id="cSecRitmo" aria-labelledby="cs4">
-        <h2 id="cs4">Ritmo, funil e padrão semanal</h2>
+        <h2 id="cs4">Tendência, funil e padrão semanal</h2>
         <div class="linha-graficos">
           <div class="painel c6">
-            <div class="cab"><div><h3>CAC e contas por dia</h3><p class="nota" id="cNotaCac"></p></div><button class="expandir" type="button" data-graf="gCacDia" aria-label="Abrir o gráfico de CAC e contas por dia em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
-            <div class="graf" id="gCacDia"></div>
+            <div class="cab"><div><h3>Tendência diária</h3><p class="nota" id="cNotaTend"></p></div><button class="expandir" type="button" data-graf="gTend" aria-label="Abrir o gráfico de tendência em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
+            <div class="chips" id="segTend" role="group" aria-label="Métricas do gráfico de tendência (até 2)"></div>
+            <div class="graf" id="gTend"></div>
           </div>
           <div class="painel c6">
             <div class="cab"><div><h3>Funil do canal</h3><p class="nota" id="cNotaFunil"></p></div></div>
@@ -156,6 +169,14 @@
             <div class="cab"><div><h3>Contas por dia da semana</h3><p class="nota" id="cNotaMapa"></p></div><div class="acoes"><div class="mini" id="segMapa" role="group" aria-label="Modo do mapa"><button type="button" data-m="vol" aria-pressed="true">Volume</button><button type="button" data-m="pct" aria-pressed="false">% da semana</button></div><button class="expandir" type="button" data-graf="gMapa" aria-label="Abrir o mapa de contas por dia da semana em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div></div>
             <div class="graf" id="gMapa"></div>
           </div>
+        </div>
+      </section>
+
+      <section class="secao" id="cSecCoorte" aria-labelledby="csCo">
+        <h2 id="csCo">Coorte de ativação</h2>
+        <div class="painel">
+          <div class="cab"><div><h3>Tempo até o 1º depósito, por safra semanal</h3><p class="nota" id="cNotaCoorte"></p></div></div>
+          <div class="rolagem" id="cCoorte"></div>
         </div>
       </section>
 

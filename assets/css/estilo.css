@@ -381,3 +381,40 @@ svg { display: block; }
 .acoes { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .kpi .leg { font-size: 10.5px; line-height: 1.3; color: var(--mudo); margin-top: 2px; }
 .k .leg-k { font-size: 10.5px; line-height: 1.3; opacity: .7; margin-top: 4px; }
+
+/* ---------- Canais: ritmo do mês, tendência (chips) e coorte ---------- */
+.ritmo-mes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: stretch; margin-top: 8px; }
+.ritmo-mes .graf { min-height: 250px; margin-top: 0; }
+.rm-num { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-content: start; }
+.rm-bloco { display: flex; flex-direction: column; gap: 4px; padding-right: 8px; }
+.rm-bloco + .rm-bloco { border-left: 1px solid var(--linha-suave); padding-left: 20px; }
+.rm-bloco .lb { font-size: 12px; font-weight: 700; color: var(--mudo); }
+.rm-bloco .v { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; color: var(--creme); white-space: nowrap; }
+.rm-bloco .m { min-height: 18px; }
+.rm-bloco .m .tag { white-space: normal; align-items: flex-start; }
+.rm-bloco .tag svg { flex: none; margin-top: 3px; }
+.rm-bloco dl { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.rm-bloco dt { font-size: 11.5px; color: var(--mudo); font-weight: 600; }
+.rm-bloco dd { margin: 0; font-size: 12.5px; color: var(--texto); line-height: 1.45; }
+.rm-bloco dd b { font-size: 15px; color: var(--creme); margin-right: 4px; }
+.rm-bloco dd .tag { white-space: normal; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.chips button { min-height: 26px; padding: 0 7px; border: 1px solid var(--linha-suave); border-radius: var(--raio); background: none; color: var(--mudo); font: 600 11.5px 'IBM Plex Sans', sans-serif; cursor: pointer; transition: color .15s, border-color .15s; }
+.chips button:hover { color: var(--texto); }
+.chips button[aria-pressed="true"] { border-color: var(--amarelo-ipe); color: var(--amarelo-ipe); }
+.tabela.coorte { min-width: 720px; }
+.tabela.coorte td.cel { width: 11%; font-weight: 600; color: #E6EDF4; border-bottom: 2px solid var(--cartao); border-left: 2px solid var(--cartao); padding-top: 8px; padding-bottom: 8px; }
+.tabela.coorte td.vazia { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(255, 255, 255, .03) 5px 10px); }
+.tabela.coorte tr.total td { font-size: 12.5px; }
+.tabela th.vc, .tabela td.vc { width: 58px; }
+.tabela td.vc .dl { font-size: 12px; }
+@media (max-width: 1000px) {
+  .ritmo-mes { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .rm-num { grid-template-columns: 1fr; }
+  .rm-bloco + .rm-bloco { border-left: 0; padding-left: 0; border-top: 1px solid var(--linha-suave); padding-top: 14px; }
+}
+#vCanais .filtros .seg button { padding: 0 11px; }
+.tabela.neg th { vertical-align: bottom; line-height: 1.25; }
+@media (max-width: 760px) { .painel .cab { flex-wrap: wrap; } }

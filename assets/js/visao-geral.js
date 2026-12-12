@@ -12,13 +12,13 @@ window.IPE_VISAO = (function () {
 
   function totais(ch, ini, fim) {
     var t = {};
-    ['investimento', 'cliques', 'visitas', 'instalacoes', 'contas', 'depositos', 'receita30', 'pltv'].forEach(function (m) {
+    ['investimento', 'cliques', 'visitas', 'instalacoes', 'contas', 'depositos', 'receita', 'pltv'].forEach(function (m) {
       t[m] = soma(ch, m, ini, fim);
     });
     t.cac = t.investimento / t.contas;
     t.custoDeposito = t.investimento / t.depositos;
     t.ativacao = t.depositos / t.contas;
-    t.roas = t.receita30 / t.investimento;
+    t.roas = t.receita / t.investimento;   // ROAS do período: receita e investimento nas mesmas datas
     t.pltvCac = t.pltv / t.investimento;
     return t;
   }
@@ -88,7 +88,7 @@ window.IPE_VISAO = (function () {
     var herois = [
       { k: 'contas', lb: 'Contas abertas', v: br(T.contas), t: br(T.contas), real: T.contas, meta: meta.contas, mTxt: I.milMeta(meta.contas), a: A.contas, main: true },
       { k: 'depositos', lb: '1º depósitos', v: br(T.depositos), t: br(T.depositos), real: T.depositos, meta: meta.depositos, mTxt: I.milMeta(meta.depositos), a: A.depositos },
-      { k: 'receita30', lb: 'Receita D30', leg: 'receita dos clientes nos primeiros 30 dias de conta', v: brl(T.receita30), t: I.brlInt(T.receita30), real: T.receita30, meta: meta.receita, mTxt: 'R$ ' + I.milMeta(meta.receita), a: A.receita30 },
+      { k: 'receita', lb: 'Receita do período', leg: 'receita gerada nas datas do filtro, por clientes de qualquer safra', v: brl(T.receita), t: I.brlInt(T.receita), real: T.receita, meta: meta.receita, mTxt: 'R$ ' + I.milMeta(meta.receita), a: A.receita },
       { k: 'investimento', lb: 'Investimento', v: brl(T.investimento), t: I.brlInt(T.investimento), real: T.investimento, meta: meta.investimento, mTxt: 'R$ ' + I.milMeta(meta.investimento), a: A.investimento, neutro: true }
     ];
     $('herois').innerHTML = herois.map(function (h) {
@@ -117,7 +117,7 @@ window.IPE_VISAO = (function () {
       { lb: 'CAC (custo por conta)', v: brl2(T.cac), med: medidor(T.cac / M.cac, dCac.cls), tag: dCac, d: delta(T.cac, A.cac, true) },
       { lb: 'Custo por 1º depósito', v: brl2(T.custoDeposito), med: medidor(T.custoDeposito / M.custoDeposito, dCusto.cls), tag: dCusto, d: delta(T.custoDeposito, A.custoDeposito, true) },
       { lb: 'Ativação (conta → 1º depósito)', v: pct(T.ativacao), med: medidor(T.ativacao / M.ativacao, dAt.cls), tag: dAt, d: dAtiv },
-      { lb: 'ROAS D30', v: br(T.roas, 2) + 'x', legenda: 'Receita dos clientes nos primeiros 30 dias de conta ÷ investimento; o retorno completo aparece no pLTV/CAC.', d: delta(T.roas, A.roas) },
+      { lb: 'ROAS do período', v: br(T.roas, 2) + 'x', legenda: 'Receita do período ÷ investimento do período (mesmas datas); o retorno completo das safras aparece no pLTV/CAC.', d: delta(T.roas, A.roas) },
       { lb: 'pLTV/CAC (180 dias)', v: br(pl, 2), med: medidor(pl / M.pltvCacMin, plTag.cls, [1, M.pltvCacMax / M.pltvCacMin]), tag: plTag, d: delta(pl, A.pltvCac) }
     ];
     $('menores').innerHTML = menores.map(function (s) {
@@ -143,7 +143,7 @@ window.IPE_VISAO = (function () {
     var cfg = {
       contas: { m: 'contas', metaDia: M.contas / DIAS_MES, f: br, nome: 'contas abertas' },
       depositos: { m: 'depositos', metaDia: M.depositos / DIAS_MES, f: br, nome: '1º depósitos' },
-      receita: { m: 'receita30', metaDia: M.receita / DIAS_MES, f: brl, nome: 'receita gerada' }
+      receita: { m: 'receita', metaDia: M.receita / DIAS_MES, f: brl, nome: 'receita gerada' }
     }[acumulado];
     var s = 0, real = diaria('total', cfg.m, ini, fim).map(function (v) { return Math.round(s += v); });
     var objetivo = real.map(function (_, i) { return Math.round(cfg.metaDia * (i + 1)); });

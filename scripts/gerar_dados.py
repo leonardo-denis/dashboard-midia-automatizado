@@ -137,13 +137,21 @@ RECURSOS_GOOGLE = [
 PERFIL_VERBA = {0: 1.03, 1: 1.02, 2: 1.01, 3: 1.00, 4: .98, 5: .95, 6: .93}
 PERFIL_CONV = {0: 1.10, 1: 1.05, 2: 1.01, 3: .97, 4: .92, 5: .86, 6: .83}
 SALARIO = (5, 20)                  # dias de salário: mais gente abre conta e deposita
-PICO_SALARIO = {"conv": .22, "ativ": .12}   # bônus no pico (cai em sino ao redor do dia 5 e do dia 20)
-FERIADOS = {dt.date(2026, 11, 15): (.90, .78),   # (verba, conversão): Proclamação da República
-            dt.date(2026, 11, 20): (.92, .80)}   # Consciência Negra
+# Pico estreito (sino com desvio de 0,6 dia): o próprio dia 5 ou 20 fica ~15% acima do mesmo dia da semana
+# nas semanas vizinhas; os dias ao lado sobem pouco, então o pico aparece no gráfico diário.
+PICO_SALARIO = {"conv": .13, "ativ": .10, "largura": 0.6}
+# Feriados: nível absoluto do dia (verba, conversão), na mesma escala do perfil da semana.
+# Vale a MAIOR queda entre o feriado e o dia da semana (não se somam): feriado no domingo fica como o pior dos dois.
+FERIADOS = {dt.date(2026, 9, 7): (.93, .80),     # Independência (segunda)
+            dt.date(2026, 10, 12): (.94, .82),   # Nossa Senhora Aparecida (segunda)
+            dt.date(2026, 11, 2): (.94, .84),    # Finados (segunda)
+            dt.date(2026, 11, 15): (.90, .78),   # Proclamação da República (domingo)
+            dt.date(2026, 11, 20): (.92, .80)}   # Consciência Negra (sexta)
 BLACK_FRIDAY = dt.date(2026, 11, 27)
 BF_PESO = {-1: .35, 0: 1.0, 1: .35, 3: .25}      # quinta, sexta, sábado e a segunda seguinte (Cyber Monday)
 BF = {"verba": .25, "cpm": .45, "custo": .15, "conv": -.07, "ctr": -.06}   # efeito no dia cheio
 RITMO_CANAL = {"Google": 1.025, "Meta": 0.97, "TikTok": 1.015}  # ritmo de gasto: nenhum canal crava a meta
+AJUSTE_RECEITA = 1.03
 ELASTICIDADE = 0.5                                # saturação: +10% de verba ≈ +5% no CPI
 SKAN = [0.9, 0.7, 0.4]                            # iOS: completude dos 3 últimos dias (antepenúltimo → ontem)
 
@@ -159,12 +167,12 @@ TEND_REF = sum(tendencia(t) for t in range(N_DIAS - 30, N_DIAS)) / 30
 def fatores_do_dia(data):
     """Multiplicadores do calendário para um dia (antes da calibração)."""
     d = data.day
-    pico = max(math.exp(-((d - x) ** 2) / (2 * 1.4 ** 2)) for x in SALARIO)
-    f = {"verba": PERFIL_VERBA[data.weekday()], "conv": PERFIL_CONV[data.weekday()] * (1 + PICO_SALARIO["conv"] * pico),
+    pico = max(math.exp(-((d - x) ** 2) / (2 * PICO_SALARIO["largura"] ** 2)) for x in SALARIO)
+    verba, conv = PERFIL_VERBA[data.weekday()], PERFIL_CONV[data.weekday()]
+    if data in FERIADOS:   # a maior das duas quedas, sem somar
+        verba, conv = min(verba, FERIADOS[data][0]), min(conv, FERIADOS[data][1])
+    f = {"verba": verba, "conv": conv * (1 + PICO_SALARIO["conv"] * pico),
          "ativ": 1 + PICO_SALARIO["ativ"] * pico, "cpm": 1.0, "custo": 1.0, "ctr": 1.0}
-    if data in FERIADOS:
-        f["verba"] *= FERIADOS[data][0]
-        f["conv"] *= FERIADOS[data][1]
     peso = BF_PESO.get((data - BLACK_FRIDAY).days, 0)
     if peso:
         f["verba"] *= 1 + BF["verba"] * peso
@@ -320,7 +328,9 @@ for t, data in enumerate(datas):
         instalacoes = min(teto, inteiro(investimento / custo))
         contas = min(instalacoes, inteiro(instalacoes * r_conta * f_conv * ch_conv * ruido(0.07)))
         depositos = min(contas, inteiro(contas * r_dep * f_ativ * ruido(0.05)))
-        receita = depositos * rec_dep * ruido(0.08)
+        # +3% (11/12): com a receita por data de calendário, a safra demora a virar receita do período;
+        # o ajuste mantém a receita de 30 dias perto da meta de R$ 400 mil, como antes.
+        receita = depositos * rec_dep * AJUSTE_RECEITA * ruido(0.08)
         pltv = contas * pltv_conta * ruido(0.06)
 
         # iOS (SKAN): os 3 últimos dias chegam incompletos ao MMP
@@ -345,6 +355,77 @@ for t, data in enumerate(datas):
                        contas, depositos, round(receita * 100), round(pltv * 100), round(freq * 100),
                        v3, v25, v50, v75, v100])
 
+# ---------------------------------------------------------------------------
+# Pós-processamento por linha (sorteio separado, para não mexer no resto)
+# ---------------------------------------------------------------------------
+rng3 = random.Random(SEMENTE + 13)
+
+# (b) Tempo entre a abertura da conta e o 1º depósito. "depositos" continua sendo o total em até 30 dias,
+# atribuído ao dia de abertura (safra). Aqui ele é dividido em quando o 1º depósito aconteceu:
+# no próprio dia (D0), até D1, D3, D7, D14 e D30 (acumulados).
+MARCOS = [0, 1, 3, 7, 14, 30]
+CURVA_DEP = [.45, .62, .75, .86, .94, 1.0]          # parte dos depositantes que já depositou em cada marco
+VELOC_DEP = {"Google": 1.10, "Meta": 1.0, "TikTok": .75}   # TikTok deposita mais devagar
+SALARIO_ACELERA = 1.35                               # contas abertas até 3 dias antes do salário depositam mais rápido
+
+
+def dias_ate_salario(data):
+    for k in range(0, 32):
+        if (data + dt.timedelta(days=k)).day in SALARIO:
+            return k
+    return 99
+
+
+for ln in linhas:
+    camp = camp_de[grupo_de[unidades[ln[1]]["grupo"]]["campanha"]]
+    v = VELOC_DEP[camp["canal"]] * (SALARIO_ACELERA if dias_ate_salario(datas[ln[0]]) <= 3 else 1.0)
+    acum = [1 - (1 - c) ** v for c in CURVA_DEP[:-1]] + [1.0]
+    cont = [0] * len(MARCOS)
+    for _ in range(ln[CAMPOS.index("depositos")]):
+        r = rng3.random()
+        k = next(i for i, c in enumerate(acum) if r < c)
+        cont[k] += 1
+    tot = 0
+    ln_dep = []
+    for k in range(len(MARCOS) - 1):   # D0..D14 acumulados; o D30 é o próprio campo depositos
+        tot += cont[k]
+        ln_dep.append(tot)
+    ln.extend(ln_dep)
+
+# (a) Receita por data de calendário: a receita D30 de cada safra (receita30, no dia de abertura) é
+# distribuída pelos 30 dias seguintes, mais forte no começo. A receita só existe até o último dia da base.
+# Antes do 1º dia (13/06) também havia safras: estimadas pela média dos 14 primeiros dias da unidade.
+PESO_REC = [0.5 + math.exp(-k / 7) for k in range(30)]
+PESO_REC = [w / sum(PESO_REC) for w in PESO_REC]
+IR = CAMPOS.index("receita30")
+rec_cal = {}
+
+
+def espalha(u, t0, centavos):
+    partes = [int(centavos * w) for w in PESO_REC]
+    partes[0] += centavos - sum(partes)          # o resto fica no dia 0: a soma bate no centavo
+    for k, c in enumerate(partes):
+        if 0 <= t0 + k < N_DIAS:
+            rec_cal[(u, t0 + k)] = rec_cal.get((u, t0 + k), 0) + c
+
+
+inicio_u = {}
+for ln in linhas:
+    inicio_u.setdefault(ln[1], []).append(ln)
+for u, lns in inicio_u.items():
+    if lns[0][0] == 0:   # unidade no ar desde o 1º dia: recebe as safras anteriores
+        base = sum(x[IR] for x in lns[:14]) / 14
+        tref = sum(tendencia(x[0]) for x in lns[:14]) / 14
+        for t0 in range(-29, 0):
+            espalha(u, t0, round(base * tendencia(t0) / tref))
+for ln in linhas:
+    espalha(ln[1], ln[0], ln[IR])
+for ln in linhas:
+    ln.append(rec_cal.get((ln[1], ln[0]), 0))
+
+CAMPOS += ["dep_d0", "dep_d1", "dep_d3", "dep_d7", "dep_d14", "receita"]
+SOMAVEIS = CAMPOS[2:11] + CAMPOS[12:]
+
 # Total por dia (para a Visão geral), somado a partir da mesma base
 totais_dia = [[t] + [0] * len(SOMAVEIS) for t in range(N_DIAS)]
 pos = [CAMPOS.index(c) for c in SOMAVEIS]
@@ -360,7 +441,9 @@ dados = {
     "sobre": "Dados 100% fictícios (MMP simulado), gerados por scripts/gerar_dados.py com semente fixa.",
     "semente": SEMENTE,
     "periodo": {"inicio": INICIO.isoformat(), "fim": FIM.isoformat(), "dias": [d.isoformat() for d in datas]},
-    "unidades_de_medida": {"investimento": "centavos", "receita30": "centavos", "pltv": "centavos",
+    "unidades_de_medida": {"investimento": "centavos", "receita30": "centavos (D30 da safra, no dia de abertura)",
+                           "receita": "centavos (receita do dia, por data de calendário)", "pltv": "centavos",
+                           "dep_d0..dep_d14": "1º depósitos acumulados até D0, D1, D3, D7, D14 (o D30 é depositos)",
                            "frequencia": "x100 (média de 7 dias, não somar)"},
     "skan": {"dias_atrasados": 3, "completude": SKAN, "nota": "iOS: os 3 últimos dias chegam incompletos ao MMP (SKAN)."},
     "canais": ["Google", "Meta", "TikTok"],

@@ -28,7 +28,7 @@ Rascunho visual aprovado: `docs/rascunho-ipe.html` (abrir no navegador). Ele é 
 | CAC (custo por conta aberta) | R$ 25 |
 | Conta → 1º depósito | ~50% |
 | Custo por 1º depósito | R$ 50 |
-| Receita D30 | R$ 400 mil/mês (receita dos clientes nos primeiros 30 dias de conta; "D30" para não confundir com o filtro de período) |
+| Receita do período | R$ 400 mil/mês (receita gerada nas datas do filtro, por data de calendário, por clientes de qualquer safra) |
 | pLTV/CAC (pLTV 180 dias, previsto pelos 7 primeiros dias) | 1,25 a 1,5 |
 
 Faixas por canal (app): Google App CPI Android R$5-7 / iOS R$12-16, inst→conta 42-47%, CAC ~R$19. Meta CPI R$6-9 / R$16-21, 38-42%, CAC ~R$27. TikTok CPI R$4-6 / R$11-14, 22-28%, CAC ~R$29. iOS ≈ 2,4x Android. Web: Search genérico CAC ~R$35, PMax ~R$30, Meta web ~R$38.
@@ -53,7 +53,7 @@ Metas sempre mostradas como distância exata ("4,3% acima", "0,7 p.p. abaixo"), 
 
 ## Abas
 1. **Visão geral** (diretor, "sala de controle": densa, cabe em pouco mais de uma tela): só filtro de período. 4 cartões grandes (contas, 1º depósitos, receita, investimento) com distância da meta e minigráfico; 5 menores com medidor de meta (CAC, custo por 1º depósito, ativação, ROAS 30d sem medidor, pLTV/CAC); destaques factuais em faixas de insight com ícone (sem recomendações); realizado x meta acumulado; contas e 1º depósitos por dia; meta x realizado por canal (barras de progresso de investimento e contas); eficiência por canal (bolhas CAC x pLTV/CAC); funil app x web.
-2. **Canais** (operacional): seletor de canal e de sistema (iOS/Android/Web); KPIs do canal; **Diagnóstico** (recomendações escritas pelo Claude); tabela de campanhas com frequência (Meta/TikTok; "—" no Google), selo e botão Explicar; clique na campanha abre os grupos; palavras-chave top 10 no Google + Web; CAC diário x meta; quadro SKAN no filtro iOS.
+2. **Canais** (operacional): seletor de canal, de sistema (iOS/Android/Web) e de tipo de campanha (Instalação/Conta aberta/Web-to-app); KPIs do canal; ritmo do mês (gasto e contas x plano, com projeção de fechamento); **Diagnóstico** (recomendações escritas pelo Claude); tabela de campanhas com frequência (Meta/TikTok; "—" no Google), selo e botão Explicar; clique na campanha abre os grupos; tendência diária com até 2 métricas (dois eixos); coorte de ativação (safras semanais x 1º depósito em D0, D1, D3, D7, D14, D30); quadro SKAN no filtro iOS.
 3. **Assets**: filtros canal, campanha e formato; Google App/PMax/Search = lista de recursos com rótulo de desempenho do Google (sem CAC por recurso, com nota); Meta/TikTok = cartões ou lista, alerta de criativo cansado, hook rate, retenção 25/50/75/100%.
 4. **Sobre o projeto**: dados simulados, método, regra do pLTV, metas, como a IA foi usada, racional da marca (Leo escreve), quem fez.
 
@@ -71,3 +71,4 @@ Aba SKAN completa; coluna plataforma x MMP; termos de busca e índice de qualida
 - 11/12/2026 (redesenho): saem da Visão geral o gráfico "investimento x receita semanal com ROAS" (o ROAS tem cartão próprio) e "participação dos canais" (vira a barra de investimento em "meta x realizado por canal"). Entra a regra de metas por canal descrita acima.
 - 11/12/2026 (redesenho): Canais ganha mapa de calor de contas por dia da semana (13 semanas fixas, ignora o filtro de período); selo Otimizar com contorno amarelo-ipê, Escalar em verde e Pausar em vermelho; Diagnóstico e Explicar entram na etapa 7 (a página só reserva o espaço).
 - 11/12/2026 (Canais): indicadores em duas linhas, Negócio e Mídia; funil do canal ao lado do CAC diário; seletor de colunas Negócio | Mídia na tabela de campanhas; ativação e custo por 1º depósito passam a ser comparados com a referência do canal (Google 52%, Meta 50%, TikTok 40%). "Alcance" não existe nos dados: aparece como estimativa (impressões ÷ frequência média).
+- 11/12/2026 (Canais, rodada final): "Receita D30" e "ROAS D30" dão lugar a "Receita do período" e "ROAS do período" (receita ÷ investimento nas datas do filtro) em todas as abas; a meta de R$ 400 mil/mês passa a valer para a receita do período. O pLTV/CAC continua por safra. Entram na aba Canais o filtro de tipo de campanha, o bloco "Ritmo do mês", o gráfico de tendência com seletor de métricas (no lugar de "CAC e contas por dia"), a variação do CAC na tabela de campanhas e a coorte de ativação. Dados: receita por data de calendário, tempo até o 1º depósito, pico de salário (~15%) e feriados de 07/09, 12/10 e 02/11 (feriado no domingo não soma as quedas).

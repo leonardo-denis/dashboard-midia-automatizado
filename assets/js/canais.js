@@ -6,15 +6,18 @@ window.IPE_CANAIS = (function () {
   var D = I.D, R = I.R, M = R.metas, MC = R.metasCanal, N = I.N, C = I.COR;
   var br = I.br, brl = I.brl, brl2 = I.brl2, pct = I.pct, tag = I.tag, delta = I.delta;
   var SISTEMAS = ['Todos', 'iOS', 'Android', 'Web'];
-  var estado = { canal: 'Todos', sistema: 'Todos', abertas: {}, colunas: 'negocio', mapa: 'vol' };
+  var TIPOS = ['Todos', 'Instalação', 'Conta aberta', 'Web-to-app'];   // tipo de campanha = objetivo da campanha
+  var estado = { canal: 'Todos', sistema: 'Todos', tipo: 'Todos', abertas: {}, colunas: 'negocio', mapa: 'vol', tend: ['cac', 'contas'], ritmo: 'investimento' };
   var NEUTRO = '#7F93A8';
 
   function $(id) { return document.getElementById(id); }
 
   // ---------- agregação: uma passada nas linhas, por campanha, grupo e palavra-chave ----------
   var ci = {}; D.campos.forEach(function (c, i) { ci[c] = i; });
-  var MET = ['investimento', 'impressoes', 'cliques', 'visitas', 'instalacoes', 'contas', 'depositos', 'receita30', 'pltv'];
-  var DIN = { investimento: 1, receita30: 1, pltv: 1 };
+  // receita = receita do dia por data de calendário (receita do período); dep_dN = 1º depósitos acumulados até DN (coorte)
+  var MET = ['investimento', 'impressoes', 'cliques', 'visitas', 'instalacoes', 'contas', 'depositos', 'receita', 'pltv',
+    'dep_d0', 'dep_d1', 'dep_d3', 'dep_d7', 'dep_d14'];
+  var DIN = { investimento: 1, receita: 1, pltv: 1 };
   var grupoPorId = {}; D.grupos.forEach(function (g) { grupoPorId[g.id] = g; });
   var agg = {};
   function pega(k) {
@@ -48,7 +51,7 @@ window.IPE_CANAIS = (function () {
     t.cac = t.investimento / t.contas;
     t.custoDeposito = t.investimento / t.depositos;
     t.ativacao = t.depositos / t.contas;
-    t.roas = t.receita30 / t.investimento;
+    t.roas = t.receita / t.investimento;   // ROAS do período: receita e investimento nas mesmas datas
     t.pltvCac = t.pltv / t.investimento;
     t.pltvConta = t.pltv / t.contas;
     t.cpm = t.investimento / t.impressoes * 1000;
@@ -64,16 +67,22 @@ window.IPE_CANAIS = (function () {
 
   function campanhasSel() {
     return D.campanhas.filter(function (c) {
-      return (estado.canal === 'Todos' || c.canal === estado.canal) && (estado.sistema === 'Todos' || c.sistema === estado.sistema);
+      return (estado.canal === 'Todos' || c.canal === estado.canal) && (estado.sistema === 'Todos' || c.sistema === estado.sistema) &&
+        (estado.tipo === 'Todos' || c.objetivo === estado.tipo);
     });
+  }
+  // "recorte": sistema ou tipo escolhido. Não há meta de investimento/contas por recorte; as referências viram média das campanhas.
+  function recorte() { return estado.sistema !== 'Todos' || estado.tipo !== 'Todos'; }
+  function recorteNome() {
+    return estado.sistema !== 'Todos' && estado.tipo !== 'Todos' ? 'sistema e tipo' : estado.sistema !== 'Todos' ? 'sistema' : 'tipo';
   }
   function chavesC(camps) { return camps.map(function (c) { return 'c:' + c.id; }); }
 
   // Referências da seleção (CAC, ativação, custo por 1º depósito).
   // Todos x Todos: metas gerais. Um canal inteiro: referência do canal (custo por 1º depósito = CAC ÷ ativação).
-  // Com sistema escolhido: média das referências das campanhas, ponderada pelo investimento (verba ÷ contas esperadas).
+  // Com sistema ou tipo escolhido: média das referências das campanhas, ponderada pelo investimento (verba ÷ contas esperadas).
   function refs(camps, ini, fim, canal) {
-    if (estado.sistema === 'Todos') {
+    if (!recorte()) {
       if (canal === 'Todos') return { cac: M.cac, ativ: M.ativacao, custoDep: M.custoDeposito, global: true };
       var cr = MC[canal].cacReferencia, ar = R.ativacaoReferenciaCanal[canal];
       return { cac: cr, ativ: ar, custoDep: cr / ar, global: false };
@@ -107,11 +116,11 @@ window.IPE_CANAIS = (function () {
   function kpis(camps, ini, fim, antIni) {
     var ch = chavesC(camps), T = totais(ch, ini, fim), A = totais(ch, antIni, ini);
     var esc = (fim - ini) / R.diasMes, ref = refs(camps, ini, fim, estado.canal), g = ref.global;
-    var temMeta = estado.sistema === 'Todos';
+    var temMeta = !recorte();
     var mInv = temMeta ? (estado.canal === 'Todos' ? M.investimento : MC[estado.canal].investimento) * esc : null;
     var mCont = temMeta ? (estado.canal === 'Todos' ? M.contas : MC[estado.canal].contas) * esc : null;
-    var mRec = (estado.canal === 'Todos' && estado.sistema === 'Todos') ? M.receita * esc : null;
-    var semMeta = { texto: 'sem meta por sistema', cls: 'neu' };
+    var mRec = (estado.canal === 'Todos' && !recorte()) ? M.receita * esc : null;
+    var semMeta = { texto: 'sem meta por ' + recorteNome(), cls: 'neu' };
 
     var pl = T.pltvCac, plTag;
     if (pl >= M.pltvCacMin && pl <= M.pltvCacMax) plTag = { texto: 'dentro da faixa de ' + br(M.pltvCacMin, 2) + ' a ' + br(M.pltvCacMax, 2), cls: 'ok' };
@@ -133,8 +142,8 @@ window.IPE_CANAIS = (function () {
       { lb: 'Custo por 1º depósito', v: brl2(T.custoDeposito), tag: dCusto, d: delta(T.custoDeposito, A.custoDeposito, true) },
       { lb: 'Ativação', v: pct(T.ativacao), tag: dAtiv, d: pp(T.ativacao, A.ativacao) },
       { lb: '1º depósitos', v: br(T.depositos), nota: 'contas que fizeram o 1º depósito', d: delta(T.depositos, A.depositos) },
-      { lb: 'Receita D30', leg: 'receita dos clientes nos primeiros 30 dias de conta', v: brl(T.receita30), t: I.brlInt(T.receita30), tag: mRec ? I.distancia(T.receita30, mRec, 'R$ ' + I.milMeta(mRec)) : null, nota: null, d: delta(T.receita30, A.receita30) },
-      { lb: 'ROAS D30', leg: 'receita dos clientes nos primeiros 30 dias de conta ÷ investimento', v: br(T.roas, 2) + 'x', d: delta(T.roas, A.roas) },
+      { lb: 'Receita do período', leg: 'receita gerada nas datas do filtro, por clientes de qualquer safra', v: brl(T.receita), t: I.brlInt(T.receita), tag: mRec ? I.distancia(T.receita, mRec, 'R$ ' + I.milMeta(mRec)) : null, nota: null, d: delta(T.receita, A.receita) },
+      { lb: 'ROAS do período', leg: 'receita do período ÷ investimento nas mesmas datas', v: br(T.roas, 2) + 'x', d: delta(T.roas, A.roas) },
       { lb: 'pLTV médio por conta', v: brl2(T.pltvConta), nota: 'previsto para 180 dias', d: delta(T.pltvConta, A.pltvConta) },
       { lb: 'pLTV/CAC (180 dias)', v: br(pl, 2), tag: plTag, d: delta(pl, A.pltvCac) }
     ];
@@ -200,7 +209,14 @@ window.IPE_CANAIS = (function () {
   function barra(v, mx) { return '<span class="cb"><i style="width:' + Math.max(2, v / mx * 100).toFixed(1) + '%"></i></span>'; }
 
   function tabela(camps, ini, fim) {
-    var neg = estado.colunas === 'negocio';
+    var neg = estado.colunas === 'negocio', antIni = ini - (fim - ini);
+    // variação do CAC contra o período anterior de mesmo tamanho (cor invertida: CAC subindo é ruim)
+    function varCac(chaves, t) {
+      var a = totais(chaves, antIni, ini);
+      if (!(a.contas > 0) || !(t.contas > 0)) return '<span class="muted">—</span>';
+      var v = I.variacao(t.cac, a.cac);
+      return '<span class="dl ' + (v <= 0 ? 'up' : 'dn') + '" title="CAC de ' + brl2(a.cac) + ' nos ' + (fim - ini) + ' dias anteriores">' + I.variacaoTxt(v) + '</span>';
+    }
     var linhas = camps.map(function (c) { return { c: c, t: totais(['c:' + c.id], ini, fim) }; })
       .sort(function (a, b) { return b.t.investimento - a.t.investimento; });
     var maxInv = Math.max.apply(null, linhas.map(function (l) { return l.t.investimento; }));
@@ -211,7 +227,7 @@ window.IPE_CANAIS = (function () {
     function colunas(t, o) {   // o: {ref (CAC), ativRef, max (barra), selo, spark (chaves), explicar}
       var inv = '<td class="d"><span class="n">' + brl(t.investimento) + '</span>' + (o.max ? barra(t.investimento, o.max) : '') + '</td>';
       if (neg) {
-        return inv + '<td class="d n">' + br(t.contas) + '</td><td class="d">' + celCac(t, o.ref) + '</td>' +
+        return inv + '<td class="d n">' + br(t.contas) + '</td><td class="d">' + celCac(t, o.ref) + '</td><td class="d vc">' + varCac(o.spark, t) + '</td>' +
           '<td class="d n">' + pct(t.instConta) + '</td><td class="d">' + celAtiv(t, o.ativRef) + '</td>' +
           '<td class="d n">' + br(t.roas, 2) + 'x</td><td class="d n">' + br(t.pltvCac, 2) + '</td>' +
           '<td>' + (o.selo ? '<span class="selo ' + SELO_COR[o.selo] + '">' + o.selo + '</span>' : '') + '</td>' +
@@ -221,7 +237,7 @@ window.IPE_CANAIS = (function () {
         '<td class="d n">' + pct(t.ctr, 2) + '</td><td class="d n">' + brl2(t.cpc) + '</td><td class="d n">' + br(t.instalacoes) + '</td><td class="d n">' + brl2(t.cpi) + '</td>';
     }
     var cab = neg
-      ? '<th class="d">Investimento</th><th class="d">Contas</th><th class="d">CAC</th><th class="d">Inst. › conta</th><th class="d">Ativação</th><th class="d" title="ROAS D30: receita dos clientes nos primeiros 30 dias de conta ÷ investimento">ROAS D30</th><th class="d">pLTV/CAC</th><th>Selo</th><th class="ex"></th>'
+      ? '<th class="d">Investimento</th><th class="d">Contas</th><th class="d">CAC</th><th class="d vc" title="Variação do CAC contra o período anterior de mesmo tamanho">Var.<br>CAC</th><th class="d">Inst.<br>› conta</th><th class="d">Ativação</th><th class="d" title="ROAS do período: receita gerada nas datas do filtro ÷ investimento nas mesmas datas">ROAS<br>período</th><th class="d">pLTV/CAC</th><th>Selo</th><th class="ex"></th>'
       : '<th class="d">Investimento</th><th class="d">Impressões</th><th class="d">Cliques</th><th class="d" title="Estimativa: impressões ÷ frequência média (os dados não trazem alcance)">Alcance (est.) / freq.</th><th class="d">CPM</th><th class="d">CTR</th><th class="d">CPC</th><th class="d">Instalações</th><th class="d">CPI</th>';
     var h = '<table class="tabela' + (neg ? ' neg' : ' mid') + '"><thead><tr><th class="e">Campanha</th>' + cab + '</tr></thead><tbody>';
     linhas.forEach(function (l) {
@@ -238,10 +254,10 @@ window.IPE_CANAIS = (function () {
         });
       }
     });
-    h += '<tr class="total"><td class="e"><span class="nome"><b>Total da seleção</b></span></td>' + colunas(tot, {}) + '</tr>';
+    h += '<tr class="total"><td class="e"><span class="nome"><b>Total da seleção</b></span></td>' + colunas(tot, { spark: chavesC(camps) }) + '</tr>';
     $('cTabela').innerHTML = h + '</tbody></table>';
     $('cNotaTabela').textContent = neg
-      ? 'Selo pela regra fixa de pLTV/CAC: acima de 1,5 Escalar, de 1,0 a 1,5 Otimizar, abaixo de 1,0 Pausar · CAC contra a referência do mesmo canal e sistema, ativação contra a referência do canal · clique na campanha para ver os grupos'
+      ? 'Selo pela regra fixa de pLTV/CAC: acima de 1,5 Escalar, de 1,0 a 1,5 Otimizar, abaixo de 1,0 Pausar · CAC contra a referência do mesmo canal e sistema, ativação contra a referência do canal · Var. CAC contra os ' + (fim - ini) + ' dias anteriores · clique na campanha para ver os grupos'
       : 'Alcance é estimativa (impressões ÷ frequência média; o Google não informa frequência) · clique na campanha para ver os grupos';
     Array.prototype.forEach.call($('segColunas').children, function (b) { b.setAttribute('aria-pressed', b.dataset.m === estado.colunas ? 'true' : 'false'); });
   }
@@ -261,41 +277,212 @@ window.IPE_CANAIS = (function () {
         '<td class="d">' + celCac(t, r.cac) + '</td><td class="d n">' + brl2(t.cpi) + '</td><td class="d n">' + pct(t.instConta) + '</td><td class="d n">' + pct(t.ativacao) + '</td><td class="d n">' + br(t.pltvCac, 2) + '</td></tr>';
     });
     $('cComp').innerHTML = h + '</tbody></table>';
-    $('cNotaComp').textContent = 'CAC contra a referência do canal' + (estado.sistema === 'Todos' ? '' : ' no sistema escolhido') + ' · % da verba = parte do investimento da seleção';
+    $('cNotaComp').textContent = 'CAC contra a referência do canal' + (recorte() ? ' no recorte escolhido' : '') + ' · % da verba = parte do investimento da seleção';
   }
 
   // ---------- gráficos ----------
-  function graficoCac(camps, ini, fim, ref) {
-    var inv = serieLista(chavesC(camps), 'investimento'), con = serieLista(chavesC(camps), 'contas');
-    var x = [], y = [];
-    for (var i = ini; i < fim; i++) { x.push(I.dia(i)); y.push(con[i] > 0 ? +(inv[i] / con[i]).toFixed(2) : null); }
-    var vals = y.filter(function (v) { return v !== null; });
-    // 5 intervalos iguais nos dois eixos, para as linhas de grade valerem para os dois
-    var mn = Math.floor(Math.min.apply(null, vals.concat([ref])) - 2), mx = Math.ceil(Math.max.apply(null, vals.concat([ref])) + 2);
-    var passoL = Math.ceil((mx - mn) / 5); mx = mn + passoL * 5;
-    var rotulo = estado.sistema === 'Todos' && estado.canal === 'Todos' ? 'meta ' : 'ref. ';
-    var barras = []; for (var j = ini; j < fim; j++) barras.push(con[j]);
-    var maxBar = Math.max.apply(null, barras);
-    var cru = maxBar / 0.72 / 5, passoR = [50, 100, 200, 250, 300, 400, 500, 600, 800, 1000, 2000, 2500, 5000, 10000].filter(function (p) { return p >= cru; })[0] || Math.ceil(cru / 1000) * 1000;
+  // ---------- tendência: até 2 métricas, cada uma no seu eixo ----------
+  // vol = volume (barra quando acompanha uma linha, eixo a partir de zero); calc = valor do dia a partir das séries somadas
+  function div(a, b) { return b > 0 ? a / b : null; }
+  var TEND = {
+    investimento: { nome: 'Investimento', vol: true, tipo: 'r', calc: function (s, i) { return s.investimento[i]; } },
+    contas:       { nome: 'Contas', vol: true, tipo: 'n', calc: function (s, i) { return s.contas[i]; } },
+    cac:          { nome: 'CAC', tipo: 'r2', calc: function (s, i) { return div(s.investimento[i], s.contas[i]); } },
+    cpi:          { nome: 'CPI', tipo: 'r2', calc: function (s, i) { return div(s.investimento[i], s.instalacoes[i]); } },
+    cpm:          { nome: 'CPM', tipo: 'r2', calc: function (s, i) { return div(s.investimento[i] * 1000, s.impressoes[i]); } },
+    ctr:          { nome: 'CTR', tipo: 'p2', calc: function (s, i) { return div(s.cliques[i], s.impressoes[i]); } },
+    instConta:    { nome: 'Inst. › conta', tipo: 'p', calc: function (s, i) { return div(s.contas[i], s.instalacoes[i]); } },
+    ativacao:     { nome: 'Ativação', tipo: 'p', calc: function (s, i) { return div(s.depositos[i], s.contas[i]); } },
+    freq:         { nome: 'Frequência', tipo: 'f', calc: function (s, i) { return div(s.freqImp[i], s.impFreq[i]); } }
+  };
+  var ORDEM_TEND = ['investimento', 'contas', 'cac', 'cpi', 'cpm', 'ctr', 'instConta', 'ativacao', 'freq'];
+  function fmtTend(tipo, v) {
+    if (v === null || v === undefined) return '—';
+    return tipo === 'r' ? brl(v) : tipo === 'n' ? br(v) : tipo === 'r2' ? brl2(v) : tipo === 'p2' ? pct(v, 2) : tipo === 'p' ? pct(v) : br(v, 2);
+  }
+  // escala com 5 intervalos "redondos" (1, 2, 2,5, 5 x 10^n), para as linhas de grade valerem para os dois eixos
+  function escala(vals, vol) {
+    var v = vals.filter(function (x) { return x !== null; });
+    if (!v.length) return { min: 0, max: 5, passo: 1 };   // sem dados (ex.: frequência no Google)
+    var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v);
+    if (vol) { mn = 0; mx = mx / 0.78; } else { var f = (mx - mn) * 0.12 || Math.abs(mx) * 0.05 || 1; mn = Math.max(0, mn - f); mx += f; }
+    var p = Math.pow(10, Math.floor(Math.log10((mx - mn) / 5))), cands = [];
+    [1, 2, 2.5, 5].forEach(function (m) { cands.push(m * p, m * p * 10, m * p * 100); });
+    cands.sort(function (a, b) { return a - b; });
+    for (var k = 0; k < cands.length; k++) {
+      var passo = cands[k], ini = vol ? 0 : Math.floor(mn / passo) * passo;
+      if (ini + 5 * passo >= mx - 1e-12) return { min: ini, max: ini + 5 * passo, passo: passo };
+    }
+  }
+  function rotEixo(tipo, v, passo) {
+    var escalaTxt = tipo === 'p' || tipo === 'p2' ? 100 : 1, st = passo * escalaTxt;
+    var dec = Math.min(3, (String(+st.toFixed(6)).split('.')[1] || '').length);
+    if (tipo === 'r') return 'R$ ' + I.mil(v);
+    if (tipo === 'n') return I.mil(v);
+    if (tipo === 'r2') return 'R$ ' + br(v, dec);
+    if (tipo === 'p' || tipo === 'p2') return br(v * 100, dec) + '%';
+    return br(v, Math.max(1, dec));
+  }
+
+  function graficoTendencia(camps, ini, fim, ref) {
+    var ch = chavesC(camps), sel = estado.tend, s = {};
+    ['investimento', 'contas', 'instalacoes', 'impressoes', 'cliques', 'depositos', 'freqImp', 'impFreq'].forEach(function (m) { s[m] = serieLista(ch, m); });
+    var x = []; for (var i = ini; i < fim; i++) x.push(I.dia(i));
     var fonte = { color: C.mudo, fontFamily: 'IBM Plex Sans' };
-    I.grafico('gCacDia', 'CAC (linha) e contas por dia (barras), com referência de ' + brl2(ref)).setOption({
-      grid: { left: 52, right: 56, top: 26, bottom: 24 },
+    var CORES = ['#E6EDF4', '#6FA0CF'];
+    var doisVol = sel.length === 2 && TEND[sel[0]].vol && TEND[sel[1]].vol;
+    var eixos = [], series = [];
+    sel.forEach(function (k, n) {
+      var m = TEND[k], dados = [];
+      for (var i = ini; i < fim; i++) { var v = m.calc(s, i); dados.push(v === null ? null : +v.toFixed(m.tipo === 'r' || m.tipo === 'n' ? 0 : 5)); }
+      var barra = m.vol && sel.length === 2 && !(doisVol && n === 1);
+      var esc = escala(dados.concat(k === 'cac' ? [ref.cac] : k === 'ativacao' ? [ref.ativ] : []), m.vol);
+      eixos.push(Object.assign({ type: 'value', min: esc.min, max: esc.max, interval: esc.passo, position: n ? 'right' : 'left' }, I.EIXO,
+        n ? { splitLine: { show: false } } : {}, { axisLabel: Object.assign({ formatter: function (v) { return rotEixo(m.tipo, v, esc.passo); } }, fonte) }));
+      var serie = { name: m.nome, type: barra ? 'bar' : 'line', yAxisIndex: n, data: dados, z: barra ? 1 : 3, connectNulls: false };
+      if (barra) { serie.barWidth = '70%'; serie.itemStyle = { color: '#2C4258', opacity: 0.9 }; }
+      else { serie.showSymbol = false; serie.lineStyle = { color: CORES[n], width: 1.8 }; serie.itemStyle = { color: CORES[n] }; }
+      var rv = k === 'cac' ? ref.cac : k === 'ativacao' ? ref.ativ : null;
+      if (rv !== null) {
+        var palavra = ref.global ? 'meta ' : 'ref. ';
+        serie.markLine = { silent: true, symbol: 'none', lineStyle: { color: C.mudo, type: 'dashed' },
+          label: Object.assign({ position: n ? 'insideEndTop' : 'insideStartTop', formatter: palavra + (k === 'cac' ? refTxt(rv) : pct(rv, 0)) }, fonte), data: [{ yAxis: rv }] };
+      }
+      series.push(serie);
+    });
+    var nomes = sel.map(function (k) { return TEND[k].nome; }).join(' e ');
+    I.grafico('gTend', 'Tendência diária de ' + nomes).setOption({
+      grid: { left: 62, right: sel.length === 2 ? 62 : 16, top: 36, bottom: 24 },
+      legend: { show: sel.length === 2, top: 0, left: 0, itemWidth: 14, itemHeight: 8, textStyle: { color: C.mudo, fontFamily: 'IBM Plex Sans', fontSize: 11 } },
       tooltip: Object.assign({ trigger: 'axis', formatter: function (p) {
-        var cac = p.filter(function (q) { return q.seriesName === 'CAC'; })[0], b = p.filter(function (q) { return q.seriesName === 'Contas'; })[0];
-        return p[0].axisValue + '<br>CAC ' + (cac && cac.value !== null && cac.value !== undefined ? brl2(cac.value) : '—') + '<br>Contas ' + (b ? br(b.value) : '—');
+        return p[0].axisValue + p.map(function (q) { var k = sel[q.seriesIndex]; return '<br>' + q.marker + TEND[k].nome + ' <b>' + fmtTend(TEND[k].tipo, q.value) + '</b>'; }).join('');
       } }, I.TOOLTIP),
       xAxis: Object.assign({ type: 'category', data: x }, I.EIXO, { splitLine: { show: false }, axisLabel: Object.assign({ hideOverlap: true }, fonte) }),
-      yAxis: [
-        Object.assign({ type: 'value', min: mn, max: mx, interval: passoL }, I.EIXO, { axisLabel: Object.assign({ formatter: function (v) { return 'R$ ' + br(v); } }, fonte) }),
-        Object.assign({ type: 'value', min: 0, max: passoR * 5, interval: passoR, position: 'right', name: 'contas', nameTextStyle: { color: C.mudo, fontFamily: 'IBM Plex Sans', fontSize: 11, align: 'right' } }, I.EIXO, { splitLine: { show: false }, axisLabel: Object.assign({ formatter: function (v) { return br(v); } }, fonte) })
-      ],
-      series: [
-        { name: 'Contas', type: 'bar', yAxisIndex: 1, data: barras, barWidth: '70%', itemStyle: { color: '#2C4258', opacity: 0.85 }, z: 1 },
-        { name: 'CAC', type: 'line', yAxisIndex: 0, data: y, showSymbol: false, smooth: false, z: 3, lineStyle: { color: '#E6EDF4', width: 1.8 }, itemStyle: { color: '#E6EDF4' },
-          markLine: { silent: true, symbol: 'none', lineStyle: { color: C.mudo, type: 'dashed' }, label: Object.assign({ position: 'insideStartTop', formatter: rotulo + refTxt(ref) }, fonte), data: [{ yAxis: ref }] } }
-      ]
+      yAxis: eixos,
+      series: series
     }, true);
-    $('cNotaCac').textContent = 'Linha: investimento ÷ contas do dia (eixo à esquerda) · barras: contas do dia (eixo à direita) · tracejado = ' + (rotulo === 'meta ' ? 'meta' : 'referência') + ' de ' + refTxt(ref);
+    Array.prototype.forEach.call($('segTend').children, function (b) { b.setAttribute('aria-pressed', sel.indexOf(b.dataset.m) >= 0 ? 'true' : 'false'); });
+    var nota = sel.length === 2 ? TEND[sel[0]].nome + ' no eixo da esquerda, ' + TEND[sel[1]].nome + ' no da direita' : TEND[sel[0]].nome + ' por dia';
+    nota += ' · escolha até 2 métricas (a 3ª substitui a mais antiga)';
+    if (sel.indexOf('cac') >= 0 || sel.indexOf('ativacao') >= 0) nota += ' · tracejado = ' + (ref.global ? 'meta' : 'referência');
+    if (sel.indexOf('ativacao') >= 0) nota += ' · ativação pelo dia de abertura da conta';
+    if (sel.indexOf('freq') >= 0) nota += estado.canal === 'Google' ? ' · o Google não informa frequência' : estado.canal === 'Todos' ? ' · frequência só de Meta e TikTok' : '';
+    $('cNotaTend').textContent = nota;
+  }
+
+  // ---------- ritmo do mês: mês do último dia da base, ignora o filtro de período ----------
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  function ritmoMes(camps) {
+    var ult = D.periodo.dias[N - 1], ano = +ult.slice(0, 4), mes = +ult.slice(5, 7), hoje = +ult.slice(8, 10);
+    var noMes = new Date(Date.UTC(ano, mes, 0)).getUTCDate(), resta = noMes - hoje, ini = N - hoje;
+    var ch = chavesC(camps), temPlano = !recorte(), atraso = D.skan.dias_atrasados;
+    var temIos = camps.some(function (c) { return c.sistema === 'iOS'; });
+    var cfg = {
+      investimento: { nome: 'Investimento', plano: temPlano ? (estado.canal === 'Todos' ? M.investimento : MC[estado.canal].investimento) : null, f: brl, fd: brl, atrasa: false, neutro: true },
+      contas: { nome: 'Contas abertas', plano: temPlano ? (estado.canal === 'Todos' ? M.contas : MC[estado.canal].contas) : null, f: br, fd: function (v) { return br(v); }, atrasa: temIos, neutro: false }
+    };
+    function calc(k) {
+      var c = cfg[k], serie = serieLista(ch, k), real = 0, acum = [];
+      for (var i = ini; i < N; i++) { real += serie[i]; acum.push(real); }
+      var fimBase = c.atrasa ? N - atraso : N, media = 0;   // contas com iOS: média dos 7 dias antes do atraso do SKAN
+      for (var j = fimBase - 7; j < fimBase; j++) media += serie[j] / 7;
+      return { real: real, acum: acum, media: media, proj: real + media * resta, esperado: c.plano ? c.plano * hoje / noMes : null,
+        precisa: c.plano ? (c.plano - real) / resta : null, iniMedia: fimBase - 7, fimMedia: fimBase - 1 };
+    }
+    var res = { investimento: calc('investimento'), contas: calc('contas') };
+    function planoTxt(k, v) { return k === 'investimento' ? 'R$ ' + I.milMeta(v) : I.milMeta(v); }
+    var h = '';
+    ['investimento', 'contas'].forEach(function (k) {
+      var c = cfg[k], r = res[k];
+      h += '<div class="rm-bloco"><span class="lb">' + c.nome + ' em ' + MESES[mes - 1] + '</span>' +
+        '<span class="v">' + c.f(r.real) + '</span>';
+      if (c.plano) {
+        var dHoje = I.distancia(r.real, r.esperado, 'ritmo do plano (' + c.f(r.esperado) + ')', { neutro: c.neutro });
+        dHoje.texto = dHoje.texto.replace('da meta de ', 'do ').replace('na meta de ', 'no ');
+        var dProj = I.distancia(r.proj, c.plano, planoTxt(k, c.plano), { neutro: c.neutro });
+        dProj.texto = dProj.texto.replace('da meta de', 'do plano de').replace('na meta de', 'no plano de');
+        h += '<span class="m">' + tag(dHoje) + '</span>' +
+          '<dl><div><dt>Projeção de fechamento</dt><dd><b>' + c.f(r.proj) + '</b> ' + tag(dProj) + '</dd></div>' +
+          '<div><dt>Média dos últimos 7 dias</dt><dd>' + c.fd(r.media) + '/dia · para fechar no plano: ' + c.fd(Math.max(0, r.precisa)) + '/dia</dd></div></dl>';
+      } else {
+        h += '<span class="m"><span class="sem-meta">sem plano por ' + recorteNome() + '</span></span>' +
+          '<dl><div><dt>Projeção de fechamento</dt><dd><b>' + c.f(r.proj) + '</b></dd></div>' +
+          '<div><dt>Média dos últimos 7 dias</dt><dd>' + c.fd(r.media) + '/dia</dd></div></dl>';
+      }
+      h += '</div>';
+    });
+    $('cRitmoNum').innerHTML = h;
+    $('cRitmoSub').textContent = MESES[mes - 1].charAt(0).toUpperCase() + MESES[mes - 1].slice(1) + ' de ' + ano + ', de 01 a ' + I.dia(N - 1) + ' (' + hoje + ' de ' + noMes + ' dias) · ignora o filtro de período';
+
+    // gráfico: acumulado realizado, plano em ritmo linear e projeção
+    var k = estado.ritmo, c = cfg[k], r = res[k], x = [], real = [], plano = [], proj = [];
+    for (var d = 1; d <= noMes; d++) {
+      x.push((d < 10 ? '0' : '') + d + '/' + (mes < 10 ? '0' : '') + mes);
+      real.push(d <= hoje ? Math.round(r.acum[d - 1]) : null);
+      plano.push(c.plano ? Math.round(c.plano * d / noMes) : null);
+      proj.push(d < hoje ? null : Math.round(r.real + r.media * (d - hoje)));
+    }
+    var fonte = { color: C.mudo, fontFamily: 'IBM Plex Sans' };
+    var series = [
+      { name: 'Realizado', type: 'line', data: real, symbol: 'none', lineStyle: { width: 2.4, color: '#E6EDF4' }, itemStyle: { color: '#E6EDF4' }, areaStyle: { color: '#E6EDF4', opacity: 0.06 } },
+      { name: 'Projeção', type: 'line', data: proj, symbol: 'none', lineStyle: { width: 2, type: [2, 4], color: '#6FA0CF' }, itemStyle: { color: '#6FA0CF' } }
+    ];
+    if (c.plano) series.splice(1, 0, { name: 'Plano', type: 'line', data: plano, symbol: 'none', lineStyle: { width: 1.6, type: 'dashed', color: C.mudo }, itemStyle: { color: C.mudo } });
+    I.grafico('gRitmo', c.nome + ' acumulado em ' + MESES[mes - 1] + ': realizado ' + c.f(r.real) + ', projeção de fechamento ' + c.f(r.proj) + (c.plano ? ', plano ' + planoTxt(k, c.plano) : '')).setOption({
+      grid: { left: 72, right: 14, top: 28, bottom: 24 },
+      legend: { top: 0, left: 0, itemWidth: 14, itemHeight: 8, textStyle: { color: C.mudo, fontFamily: 'IBM Plex Sans', fontSize: 11 } },
+      tooltip: Object.assign({ trigger: 'axis', formatter: function (p) {
+        return p[0].axisValue + p.filter(function (q) { return q.value !== null && q.value !== undefined; }).map(function (q) { return '<br>' + q.marker + q.seriesName + ' <b>' + c.f(q.value) + '</b>'; }).join('');
+      } }, I.TOOLTIP),
+      xAxis: Object.assign({ type: 'category', data: x, boundaryGap: false }, I.EIXO, { splitLine: { show: false }, axisLabel: Object.assign({ hideOverlap: true }, fonte) }),
+      yAxis: Object.assign({ type: 'value' }, I.EIXO, { axisLabel: Object.assign({ formatter: function (v) { return k === 'investimento' ? 'R$ ' + I.milMeta(v) : I.milMeta(v); } }, fonte) }),
+      series: series
+    }, true);
+    Array.prototype.forEach.call($('segRitmo').children, function (b) { b.setAttribute('aria-pressed', b.dataset.m === k ? 'true' : 'false'); });
+    $('cNotaRitmo').textContent = 'Projeção = realizado até ' + I.dia(N - 1) + ' + média diária dos últimos 7 dias × ' + resta + ' dias restantes' +
+      (temIos ? ' · contas: média de ' + I.dia(res.contas.iniMedia) + ' a ' + I.dia(res.contas.fimMedia) + ', antes dos ' + atraso + ' dias incompletos do SKAN' : '') +
+      (c.plano ? ' · plano do mês em ritmo linear' : '');
+  }
+
+  // ---------- coorte de ativação: safras semanais x tempo até o 1º depósito ----------
+  var MARCOS = [['D0', 'dep_d0', 0], ['D1', 'dep_d1', 1], ['D3', 'dep_d3', 3], ['D7', 'dep_d7', 7], ['D14', 'dep_d14', 14], ['D30', 'depositos', 30]];
+  function coorte(camps) {
+    var ch = chavesC(camps), con = serieLista(ch, 'contas'), dep = {};
+    MARCOS.forEach(function (m) { dep[m[1]] = serieLista(ch, m[1]); });
+    var ultSab = N - 1; while (I.diaSemana(ultSab) !== 6) ultSab--;
+    var SEM = 12, prim = ultSab - 7 * SEM + 1, linhas = [], faixa = MARCOS.map(function () { return [Infinity, -Infinity]; });
+    var media = MARCOS.map(function () { return [0, 0]; });
+    for (var w = 0; w < SEM; w++) {
+      var a = prim + 7 * w, b = a + 6, c = 0, cel = [];
+      for (var i = a; i <= b; i++) c += con[i];
+      MARCOS.forEach(function (m, j) {
+        if (b + m[2] > N - 1) { cel.push(null); return; }     // a safra ainda não chegou a essa idade
+        var d = 0; for (var i = a; i <= b; i++) d += dep[m[1]][i];
+        var v = d / c; cel.push(v);
+        faixa[j][0] = Math.min(faixa[j][0], v); faixa[j][1] = Math.max(faixa[j][1], v);
+        media[j][0] += d; media[j][1] += c;
+      });
+      linhas.push({ a: a, b: b, contas: c, cel: cel });
+    }
+    function cor(v, j) {   // cor comparada dentro da coluna: mais claro = mais rápido
+      var t = faixa[j][1] > faixa[j][0] ? (v - faixa[j][0]) / (faixa[j][1] - faixa[j][0]) : 0.5;
+      var A = [30, 42, 54], B = [95, 134, 171];
+      return 'rgb(' + A.map(function (x, q) { return Math.round(x + (B[q] - x) * t); }).join(',') + ')';
+    }
+    var h = '<table class="tabela coorte"><thead><tr><th class="e">Safra (semana de abertura)</th><th class="d">Contas</th>' +
+      MARCOS.map(function (m) { return '<th class="d">' + m[0] + '</th>'; }).join('') + '</tr></thead><tbody>';
+    linhas.forEach(function (l) {
+      h += '<tr><td class="e"><span class="nome"><b>' + I.dia(l.a) + ' a ' + I.dia(l.b) + '</b></span></td><td class="d n">' + br(l.contas) + '</td>' +
+        l.cel.map(function (v, j) {
+          return v === null ? '<td class="d cel vazia" title="A safra ainda não chegou ao ' + MARCOS[j][0] + '"></td>'
+            : '<td class="d cel" style="background:' + cor(v, j) + '" title="' + I.dia(l.a) + ' a ' + I.dia(l.b) + ': ' + pct(v) + ' das contas com 1º depósito até o ' + MARCOS[j][0] + '">' + pct(v) + '</td>';
+        }).join('') + '</tr>';
+    });
+    h += '<tr class="total"><td class="e"><span class="nome"><b>Média das safras que já chegaram à idade</b></span></td><td class="d"></td>' +
+      media.map(function (m) { return '<td class="d n">' + (m[1] ? pct(m[0] / m[1]) : '—') + '</td>'; }).join('') + '</tr>';
+    $('cCoorte').innerHTML = h + '</tbody></table>';
+    $('cNotaCoorte').textContent = 'O cartão de ativação usa os 1º depósitos feitos em até 30 dias, atribuídos ao dia de abertura da conta; a coorte mostra quando eles aconteceram. ' +
+      '% das contas da safra com 1º depósito até cada dia (acumulado) · ' + SEM + ' últimas semanas completas (' + I.dia(prim) + ' a ' + I.dia(ultSab) + '), fixas · célula vazia = a safra ainda não chegou a essa idade · cor comparada dentro de cada coluna (mais claro = mais rápido)';
   }
 
   // Funil do canal: reage aos filtros; no web (sistema Web) entram as visitas
@@ -359,28 +546,32 @@ window.IPE_CANAIS = (function () {
   }
 
   // ---------- render ----------
+  var ultimaRef = null;
   function render() {
     var P = window.IPE_ESTADO.periodo, fim = N, ini = N - P, antIni = N - 2 * P;
     var camps = campanhasSel();
-    $('cSub').textContent = I.dia(ini) + ' a ' + I.diaAno(fim - 1) + ' · ' + (estado.canal === 'Todos' ? 'todos os canais' : estado.canal) + ' · ' + (estado.sistema === 'Todos' ? 'todos os sistemas' : estado.sistema) + ' · comparação com os ' + P + ' dias anteriores (' + I.dia(antIni) + ' a ' + I.dia(ini - 1) + ')';
-    ['segCanal', 'segSistema'].forEach(function (id) {
-      Array.prototype.forEach.call($(id).children, function (b) {
-        b.setAttribute('aria-pressed', b.dataset.v === (id === 'segCanal' ? estado.canal : estado.sistema) ? 'true' : 'false');
+    $('cSub').textContent = I.dia(ini) + ' a ' + I.diaAno(fim - 1) + ' · ' + (estado.canal === 'Todos' ? 'todos os canais' : estado.canal) + ' · ' + (estado.sistema === 'Todos' ? 'todos os sistemas' : estado.sistema) + ' · ' + (estado.tipo === 'Todos' ? 'todos os tipos' : estado.tipo) + ' · comparação com os ' + P + ' dias anteriores (' + I.dia(antIni) + ' a ' + I.dia(ini - 1) + ')';
+    [['segCanal', 'canal'], ['segSistema', 'sistema'], ['segTipo', 'tipo']].forEach(function (p) {
+      Array.prototype.forEach.call($(p[0]).children, function (b) {
+        b.setAttribute('aria-pressed', b.dataset.v === estado[p[1]] ? 'true' : 'false');
       });
     });
-    // combinação sem campanhas (ex.: TikTok x Web)
+    // combinação sem campanhas (ex.: TikTok x Web, ou Android x Web-to-app)
     var vazio = camps.length === 0;
-    $('cVazio').innerHTML = vazio ? '<div class="reservado"><span class="ico">' + I.icone('sobre') + '</span><div><b>' + estado.canal + ' não tem campanhas em ' + estado.sistema + '</b><p>Escolha outro canal ou sistema.</p></div></div>' : '';
-    ['cSecDiag', 'cSecCamp', 'cSecRitmo'].forEach(function (id) { $(id).hidden = vazio; });
+    $('cVazio').innerHTML = vazio ? '<div class="reservado"><span class="ico">' + I.icone('sobre') + '</span><div><b>Nenhuma campanha nesta combinação</b><p>' + estado.canal + ' · ' + estado.sistema + ' · ' + estado.tipo + '. Escolha outro canal, sistema ou tipo.</p></div></div>' : '';
+    ['cSecRitmoMes', 'cSecDiag', 'cSecCamp', 'cSecRitmo', 'cSecCoorte'].forEach(function (id) { $(id).hidden = vazio; });
     Array.prototype.forEach.call(document.querySelectorAll('#vCanais .kpi-grupo'), function (e) { e.hidden = vazio; });
     if (vazio) { $('cCompPainel').hidden = true; $('cSecSkan').hidden = true; return; }
     var k = kpis(camps, ini, fim, antIni);
+    ultimaRef = k.ref;
+    ritmoMes(camps);
     diagnostico();
     comparativo(ini, fim);
     tabela(camps, ini, fim);
-    graficoCac(camps, ini, fim, k.ref.cac);
+    graficoTendencia(camps, ini, fim, k.ref);
     funil(camps, ini, fim);
     graficoMapa(camps);
+    coorte(camps);
     skan(camps);
   }
 
@@ -394,6 +585,19 @@ window.IPE_CANAIS = (function () {
     }
     botoes('segCanal', ['Todos'].concat(D.canais), 'canal');
     botoes('segSistema', SISTEMAS, 'sistema');
+    botoes('segTipo', TIPOS, 'tipo');
+    $('segTend').innerHTML = ORDEM_TEND.map(function (k) { return '<button type="button" data-m="' + k + '" aria-pressed="false">' + TEND[k].nome + '</button>'; }).join('');
+    $('segTend').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var k = b.dataset.m, i = estado.tend.indexOf(k);
+      if (i >= 0) { if (estado.tend.length > 1) estado.tend.splice(i, 1); }
+      else { estado.tend.push(k); if (estado.tend.length > 2) estado.tend.shift(); }
+      var P = window.IPE_ESTADO.periodo; graficoTendencia(campanhasSel(), N - P, N, ultimaRef);
+    });
+    $('segRitmo').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      estado.ritmo = b.dataset.m; ritmoMes(campanhasSel());
+    });
     $('segColunas').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       estado.colunas = b.dataset.m; var P = window.IPE_ESTADO.periodo; tabela(campanhasSel(), N - P, N);
