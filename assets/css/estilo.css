@@ -75,7 +75,9 @@ svg { display: block; }
 .menu .rodape-menu { margin-top: auto; padding: 12px; border: 1px solid var(--linha-suave); border-radius: var(--raio); font-size: 12px; line-height: 1.5; color: var(--mudo); }
 .menu .rodape-menu b { display: block; color: var(--texto); font-weight: 700; margin-bottom: 2px; }
 
-.conteudo { padding: 22px 28px 56px; max-width: 1640px; width: 100%; }
+/* Ocupa a largura da tela; só em monitores muito largos (acima de ~2500 px) para em 2240 px e fica centralizado. */
+.conteudo { padding: 22px 28px 56px; max-width: 2240px; width: 100%; margin: 0 auto; }
+@media (min-width: 1900px) { .conteudo { padding-left: 36px; padding-right: 36px; } }
 
 /* ---------- cabeçalho de cada tela ---------- */
 .cabeca { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }

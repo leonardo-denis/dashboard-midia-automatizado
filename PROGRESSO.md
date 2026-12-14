@@ -433,3 +433,9 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 **Achado fora desta etapa:** no celular (375 px), a Visão geral tem 15 px de rolagem lateral (menu de baixo e alguns cartões passam da tela). Já existia antes; fica para a etapa 8.
 
 **Próximo passo:** etapa 8.
+
+### 14/12: largura em telas grandes
+- O Leo viu, num monitor de 27", uma faixa vazia grande à direita: o conteúdo tinha limite de 1640 px e ficava alinhado à esquerda.
+- `estilo.css`: o conteúdo passa a ocupar a largura da tela até 2240 px e, acima disso, fica centralizado; a partir de 1900 px as margens laterais sobem de 28 para 36 px. Os limites de leitura de texto (aba Sobre, respostas do painel) continuam.
+- Conferência (servidor local temporário): em 2560 px o conteúdo vai de 269 a 2509 px (centralizado, 44 px de folga de cada lado), nas 4 abas, com os gráficos ocupando toda a largura; em 1920 px preenche até a borda; em 1440 px nada muda.
+
