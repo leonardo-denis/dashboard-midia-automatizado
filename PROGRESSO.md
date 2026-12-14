@@ -284,3 +284,20 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 - Sem rolagem lateral na página em 375 px (celular).
 
 **Próximo passo:** etapa 7 (textos da IA e selos).
+
+### 14/12: aba Assets, ajustes (Google, matriz, clique e ícones)
+**Dados (`scripts/gerar_dados.py`, sorteio separado com semente + 21; `conferir_dados.py` com OK)**
+- **Google Ads por recurso (App e PMax):** cada recurso tem impressões, cliques, custo e conversões por dia (`linhas_recursos`). Partem da campanha no dia e se dividem pela participação do recurso, com CTR e conversão por clique ajustados pelo rótulo (Melhor 1,18 e 1,15; Bom 1,0; Baixo 0,78 e 0,80; Aprendendo 0,90 e 0,85). Impressões, cliques e custo dos recursos somam exatamente a campanha em todos os dias (a conferência checa isso).
+- **Conversões da plataforma:** a ação otimizada da campanha (instalação em App · Instalação, conta aberta nas demais), contada pelo Google: 1,10x o MMP em Android e Web e 1,20x em iOS (conversões modeladas; o MMP depende do SKAN).
+- **Parcela de impressões do Search** por dia (`parcela_search`): base de ~62%, um pouco maior no fim de semana e bem menor na Black Friday. Últimos 30 dias: 61,8%.
+- **Nada do MMP mudou:** comparei o arquivo novo com o anterior e todos os campos (linhas, totais, cadastro) estão idênticos. Selos e números das outras abas iguais.
+
+**Tela (`index.html`, `assets/js/assets.js`, `estilo.css`)**
+1. **Google:** linha de 7 indicadores: grupos de recursos ativos (10: 8 em App, 2 em PMax), recursos ativos por tipo (13: 3 vídeos, 3 imagens, 5 títulos, 2 descrições), % com rótulo "Melhor" (23,1%, 3 de 13), palavras-chave ativas (10), CTR médio (1,90%), CPC médio (R$ 1,30) e parcela de impressões do Search (61,8%, variação em p.p.). A tabela de recursos mostra impressões, cliques, CTR, custo, conversões, custo por conversão, frequência "—" e rótulo, com a etiqueta "fonte: Google Ads (plataforma)" e a nota de que o MMP não abre o Google por recurso (sem CAC nem pLTV por recurso). Cada linha diz qual é a conversão (instalação ou conta aberta). O aviso de "só Google" foi reescrito no mesmo sentido.
+2. **Matriz CTR x pLTV/CAC:** bolha = verba, cor = canal, linhas no CTR médio da seleção e no pLTV/CAC 1,0. Quadrantes: "Atrai e se paga", "Se paga, mas atrai pouco: testar ganchos", "Atrai, mas não se paga: revisar a promessa" e "Não atrai nem se paga". Os nomes evitam Escalar/Otimizar/Pausar, que são selos das campanhas por regra fixa (um criativo com 1,2 cairia em "Escalar" e contradiria o selo "Otimizar"). Em 30 dias: 8 atraem e se pagam; 6 se pagam mas atraem pouco; 2 atraem mas não se pagam (t6, t8); 4 nem um nem outro (t1, t3, t7, m9).
+3. **Bug do clique na tabela de criativos:** a linha escolhida recebia a classe `sel`, o mesmo nome do estilo das caixas de filtro ("empilhar em coluna"), e por isso se desmontava. Agora a classe é `marcado`: a linha fica destacada (fundo e borda amarela), o ciclo de vida troca de criativo e a tela rola até ele.
+4. **Ícones antes do nome** (tabela, cartões e ranking de hook): canal = círculo na cor do canal com G, M ou T; formato = ícone de vídeo, estático, carrossel, vídeo UGC ou criador. Dica ao passar o mouse (caixa flutuante, que não é cortada pela rolagem da tabela). Embaixo do nome fica só o tema.
+
+**Conferência (cálculo independente em Python sobre `dados.js` x página, 30 dias):** recurso "Abra sua conta em 5 minutos" (App · Conta aberta): 2,05 mi impressões, 37.652 cliques, CTR 1,84%, custo R$ 48,5 mil, 3.245 conversões, R$ 14,95 por conversão; CTR do Google 1,90%, CPC R$ 1,30, parcela do Search 61,8%, 10 palavras-chave e 10 grupos ativos; t1 com pLTV/CAC 0,79. 48 combinações de canal, tipo e período sem erro; só a campanha Search mostra "—" nos indicadores de recursos. Sem rolagem lateral nas tabelas em 1440 e 1280 px nem na página em 375 px.
+
+**Próximo passo:** etapa 7 (textos da IA e selos).

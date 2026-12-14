@@ -80,7 +80,8 @@ CANSACO = {"criativo": "t1", "inicio": N_DIAS - 25, "ctr_final": .007, "hook_fin
 # Grupos: (nome, participação na verba da campanha, fator de custo, filhos)
 # (11/12, aba Assets) No TikTok "Amplo 18 a 34 anos", a plataforma concentra ~45% da verba no t1 (o vencedor
 # antigo), que é o mesmo criativo que cansa: concentração e cansaço contam a mesma história.
-# filhos = criativos (Meta/TikTok), palavras-chave (Search) ou nada (Google App/PMax: o Google não dá custo por recurso)
+# filhos = criativos (Meta/TikTok), palavras-chave (Search) ou nada (Google App/PMax: o MMP não abre o Google por recurso;
+# os números por recurso vêm da plataforma, gerados mais abaixo)
 GRUPOS = {
     ("Google", "App · Instalação"):   [("Público amplo", .55, 1.0, None), ("Sinais: finanças pessoais", .45, .92, None)],
     ("Google", "App · Conta aberta"): [("Público amplo", .55, 1.0, None), ("Sinais: finanças pessoais", .45, .92, None)],
@@ -113,7 +114,8 @@ PALAVRAS = {
     "cartão de crédito fácil": (.05, 3.1, .032, 1.40), "conta que rende": (.06, 2.2, .044, 1.02),
 }
 
-# Recursos do Google (3º nível do Google App, PMax e Search): só rótulo e participação nas impressões.
+# Recursos do Google (3º nível do Google App, PMax e Search): rótulo e participação nas impressões.
+# (14/12) App e PMax ganham impressões, cliques, custo e conversões por dia (Google Ads), mais abaixo.
 RECURSOS_GOOGLE = [
     ("App · Conta aberta", "Vídeo", "Abra sua conta em 5 minutos", "Melhor", .24),
     ("App · Conta aberta", "Vídeo", "Pix grátis e rendendo", "Bom", .18),
@@ -437,6 +439,77 @@ for ln in linhas:
         alvo[j + 1] += ln[p]
 
 # ---------------------------------------------------------------------------
+# (14/12, aba Assets) Google Ads por recurso (App e PMax) e parcela de impressões do Search.
+# Estes números são da PLATAFORMA (Google Ads), não do MMP: o MMP não abre o Google por recurso.
+# Sorteio separado (semente + 21): nada do que veio antes muda.
+# ---------------------------------------------------------------------------
+rng4 = random.Random(SEMENTE + 21)
+
+
+def ruido4(desvio):
+    return max(0.6, min(1.4, rng4.gauss(1.0, desvio)))
+
+
+def reparte(total, pesos):
+    """Divide um inteiro em partes proporcionais aos pesos; a soma bate exatamente (maiores restos)."""
+    s = sum(pesos)
+    brutos = [total * p / s for p in pesos]
+    partes = [int(math.floor(b)) for b in brutos]
+    resto = total - sum(partes)
+    for i in sorted(range(len(pesos)), key=lambda i: brutos[i] - partes[i], reverse=True)[:resto]:
+        partes[i] += 1
+    return partes
+
+
+# Efeito do rótulo do Google sobre CTR e conversão por clique (o rótulo resume justamente isso)
+ROTULO_CTR = {"Melhor": 1.18, "Bom": 1.0, "Baixo": .78, "Aprendendo": .90}
+ROTULO_CONV = {"Melhor": 1.15, "Bom": 1.0, "Baixo": .80, "Aprendendo": .85}
+# Conversões da plataforma x MMP: o Google conta conversões modeladas e por visualização, então reporta mais
+# (iOS ainda mais, porque o MMP depende do SKAN). A conversão é a ação otimizada da campanha.
+PLATAFORMA_CONV = {"Android": 1.10, "iOS": 1.20, "Web": 1.10}
+
+for i, r in enumerate(recursos):
+    r["id"] = "r%02d" % (i + 1)
+
+IU = {m: CAMPOS.index(m) for m in ("investimento", "impressoes", "cliques", "instalacoes", "contas")}
+por_camp_dia = {}
+for ln in linhas:
+    c = grupo_de[unidades[ln[1]]["grupo"]]["campanha"]
+    a = por_camp_dia.setdefault((c, ln[0]), {m: 0 for m in IU})
+    for m, p in IU.items():
+        a[m] += ln[p]
+
+linhas_recursos = []
+for camp in campanhas:
+    if camp["canal"] != "Google" or camp["nome"].startswith("Search"):
+        continue
+    rs = [(i, r) for i, r in enumerate(recursos) if r["campanha"] == camp["id"]]
+    conv_m = "instalacoes" if camp["objetivo"] == "Instalação" else "contas"
+    for t in range(N_DIAS):
+        a = por_camp_dia.get((camp["id"], t))
+        if not a:
+            continue
+        w_imp = [r["impressoes_parte"] * ruido4(.06) for _, r in rs]
+        w_cli = [w * ROTULO_CTR[r["rotulo"]] * ruido4(.05) for w, (_, r) in zip(w_imp, rs)]
+        w_inv = [w * ruido4(.04) for w in w_cli]
+        w_conv = [w * ROTULO_CONV[r["rotulo"]] * ruido4(.06) for w, (_, r) in zip(w_cli, rs)]
+        conv_tot = int(round(a[conv_m] * PLATAFORMA_CONV[camp["sistema"]] * ruido4(.03)))
+        imp = reparte(a["impressoes"], w_imp)
+        cli = reparte(a["cliques"], w_cli)
+        inv = reparte(a["investimento"], w_inv)
+        conv = reparte(conv_tot, w_conv)
+        for k, (i, _) in enumerate(rs):
+            cli[k] = min(cli[k], imp[k])
+            linhas_recursos.append([t, i, inv[k], imp[k], cli[k], conv[k]])
+
+# Parcela de impressões do Search (impressões recebidas ÷ impressões possíveis), por dia, x1000.
+# Base ~62%; fim de semana um pouco maior (menos concorrência); Black Friday bem menor (leilão disputado).
+parcela_search = []
+for t, data in enumerate(datas):
+    p = .62 + (.03 if data.weekday() >= 5 else 0) - .16 * BF_PESO.get((data - BLACK_FRIDAY).days, 0)
+    parcela_search.append(int(round(max(.3, min(.9, p * ruido4(.035))) * 1000)))
+
+# ---------------------------------------------------------------------------
 # Gravação
 # ---------------------------------------------------------------------------
 dados = {
@@ -454,6 +527,12 @@ dados = {
     "criativos": criativos,
     "unidades": [{k: v for k, v in u.items() if k not in ("parte", "fator")} for u in unidades],
     "recursos_google": recursos,
+    "recursos_google_fonte": "Google Ads (plataforma), não o MMP. Conversão = ação otimizada da campanha "
+                             "(instalação em App · Instalação; conta aberta nas demais), contada pelo Google.",
+    "campos_recursos": ["dia", "recurso", "investimento", "impressoes", "cliques", "conversoes"],
+    "linhas_recursos": linhas_recursos,
+    "parcela_search": {"campanha": next(c["id"] for c in campanhas if c["nome"].startswith("Search")),
+                       "unidade": "x1000 (impressões recebidas ÷ possíveis)", "dias": parcela_search},
     "campos": CAMPOS,
     "linhas": linhas,
     "campos_totais": ["dia"] + SOMAVEIS,

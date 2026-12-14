@@ -292,3 +292,40 @@ for cid, c in cri.items():
         c["canal"], c["nome"], c["formato"], c["tema"],
         dt.date.fromisoformat(c["estreia"]).strftime("%d/%m/%Y"), reais(a["investimento"] / 100, 0),
         br(a["cliques"] / a["impressoes"] * 100, 2), hook, br(a["freq_imp"] / a["impressoes"])))
+
+# ---------------------------------------------------------------------------
+# (14/12) Google Ads por recurso (App e PMax) e parcela de impressões do Search.
+# Fonte: plataforma, não o MMP. Impressões, cliques e custo dos recursos somam a campanha no dia;
+# as conversões ficam acima das do MMP (o Google conta conversões modeladas).
+# ---------------------------------------------------------------------------
+CR = {c: i for i, c in enumerate(D["campos_recursos"])}
+rec = D["recursos_google"]
+soma_rec = defaultdict(lambda: defaultdict(int))
+for ln in D["linhas_recursos"]:
+    r = rec[ln[CR["recurso"]]]
+    if not ln[CR["cliques"]] <= ln[CR["impressoes"]]:
+        erros.append("recurso com mais cliques que impressões: %s" % ln[:2])
+    for m in ("investimento", "impressoes", "cliques", "conversoes"):
+        soma_rec[(ln[0], r["campanha"])][m] += ln[CR[m]]
+mmp = defaultdict(lambda: defaultdict(int))
+for ln in D["linhas"]:
+    c = grupo[unid[ln[1]]["grupo"]]["campanha"]
+    for m in ("investimento", "impressoes", "cliques", "instalacoes", "contas"):
+        mmp[(ln[0], c)][m] += ln[C[m]]
+razao = defaultdict(lambda: [0, 0])
+for (t, c), v in soma_rec.items():
+    for m in ("investimento", "impressoes", "cliques"):
+        if v[m] != mmp[(t, c)][m]:
+            erros.append("recursos não somam a campanha: %s dia %d %s" % (c, t, m))
+    conv_m = "instalacoes" if camp[c]["objetivo"] == "Instalação" else "contas"
+    razao[camp[c]["sistema"]][0] += v["conversoes"]
+    razao[camp[c]["sistema"]][1] += mmp[(t, c)][conv_m]
+ps = D["parcela_search"]["dias"]
+if len(ps) != N or not all(300 <= p <= 900 for p in ps):
+    erros.append("parcela de impressões do Search fora de 30% a 90%")
+if erros:
+    raise SystemExit("ERRO nos recursos do Google:\n" + "\n".join(erros[:20]))
+print("\nOK: recursos do Google (App e PMax) somam impressões, cliques e custo da campanha em todos os dias (%d linhas)."
+      % len(D["linhas_recursos"]))
+print("Conversões Google Ads ÷ MMP (180 dias): " + ", ".join("%s %s" % (s, br(a / b, 2)) for s, (a, b) in sorted(razao.items())))
+print("Parcela de impressões do Search, últimos 30 dias (média simples): %s%%" % br(sum(ps[-30:]) / 30 / 10))

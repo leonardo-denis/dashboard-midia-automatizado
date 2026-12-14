@@ -448,8 +448,9 @@ svg { display: block; }
 .tabela.cri .nome small { display: inline-flex; align-items: center; gap: 5px; }
 .tabela.cri .cb { width: 84px; }
 .tabela.cri td.sp svg { width: 84px; height: 24px; display: block; }
-.tabela.cri tr.sel td { background: rgba(242, 183, 5, .05); }
-.tabela.cri tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--amarelo-ipe); }
+.tabela.cri tr.marcado td { background: rgba(242, 183, 5, .07); }
+.tabela.cri tr.marcado td:first-child { box-shadow: inset 3px 0 0 var(--amarelo-ipe); }
+.tabela.cri tr.marcado .nome b { color: var(--creme); }
 .tabela .dot, .cartao-cr .dot, .ranking .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 8px; }
 .cartao-cr { display: flex; flex-direction: column; gap: 8px; padding: 14px; text-align: left; border: 1px solid var(--linha-suave); border-radius: var(--raio); background: var(--cartao-2); color: var(--texto); font: 500 13px 'IBM Plex Sans', sans-serif; cursor: pointer; }
@@ -501,3 +502,27 @@ svg { display: block; }
 #aVazio:empty { display: none; }
 .filtros-sel { margin-bottom: 4px; }
 .tabela.cri td.n { white-space: nowrap; }
+
+/* (14/12) Assets: ícones de canal e formato antes do nome, com dica flutuante */
+.icos { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.ic-canal { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 700 10px/1 'IBM Plex Sans', sans-serif; color: #111519; cursor: default; }
+.ic-canal.Google { background: var(--google); } .ic-canal.Meta { background: var(--meta); } .ic-canal.TikTok { background: var(--tiktok); }
+.ic-fmt { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--linha-suave); color: var(--mudo); cursor: default; }
+.ic-fmt svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ic-canal:hover, .ic-fmt:hover { outline: 1px solid var(--linha); outline-offset: 1px; }
+.nome-ico { display: flex; align-items: flex-start; gap: 8px; }
+.nome-ico .icos { margin-top: 1px; }
+.nm-ico { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.cartao-cr .topo .icos { margin-top: 1px; }
+.dica-flut { position: fixed; z-index: 60; max-width: 260px; padding: 5px 9px; border-radius: 6px; background: #202832; border: 1px solid var(--linha); color: var(--texto); font: 500 12px/1.35 'IBM Plex Sans', sans-serif; pointer-events: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.kpis-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); margin-bottom: 16px; }
+@media (max-width: 1240px) { .kpis-7 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .kpis-7 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fonte-plat { flex: none; padding: 2px 8px; border: 1px solid var(--linha); border-radius: var(--raio); font-size: 11px; font-weight: 600; color: var(--mudo); white-space: nowrap; }
+.tabela.rec .nome small, .tabela.rec td.muted small { display: block; font-size: 11px; color: var(--mudo); }
+.tabela.rec { min-width: 0; }
+.tabela.rec th, .tabela.rec td { padding-left: 6px; padding-right: 6px; }
+.tabela.rec td.txt { white-space: normal; min-width: 168px; }
+.tabela.rec .cb { width: 56px; }
+#aPainelVida { scroll-margin-top: 16px; }
+.tabela.rec td.d { white-space: nowrap; }

@@ -1,6 +1,6 @@
 // Aba Assets ("mesa de trabalho"): quais criativos funcionam, quais cansaram e o que produzir a seguir.
 // Todo número vem de data/dados.js e toda regra (cansado, fraco, concentração, novo) de assets/js/regras.js.
-// Google: o Google não informa custo por recurso; aparecem as palavras-chave do Search e os rótulos dos recursos.
+// Google: palavras-chave do Search (MMP) e recursos de App/PMax com os números do Google Ads (o MMP não abre o Google por recurso).
 window.IPE_ASSETS = (function () {
   var I = window.IPE;
   var D = I.D, R = I.R, RC = R.criativos, N = I.N, C = I.COR;
@@ -13,6 +13,21 @@ window.IPE_ASSETS = (function () {
   function doCanal(cn) { return (cn === 'Meta' ? 'da ' : 'do ') + cn; }
   function diasTxt(cr) { return cr.ini === 0 ? N + '+' : String(N - cr.ini); }   // no ar desde antes do início da base
   function curto(t, n) { t = t.replace(/"/g, ''); if (t.length <= n) return t; var c = t.slice(0, n); return c.slice(0, c.lastIndexOf(' ')) + '…'; }
+  // ícones de canal e formato, com dica (data-dica) mostrada ao passar o mouse
+  var INI = { Google: 'G', Meta: 'M', TikTok: 'T' };
+  var FMT = {
+    'Vídeo': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+    'Estático': '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>',
+    'Carrossel': '<rect x="7" y="5" width="10" height="14" rx="1.5"/><path d="M4 7v10M20 7v10"/>',
+    'Vídeo UGC': '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 17a3.5 3.5 0 0 1 7 0"/>',
+    'Criador': '<circle cx="10" cy="8" r="3.2"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="m18.5 3 .8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/>'
+  };
+  var DICA_FMT = { 'Vídeo': 'Vídeo', 'Estático': 'Estático (imagem)', 'Carrossel': 'Carrossel', 'Vídeo UGC': 'Vídeo UGC (gravado por cliente, estilo caseiro)', 'Criador': 'Criador de conteúdo (influenciador)' };
+  function icoCanal(cn) { return '<span class="ic-canal ' + cn + '" data-dica="Canal: ' + cn + '" aria-label="Canal: ' + cn + '" role="img">' + INI[cn] + '</span>'; }
+  function icoFormato(f) {
+    return '<span class="ic-fmt" data-dica="Formato: ' + esc(DICA_FMT[f] || f) + '" aria-label="Formato: ' + esc(f) + '" role="img"><svg viewBox="0 0 24 24" aria-hidden="true">' + (FMT[f] || FMT['Estático']) + '</svg></span>';
+  }
+  function icones(cr) { return '<span class="icos">' + icoCanal(cr.canal) + icoFormato(cr.formato) + '</span>'; }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   // ---------- cadastro ----------
@@ -198,49 +213,52 @@ window.IPE_ASSETS = (function () {
     $('aNotaAlertas').textContent = 'Cansado: últimos 7 dias contra os 7 dias de 4 semanas antes (fixo, não segue o período) · fraco: CTR ou hook ' + pct(RC.fraco.abaixoDaMedia, 0) + ' ou mais abaixo da média do canal no período · concentração: mais de ' + pct(RC.concentracao.acimaDoGrupo, 0) + ' da verba do grupo no período · clique para ver o ciclo de vida';
   }
 
-  // ---------- matriz de decisão: CTR x CAC contra a referência ----------
+  // ---------- matriz de decisão: CTR x pLTV/CAC ----------
+  // Linhas no CTR médio da seleção e no pLTV/CAC 1,0 (abaixo disso o criativo não se paga em 180 dias).
+  // Os nomes dos quadrantes evitam Escalar/Otimizar/Pausar: os selos são das campanhas, por regra fixa.
   function matriz(L, sel, a, b) {
-    var T = totais(sel, a, b), ctrM = T.ctr * 100;
-    var dados = L.filter(function (l) { return l.t.contas > 0; }).map(function (l) {
-      return { value: [+(l.t.ctr * 100).toFixed(3), +l.t.cacIdx.toFixed(1), l.t.investimento], l: l, itemStyle: { color: C[l.cr.canal], opacity: 0.78, borderColor: '#111519', borderWidth: 1 } };
+    var T = totais(sel, a, b), ctrM = T.ctr * 100, CORTE = 1;
+    var dados = L.filter(function (l) { return l.t.investimento > 0 && isFinite(l.t.pltvCac); }).map(function (l) {
+      return { value: [+(l.t.ctr * 100).toFixed(3), +l.t.pltvCac.toFixed(3), l.t.investimento], l: l, itemStyle: { color: C[l.cr.canal], opacity: 0.78, borderColor: '#111519', borderWidth: 1 } };
     });
     var xs = dados.map(function (d) { return d.value[0]; }), ys = dados.map(function (d) { return d.value[1]; });
     var PX = 0.3, xMin = Math.max(0, Math.floor(Math.min.apply(null, xs) / PX - 0.3) * PX), xMax = Math.ceil(Math.max.apply(null, xs) / PX + 0.3) * PX;
     xMin = +xMin.toFixed(1); xMax = +xMax.toFixed(1);
-    var yMin = Math.floor(Math.min.apply(null, ys.concat([100])) / 10 - 1) * 10, yMax = Math.ceil(Math.max.apply(null, ys.concat([100])) / 10 + 1) * 10;
+    var PY = 0.25, yMin = Math.max(0, Math.floor(Math.min.apply(null, ys.concat([CORTE])) / PY - 0.4) * PY), yMax = Math.ceil(Math.max.apply(null, ys.concat([CORTE])) / PY + 0.4) * PY;
     var maxInv = Math.max.apply(null, dados.map(function (d) { return d.value[2]; }));
     var fonte = { color: C.mudo, fontFamily: 'IBM Plex Sans' };
     var top = dados.slice().sort(function (p, q) { return q.value[2] - p.value[2]; }).slice(0, 6).map(function (d) { return d.l.id; });
     function area(x0, y0, x1, y1, nome, pos) {
       return [{ name: nome, xAxis: x0, yAxis: y0, label: { position: pos } }, { xAxis: x1, yAxis: y1 }];
     }
-    var gm = I.grafico('gMatriz', 'Matriz de decisão: CTR contra CAC em relação à referência; bolha = verba');
+    var gm = I.grafico('gMatriz', 'Matriz de decisão: CTR contra pLTV/CAC; bolha = verba, cor = canal');
     if (!gm.__clique) { gm.__clique = true; gm.on('click', function (p) { if (p.data && p.data.l) escolher(p.data.l.id); }); }
     gm.setOption({
-      grid: { left: 64, right: 24, top: 20, bottom: 48 },
+      grid: { left: 56, right: 24, top: 20, bottom: 48 },
       tooltip: Object.assign({ formatter: function (p) {
         var l = p.data.l; if (!l) return '';
-        return '<b>' + esc(l.cr.nome) + '</b><br>' + l.cr.canal + ' · ' + l.cr.formato + ' · ' + l.cr.tema + '<br>CTR ' + pct(l.t.ctr, 2) + ' · CAC ' + brl2(l.t.cac) + ' (ref. ' + brl2(l.t.cacRef) + ', ' + br(l.t.cacIdx, 0) + ')<br>Verba ' + brl(l.t.investimento) + ' (' + pct(l.parte) + ') · ' + l.status;
+        return '<b>' + esc(l.cr.nome) + '</b><br>' + l.cr.canal + ' · ' + l.cr.formato + ' · ' + l.cr.tema + '<br>CTR ' + pct(l.t.ctr, 2) + ' · pLTV/CAC ' + br(l.t.pltvCac, 2) +
+          (l.t.contas > 0 ? ' · CAC ' + brl2(l.t.cac) : '') + '<br>Verba ' + brl(l.t.investimento) + ' (' + pct(l.parte) + ') · ' + l.status;
       } }, I.TOOLTIP),
       xAxis: Object.assign({ type: 'value', min: xMin, max: xMax, interval: PX, name: 'CTR (%)', nameLocation: 'middle', nameGap: 28, nameTextStyle: fonte }, I.EIXO, { axisLabel: Object.assign({ formatter: function (v) { return br(v, 1) + '%'; } }, fonte) }),
-      yAxis: Object.assign({ type: 'value', min: yMin, max: yMax, inverse: true, name: 'CAC x referência (100 = na referência; menor é melhor)', nameLocation: 'middle', nameGap: 44, nameTextStyle: fonte }, I.EIXO, { axisLabel: Object.assign({}, fonte) }),
+      yAxis: Object.assign({ type: 'value', min: yMin, max: yMax, interval: PY, name: 'pLTV/CAC (maior é melhor)', nameLocation: 'middle', nameGap: 38, nameTextStyle: fonte }, I.EIXO, { axisLabel: Object.assign({ formatter: function (v) { return br(v, 2); } }, fonte) }),
       series: [{
         type: 'scatter', data: dados,
         symbolSize: function (v) { return 10 + 38 * Math.sqrt(v[2] / maxInv); },
         label: { show: true, position: 'right', distance: 6, color: '#C9D2DC', fontFamily: 'IBM Plex Sans', fontSize: 10.5, formatter: function (p) { return top.indexOf(p.data.l.id) >= 0 ? curto(p.data.l.cr.nome, 24) : ''; } },
         labelLayout: { hideOverlap: true },
         markLine: { silent: true, symbol: 'none', lineStyle: { color: C.mudo, type: 'dashed' }, label: Object.assign({}, fonte, { fontSize: 10.5 }),
-          data: [{ xAxis: +ctrM.toFixed(3), label: { formatter: 'CTR médio ' + br(ctrM, 2) + '%', position: 'insideStartTop' } }, { yAxis: 100, label: { formatter: 'na referência', position: 'insideEndBottom' } }] },
+          data: [{ xAxis: +ctrM.toFixed(3), label: { formatter: 'CTR médio ' + br(ctrM, 2) + '%', position: 'insideStartTop' } }, { yAxis: CORTE, label: { formatter: 'pLTV/CAC 1,0', position: 'insideEndBottom' } }] },
         markArea: { silent: true, itemStyle: { color: 'rgba(0,0,0,0)' }, label: Object.assign({ fontSize: 11.5, fontWeight: 700, color: '#8FA0B3', padding: 6 }, { fontFamily: 'IBM Plex Sans' }),
           data: [
-            area(ctrM, yMin, xMax, 100, 'Escalar', 'insideTopRight'),
-            area(xMin, yMin, ctrM, 100, 'Converte, mas atrai pouco: testar ganchos', 'insideTopLeft'),
-            area(ctrM, 100, xMax, yMax, 'Atrai, mas não converte: revisar a promessa', 'insideBottomRight'),
-            area(xMin, 100, ctrM, yMax, 'Pausar', 'insideBottomLeft')
+            area(ctrM, CORTE, xMax, yMax, 'Atrai e se paga', 'insideTopRight'),
+            area(xMin, CORTE, ctrM, yMax, 'Se paga, mas atrai pouco: testar ganchos', 'insideTopLeft'),
+            area(ctrM, yMin, xMax, CORTE, 'Atrai, mas não se paga: revisar a promessa', 'insideBottomRight'),
+            area(xMin, yMin, ctrM, CORTE, 'Não atrai nem se paga', 'insideBottomLeft')
           ] }
       }]
     }, true);
-    $('aNotaMatriz').textContent = 'Eixo vertical: CAC do criativo ÷ referência das campanhas onde rodou (iOS com iOS, Android com Android), em 100 = na referência; para cima é mais barato · linha vertical: CTR médio da seleção · bolha = verba · cor = canal · nomes nos 6 maiores';
+    $('aNotaMatriz').textContent = 'Eixo vertical: pLTV/CAC do criativo (pLTV de 180 dias previsto ÷ investimento nas contas abertas); acima de 1,0 o criativo se paga · linha vertical: CTR médio da seleção · bolha = verba · cor = canal · nomes nos 6 maiores · os selos Escalar/Otimizar/Pausar são das campanhas (regra fixa) e não desta matriz';
   }
 
   // ---------- criativos: tabela ou cartões ----------
@@ -263,8 +281,8 @@ window.IPE_ASSETS = (function () {
       $('aLista').innerHTML = '<div class="cartoes">' + L.map(function (l) {
         var t = l.t;
         return '<button type="button" class="cartao-cr' + (l.id === estado.sel ? ' ativo' : '') + '" data-id="' + l.id + '">' +
-          '<span class="topo"><span class="dot ' + l.cr.canal + '"></span><b>' + esc(l.cr.nome) + '</b>' + statusHtml(l.status) + '</span>' +
-          '<span class="meta">' + l.cr.canal + ' · ' + esc(l.cr.formato) + ' · ' + esc(l.cr.tema) + ' · ' + diasTxt(l.cr) + ' dias no ar</span>' +
+          '<span class="topo">' + icones(l.cr) + '<b>' + esc(l.cr.nome) + '</b>' + statusHtml(l.status) + '</span>' +
+          '<span class="meta">' + esc(l.cr.tema) + ' · ' + diasTxt(l.cr) + ' dias no ar</span>' +
           '<span class="nums"><span><small>Verba</small><b>' + brl(t.investimento) + '</b><i>' + pct(l.parte) + '</i></span><span><small>CTR</small><b>' + pct(t.ctr, 2) + '</b></span>' +
           '<span><small>Hook</small><b>' + (l.cr.video ? pct(t.hook) : '—') + '</b></span><span><small>CAC</small><b>' + (t.contas > 0 ? brl2(t.cac) : '—') + '</b><i>' + (t.cacIdx ? 'índice ' + br(t.cacIdx, 0) + ' (ref. = 100)' : '') + '</i></span>' +
           '<span><small>Freq.</small><b>' + br(t.freq, 1) + '</b></span><span><small>pLTV/CAC</small><b>' + br(t.pltvCac, 2) + '</b></span></span>' +
@@ -274,7 +292,7 @@ window.IPE_ASSETS = (function () {
       var h = '<table class="tabela cri"><thead><tr><th class="e">Criativo</th><th class="d">Dias<br>no ar</th><th class="d">Verba</th><th class="d">CTR</th><th class="d">Hook</th><th class="d" title="Visualizações até o fim ÷ visualizações de 3 s">Ret.<br>100%</th><th class="d">Freq.</th><th class="d">CPI</th><th class="d">Inst.<br>› conta</th><th class="d">Contas</th><th class="d" title="CAC contra a referência das campanhas onde o criativo rodou">CAC</th><th class="d">pLTV/<br>CAC</th><th>CTR por dia</th><th>Status</th></tr></thead><tbody>';
       L.forEach(function (l) {
         var t = l.t, v = l.cr.video;
-        h += '<tr class="camp' + (l.id === estado.sel ? ' sel' : '') + '" data-id="' + l.id + '"><td class="e"><span class="nome"><b>' + esc(l.cr.nome) + '</b><small><span class="dot ' + l.cr.canal + '"></span>' + l.cr.canal + ' · ' + esc(l.cr.formato) + ' · ' + esc(l.cr.tema) + '</small></span></td>' +
+        h += '<tr class="camp' + (l.id === estado.sel ? ' marcado' : '') + '" data-id="' + l.id + '"><td class="e"><span class="nome-ico">' + icones(l.cr) + '<span class="nome"><b>' + esc(l.cr.nome) + '</b><small>' + esc(l.cr.tema) + '</small></span></span></td>' +
           '<td class="d n">' + diasTxt(l.cr) + '</td>' +
           '<td class="d"><span class="n">' + brl(t.investimento) + '</span> <small class="muted">' + pct(l.parte) + '</small><span class="cb"><i style="width:' + Math.max(2, t.investimento / maxInv * 100).toFixed(1) + '%"></i></span></td>' +
           '<td class="d n">' + pct(t.ctr, 2) + '</td><td class="d n">' + (v ? pct(t.hook) : '—') + '</td><td class="d n">' + (v ? pct(t.ret100) : '—') + '</td>' +
@@ -380,19 +398,95 @@ window.IPE_ASSETS = (function () {
     var med = mediasCanal(N - window.IPE_ESTADO.periodo, N);
     $('aHook').innerHTML = rk.map(function (l, i) {
       var m = med[l.cr.canal].hook;
-      return '<div class="rk' + (l.fHook ? ' fraco' : '') + '"><span class="pos">' + (i + 1) + '</span><span class="nm"><b>' + esc(l.cr.nome) + '</b><small><span class="dot ' + l.cr.canal + '"></span>' + l.cr.canal + ' · ' + esc(l.cr.formato) + '</small></span>' +
+      return '<div class="rk' + (l.fHook ? ' fraco' : '') + '"><span class="pos">' + (i + 1) + '</span><span class="nm-ico">' + icones(l.cr) + '<span class="nm"><b>' + esc(l.cr.nome) + '</b><small>' + esc(l.cr.tema) + '</small></span></span>' +
         '<span class="br"><i style="width:' + (l.t.hook / mx * 100).toFixed(1) + '%"></i><u style="left:' + (m / mx * 100).toFixed(1) + '%" title="média ' + doCanal(l.cr.canal) + ': ' + pct(m) + '"></u></span><span class="vl">' + pct(l.t.hook) + '</span></div>';
     }).join('');
     $('aNotaHook').textContent = 'Visualizações de 3 s ÷ impressões no período · traço = média do canal · em âmbar, abaixo da regra de "fraco"';
   }
 
-  // ---------- Google: palavras-chave do Search e recursos de App/PMax ----------
-  function google(a, b) {
+  // ---------- Google: indicadores, palavras-chave do Search e recursos de App/PMax ----------
+  // Recursos: números da plataforma (Google Ads). O MMP não abre o Google por recurso.
+  var CRx = {}; D.campos_recursos.forEach(function (c, i) { CRx[c] = i; });
+  var MR = ['investimento', 'impressoes', 'cliques', 'conversoes'];
+  var porRec = {};   // índice do recurso -> métrica -> Float64Array(N)
+  D.linhas_recursos.forEach(function (l) {
+    var r = porRec[l[CRx.recurso]];
+    if (!r) { r = porRec[l[CRx.recurso]] = {}; MR.forEach(function (m) { r[m] = new Float64Array(N); }); }
+    MR.forEach(function (m) { r[m][l[CRx.dia]] += l[CRx[m]] / (m === 'investimento' ? 100 : 1); });
+  });
+  function somaRec(i, m, a, b) { var s = porRec[i][m], t = 0; for (var d = Math.max(0, a); d < b; d++) t += s[d]; return t; }
+  // métricas MMP das campanhas Google (todas as unidades, inclusive grupos de App/PMax), por campanha e dia
+  var mmpG = {}, invGrupoG = {};
+  D.linhas.forEach(function (l) {
+    var c = campPorId[grupoPorId[D.unidades[l[ci.unidade]].grupo].campanha]; if (c.canal !== 'Google') return;
+    var a = mmpG[c.id]; if (!a) { a = mmpG[c.id] = { investimento: new Float64Array(N), impressoes: new Float64Array(N), cliques: new Float64Array(N) }; }
+    a.investimento[l[ci.dia]] += l[ci.investimento] / 100; a.impressoes[l[ci.dia]] += l[ci.impressoes]; a.cliques[l[ci.dia]] += l[ci.cliques];
+    var g = D.unidades[l[ci.unidade]].grupo;
+    (invGrupoG[g] = invGrupoG[g] || new Float64Array(N))[l[ci.dia]] += l[ci.investimento];
+  });
+  function somaG(camps, m, a, b) {
+    var t = 0; camps.forEach(function (c) { var s = mmpG[c.id][m]; for (var d = Math.max(0, a); d < b; d++) t += s[d]; }); return t;
+  }
+  // parcela de impressões do Search no período = impressões recebidas ÷ impressões possíveis (recebidas ÷ parcela do dia)
+  function parcelaSearch(a, b) {
+    var ps = D.parcela_search, im = mmpG[ps.campanha].impressoes, rec = 0, pos = 0;
+    for (var d = Math.max(0, a); d < b; d++) { rec += im[d]; pos += im[d] / (ps.dias[d] / 1000); }
+    return pos > 0 ? rec / pos : null;
+  }
+
+  // variação em pontos percentuais (para parcelas), no mesmo formato do delta
+  function deltaPP(v, vA) {
+    var d = (v - vA) * 100;
+    return '<span class="dl ' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '+' : '−') + br(Math.abs(d), 1) + ' p.p. <small>vs. anterior</small></span>';
+  }
+  function google(a, b, antA) {
     var mostrar = estado.canal === 'Todos' || estado.canal === 'Google';
     $('aSecGoogle').hidden = !mostrar;
     if (!mostrar) return;
     var campsG = D.campanhas.filter(function (c) { return c.canal === 'Google' && campOk(c); });
-    var temSearch = campsG.some(function (c) { return c.nome.indexOf('Search') === 0; });
+    var search = campsG.filter(function (c) { return c.nome.indexOf('Search') === 0; });
+    var appPmax = campsG.filter(function (c) { return c.nome.indexOf('Search') !== 0; });
+    var temSearch = search.length > 0;
+
+    // recursos de App e PMax, agregados por campanha (Android e iOS somados), tipo e texto
+    var rec = {};
+    D.recursos_google.forEach(function (r, i) {
+      var c = campPorId[r.campanha]; if (!campOk(c) || !porRec[i]) return;
+      var k = c.nome + '|' + r.tipo + '|' + r.texto;
+      if (!rec[k]) rec[k] = { campanha: c.nome, tipo: r.tipo, texto: r.texto, rotulo: r.rotulo, sist: [], imp: 0, cli: 0, inv: 0, conv: 0, conv_m: c.objetivo === 'Instalação' ? 'instalação' : 'conta aberta' };
+      var x = rec[k];
+      x.imp += somaRec(i, 'impressoes', a, b); x.cli += somaRec(i, 'cliques', a, b); x.inv += somaRec(i, 'investimento', a, b); x.conv += somaRec(i, 'conversoes', a, b);
+      x.sist.push(c.sistema);
+    });
+    var ROT = { Melhor: 0, Bom: 1, Baixo: 2, Aprendendo: 3 };
+    var rs = Object.keys(rec).map(function (k) { return rec[k]; }).filter(function (r) { return r.imp > 0; })
+      .sort(function (p, q) { return p.campanha.localeCompare(q.campanha) || ROT[p.rotulo] - ROT[q.rotulo] || q.imp - p.imp; });
+
+    // ---- indicadores do Google ----
+    var gruposAtivos = D.grupos.filter(function (g) {
+      if (!appPmax.some(function (c) { return c.id === g.campanha; })) return false;
+      var s = invGrupoG[g.id], t = 0; for (var d = Math.max(0, a); d < b; d++) t += s[d]; return t > 0;
+    });
+    var nApp = gruposAtivos.filter(function (g) { return campPorId[g.campanha].nome.indexOf('PMax') !== 0; }).length;
+    var porTipo = {}; rs.forEach(function (r) { porTipo[r.tipo] = (porTipo[r.tipo] || 0) + 1; });
+    var PLURAL = { 'Vídeo': 'vídeos', 'Imagem': 'imagens', 'Título': 'títulos', 'Descrição': 'descrições' };
+    var nMelhor = rs.filter(function (r) { return r.rotulo === 'Melhor'; }).length;
+    var kws = UNI.filter(function (x) { return x.u.tipo === 'palavra' && porU[x.i] && campOk(x.c) && soma([x], 'investimento', a, b) > 0; });
+    var ctr = somaG(campsG, 'cliques', a, b) / somaG(campsG, 'impressoes', a, b), ctrA = somaG(campsG, 'cliques', antA, a) / somaG(campsG, 'impressoes', antA, a);
+    var cpc = somaG(campsG, 'investimento', a, b) / somaG(campsG, 'cliques', a, b), cpcA = somaG(campsG, 'investimento', antA, a) / somaG(campsG, 'cliques', antA, a);
+    var ps = temSearch ? parcelaSearch(a, b) : null, psA = temSearch ? parcelaSearch(antA, a) : null;
+    var ks = [
+      { lb: 'Grupos de recursos ativos', v: appPmax.length ? br(gruposAtivos.length) : '—', nota: appPmax.length ? nApp + ' em App · ' + (gruposAtivos.length - nApp) + ' em PMax' : 'sem App ou PMax na seleção' },
+      { lb: 'Recursos ativos por tipo', v: rs.length ? br(rs.length) : '—', nota: rs.length ? ['Vídeo', 'Imagem', 'Título', 'Descrição'].filter(function (t) { return porTipo[t]; }).map(function (t) { return porTipo[t] + ' ' + (porTipo[t] > 1 ? PLURAL[t] : t.toLowerCase()); }).join(' · ') : 'sem App ou PMax na seleção' },
+      { lb: '% com rótulo "Melhor"', v: rs.length ? pct(nMelhor / rs.length) : '—', nota: rs.length ? nMelhor + ' de ' + rs.length + ' recursos' : '' },
+      { lb: 'Palavras-chave ativas', v: temSearch ? br(kws.length) : '—', nota: temSearch ? 'com investimento no período' : 'sem Search na seleção' },
+      { lb: 'CTR médio', v: pct(ctr, 2), d: delta(ctr, ctrA) },
+      { lb: 'CPC médio', v: brl2(cpc), d: delta(cpc, cpcA, true) },
+      { lb: 'Parcela de impr. do Search', v: ps !== null ? pct(ps) : '—', nota: ps !== null ? null : 'sem Search na seleção', d: ps !== null ? deltaPP(ps, psA) : null }
+    ];
+    $('aKpisGoogle').innerHTML = ks.map(cartao).join('');
+
+    // ---- palavras-chave do Search ----
     $('aPainelPalavras').hidden = !temSearch;
     if (temSearch) {
       var ref = R.cacReferenciaCampanha.c05;
@@ -410,37 +504,23 @@ window.IPE_ASSETS = (function () {
           '<td class="d"><span class="n">' + brl2(cac) + '</span><br>' + tag({ texto: d.texto.replace('da meta de', 'da ref. de'), cls: d.cls }) + '</td></tr>';
       });
       $('aPalavras').innerHTML = h + '</tbody></table>';
-      $('aNotaPalavras').textContent = 'Search · Genérico (web-to-app), as 10 maiores por investimento no período · CAC contra a referência da campanha (R$ ' + br(ref) + ')';
+      $('aNotaPalavras').textContent = 'Search · Genérico (web-to-app), as 10 maiores por investimento no período · CAC contra a referência da campanha (R$ ' + br(ref) + ') · fonte: MMP';
     }
-    // recursos: rótulo do Google; impressões estimadas = impressões da campanha no período x participação do recurso
-    var impC = impressoesCampanha(a, b);
-    var rec = {};
-    D.recursos_google.forEach(function (r) {
-      var c = campPorId[r.campanha]; if (!campOk(c) || c.nome.indexOf('Search') === 0) return;
-      var k = c.nome + '|' + r.tipo + '|' + r.texto;
-      if (!rec[k]) rec[k] = { campanha: c.nome, tipo: r.tipo, texto: r.texto, rotulo: r.rotulo, imp: 0, sist: [] };
-      rec[k].imp += impC[c.id] * r.impressoes_parte; rec[k].sist.push(c.sistema);
-    });
-    var ROT = { Melhor: 0, Bom: 1, Baixo: 2, Aprendendo: 3 };
-    var rs = Object.keys(rec).map(function (k) { return rec[k]; }).sort(function (p, q) { return p.campanha.localeCompare(q.campanha) || ROT[p.rotulo] - ROT[q.rotulo] || q.imp - p.imp; });
+
+    // ---- recursos de App e PMax (Google Ads) ----
     $('aPainelRecursos').hidden = !rs.length;
-    var hr = '<table class="tabela rec"><thead><tr><th class="e">Recurso</th><th class="e">Campanha</th><th class="e">Tipo</th><th class="d" title="Impressões da campanha no período x participação do recurso">Impressões (est.)</th><th>Rótulo do Google</th></tr></thead><tbody>';
+    var mxI = rs.length ? Math.max.apply(null, rs.map(function (r) { return r.inv; })) : 1;
+    var hr = '<table class="tabela rec"><thead><tr><th class="e">Recurso</th><th class="e">Campanha</th><th class="d">Impressões</th><th class="d">Cliques</th><th class="d">CTR</th><th class="d">Custo</th>' +
+      '<th class="d" title="Ação otimizada da campanha (instalação ou conta aberta), contada pelo Google">Conversões</th><th class="d">Custo por<br>conversão</th><th class="d" title="O Google não informa frequência por recurso em App e PMax">Freq.</th><th>Rótulo do Google</th></tr></thead><tbody>';
     rs.forEach(function (r) {
-      hr += '<tr><td class="e txt"><b>' + esc(r.texto) + '</b></td><td class="e muted">' + esc(r.campanha) + ' · ' + uniq(r.sist).join(' e ') + '</td><td class="e muted">' + esc(r.tipo) + '</td><td class="d n">' + I.mil(r.imp) + '</td><td><span class="rot rot-' + r.rotulo.toLowerCase() + '">' + r.rotulo + '</span></td></tr>';
+      hr += '<tr><td class="e txt"><span class="nome"><b>' + esc(r.texto) + '</b><small>' + esc(r.tipo) + '</small></span></td><td class="e muted">' + esc(r.campanha) + '<br><small>' + uniq(r.sist).join(' e ') + ' · conversão: ' + r.conv_m + '</small></td>' +
+        '<td class="d n">' + I.mil(r.imp) + '</td><td class="d n">' + br(r.cli) + '</td><td class="d n">' + pct(r.cli / r.imp, 2) + '</td>' +
+        '<td class="d"><span class="n">' + brl(r.inv) + '</span><span class="cb"><i style="width:' + Math.max(2, r.inv / mxI * 100).toFixed(1) + '%"></i></span></td>' +
+        '<td class="d n">' + br(r.conv) + '</td><td class="d n">' + (r.conv > 0 ? brl2(r.inv / r.conv) : '—') + '</td><td class="d n muted">—</td>' +
+        '<td><span class="rot rot-' + r.rotulo.toLowerCase() + '">' + r.rotulo + '</span></td></tr>';
     });
     $('aRecursos').innerHTML = hr + '</tbody></table>';
-    $('aNotaRecursos').textContent = 'O Google não informa custo nem CAC por recurso em App e PMax: só o rótulo de desempenho (Melhor, Bom, Baixo, Aprendendo) e a participação nas impressões · Android e iOS somados';
-  }
-  var _impCache = {};
-  function impressoesCampanha(a, b) {
-    var k = a + ':' + b; if (_impCache[k]) return _impCache[k];
-    var r = {};
-    D.linhas.forEach(function (l) {
-      if (l[ci.dia] < a || l[ci.dia] >= b) return;
-      var c = grupoPorId[D.unidades[l[ci.unidade]].grupo].campanha;
-      r[c] = (r[c] || 0) + l[ci.impressoes];
-    });
-    return (_impCache[k] = r);
+    $('aNotaRecursos').textContent = 'Números do Google Ads, não do MMP: o MMP não abre o Google por recurso, então não há CAC nem pLTV por recurso · conversões contadas pelo Google (inclui conversões modeladas; ficam acima das do MMP) · frequência "—": o Google não informa frequência por recurso em App e PMax · Android e iOS somados';
   }
 
   // ---------- render ----------
@@ -462,8 +542,8 @@ window.IPE_ASSETS = (function () {
     var L = sel.length ? porCriativo(sel, a, b) : [];
     var vazio = !L.length;
     ['aSecInd', 'aSecAlertas', 'aSecMatriz', 'aSecCriativos', 'aSecGrupos', 'aSecVida'].forEach(function (id) { $(id).hidden = vazio; });
-    $('aVazio').innerHTML = vazio ? '<div class="reservado"><span class="ico">' + I.icone('sobre') + '</span><div><b>' + (soGoogle ? 'O Google não informa custo por criativo' : 'Nenhum criativo nesta combinação') + '</b><p>' +
-      (soGoogle ? 'Em App e PMax o Google mostra só o rótulo de desempenho de cada recurso; no Search, o nível mais baixo com custo é a palavra-chave. Os dois estão logo abaixo.' : 'Escolha outro canal, campanha, tipo, formato ou tema. Criativos com custo existem só na Meta e no TikTok.') + '</p></div></div>' : '';
+    $('aVazio').innerHTML = vazio ? '<div class="reservado"><span class="ico">' + I.icone('sobre') + '</span><div><b>' + (soGoogle ? 'No Google, o criativo é o recurso' : 'Nenhum criativo nesta combinação') + '</b><p>' +
+      (soGoogle ? 'O MMP não abre o Google por recurso: em App e PMax os números de cada recurso vêm do próprio Google Ads (sem CAC nem pLTV); no Search, o nível mais baixo é a palavra-chave. Os dois estão logo abaixo.' : 'Escolha outro canal, campanha, tipo, formato ou tema. Criativos com custo existem só na Meta e no TikTok.') + '</p></div></div>' : '';
     ultimo = { L: L, sel: sel, a: a, b: b };
     if (!vazio) {
       kpis(L, sel, a, b, antA);
@@ -474,7 +554,7 @@ window.IPE_ASSETS = (function () {
       cicloVida(L);
       retencao(L);
     }
-    google(a, b);
+    google(a, b, antA);
   }
 
   function escolher(id) {
@@ -482,7 +562,7 @@ window.IPE_ASSETS = (function () {
     estado.sel = id;
     cicloVida(ultimo.L);
     lista(ultimo.L, ultimo.a, ultimo.b);
-    $('aPainelVida').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('aPainelVida').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function iniciar() {
@@ -513,6 +593,16 @@ window.IPE_ASSETS = (function () {
       var el = e.target.closest('[data-id]'); if (el) escolher(el.dataset.id);
     });
     $('aSelVida').addEventListener('change', function () { estado.sel = $('aSelVida').value; cicloVida(ultimo.L); lista(ultimo.L, ultimo.a, ultimo.b); });
+    var dica = document.createElement('div'); dica.className = 'dica-flut'; dica.setAttribute('role', 'tooltip'); dica.hidden = true; document.body.appendChild(dica);
+    $('vAssets').addEventListener('mouseover', function (e) {
+      var el = e.target.closest('[data-dica]'); if (!el) { dica.hidden = true; return; }
+      dica.textContent = el.dataset.dica; dica.hidden = false;
+      var r = el.getBoundingClientRect(), w = dica.offsetWidth;
+      dica.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+      dica.style.top = (r.top - dica.offsetHeight - 6 < 4 ? r.bottom + 6 : r.top - dica.offsetHeight - 6) + 'px';
+    });
+    $('vAssets').addEventListener('mouseleave', function () { dica.hidden = true; });
+    window.addEventListener('scroll', function () { dica.hidden = true; }, true);
     $('aRetChips').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       var id = b.dataset.m, i = estado.ret.indexOf(id);
