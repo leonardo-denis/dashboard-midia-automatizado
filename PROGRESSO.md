@@ -7,7 +7,7 @@
 - [x] 4. Script de dados fictícios (10/12)
 - [ ] 5. Visão geral de verdade (redesenhada em 11/12 como "sala de controle") + publicar no GitHub Pages (falta o push e ativar o Pages)
 - [x] 6. Abas Canais e Assets (11/12)
-- [ ] 7. Textos da IA (Diagnóstico, Explicar, Recomendações): todos escritos em 14/12, aguardando revisão do Leo (selos já em regras.js)
+- [x] 7. Textos da IA (Diagnóstico, Explicar, Recomendações) e selos (14/12)
 - [ ] 8. Aba Sobre, README PT/EN, GIF, post do LinkedIn, racional do nome
 
 ## Diário
@@ -411,3 +411,9 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 **Conferência:** `conferir_textos_ia.py` com OK (99 blocos, 392 números). Ele pegou 3 números meus errados de arredondamento (48,5% → 48,4%; R$ 38,6 mil → R$ 38,7 mil; R$ 26,4 mil → R$ 26,5 mil). Na página (servidor local temporário): cartões de Todos, Google, Meta e TikTok batem; as 16 visões mostram o Diagnóstico; o Explicar está ligado nas 15 campanhas nos 3 períodos; na Assets, as 4 visões mostram as Recomendações e os números dos criativos (16,3%, 1,72, 1,8, 3,7, hook de 51,0%) batem. A conferência na página mostrou que a vida útil segue o filtro de canal (Vídeo UGC ~41 dias na Meta, ~40 no total): o texto da Meta foi corrigido e o script passou a usar o valor por canal. Console sem erro.
 
 **Falta:** revisão do Leo; depois "Pergunte ao analista" e a etapa 8.
+
+### 14/12: etapa 7 aprovada, ajuste final
+- O Leo aprovou os textos. Ajuste: "Abra sua conta em 5 minutos" aparecia como fraco na Meta e como modelo no Google. As Recomendações Meta 4, TikTok 4 e Google 5 agora explicam que a mesma mensagem funciona com quem já busca conta (intenção, Google) e não com quem está no feed (descoberta, Meta e TikTok).
+- `conferir_textos_ia.py` ganhou a checagem de que o criativo da Meta e o "Passo a passo para abrir a conta" do TikTok têm o mesmo tema ("Abrir conta em minutos") e estão fracos. Conferência com OK (99 blocos, 393 números).
+
+**Próximo passo:** "Pergunte ao analista" e etapa 8.

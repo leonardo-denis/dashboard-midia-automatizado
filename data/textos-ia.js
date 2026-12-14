@@ -359,7 +359,7 @@ window.IPE_TEXTOS = {
         "prioridade": 5,
         "titulo": "Completar o PMax \"Cartão sem anuidade\".",
         "fato": "O grupo tem força do anúncio Fraca: 3 títulos e nenhum vídeo próprio.",
-        "acao": "Subir 2 títulos e 1 vídeo; o \"Abra sua conta em 5 minutos\", com rótulo Melhor no App, é o candidato natural."
+        "acao": "Subir 2 títulos e 1 vídeo, começando pelo \"Abra sua conta em 5 minutos\", que tem rótulo Melhor no App. Na Meta o mesmo criativo está fraco, e não é contradição: a mensagem funciona com quem já busca conta (intenção, Google) e não com quem está no feed (descoberta, Meta e TikTok)."
       }
     ],
     "Meta": [
@@ -385,7 +385,7 @@ window.IPE_TEXTOS = {
         "prioridade": 4,
         "titulo": "Pausar os dois criativos fracos.",
         "fato": "\"Seu banco cobra tarifa? O Ipê não\" tem hook 55,0% abaixo da média da Meta e \"Abra sua conta em 5 minutos\" tem CTR 60,6% abaixo; juntos, somam R$ 26,5 mil no período.",
-        "acao": "Pausar os dois e redistribuir a verba entre os criativos com pLTV/CAC acima de 1,25."
+        "acao": "Pausar os dois e redistribuir a verba entre os criativos com pLTV/CAC acima de 1,25. \"Abra sua conta em 5 minutos\" vai bem no Google porque fala com quem já busca conta (intenção); no feed, com quem não está procurando (descoberta), a mesma mensagem não prende."
       },
       {
         "prioridade": 5,
@@ -417,7 +417,7 @@ window.IPE_TEXTOS = {
         "prioridade": 4,
         "titulo": "Pausar \"Passo a passo para abrir a conta\".",
         "fato": "O vídeo está fraco (CTR 54,4% abaixo da média do TikTok) e tem o pior pLTV/CAC do canal.",
-        "acao": "Pausar; o tema rende melhor no Google, onde \"Abra sua conta em 5 minutos\" tem rótulo Melhor."
+        "acao": "Pausar. Abrir conta rápido é uma mensagem para quem já busca conta (intenção, onde o \"Abra sua conta em 5 minutos\" do Google tem rótulo Melhor), não para quem rola o feed do TikTok sem estar procurando (descoberta)."
       }
     ]
   }

@@ -455,6 +455,8 @@ checa(CR("t8")["pc"] < 1, "t8 abaixo de 1,0")
 tctr, _ = media_canal("TikTok")
 B("recomendacoesAssets.TikTok.3", pct(1 - CR("t7")["ctr"] / tctr), 5)
 checa(min(CRI_CANAL["TikTok"], key=lambda k: CR(k)["pc"]) == "t7", "t7 com o pior pLTV/CAC do TikTok")
+checaa = cri["m9"]["tema"] == cri["t7"]["tema"] == "Abrir conta em minutos" and fraco("m9") and fraco("t7")
+checa(checaa, "mensagem de abrir conta rápido: fraca no feed da Meta (m9) e do TikTok (t7)")
 
 # ---------------------------------------------------------------------------
 # Leitura dos textos: cada número escrito tem de estar na lista do bloco; limites de tamanho
