@@ -114,6 +114,16 @@ PALAVRAS = {
     "cartão de crédito fácil": (.05, 3.1, .032, 1.40), "conta que rende": (.06, 2.2, .044, 1.02),
 }
 
+# (14/12, alertas do Google) Concorrência no leilão de "cartão de crédito fácil": o custo por instalação sobe até
+# +30% ao longo das últimas 4 semanas (o CAC da palavra passa a ficar bem acima da referência do Search).
+CPC_ALTA = {"palavra": "cartão de crédito fácil", "dias": 28, "alta": .30}
+# (14/12) Palavra de cauda longa que entrou há ~60 dias pela correspondência ampla: gera cliques, quase não abre
+# conta e, desde 20 dias antes do fim da base, nenhuma (quem busca crédito para negativado não passa na análise).
+# Gerada depois do laço principal, com sorteio próprio, para não mudar nenhum outro número.
+PALAVRA_NOVA = {"palavra": "cartão para negativado", "grupo": "Cartão sem anuidade", "estreia": N_DIAS - 60,
+                "verba_dia": 105.0, "cpc": 2.3, "ctr": .055, "inst_por_clique": .035, "conta_por_inst": .30,
+                "sem_conta_dias": 20}
+
 # Recursos do Google (3º nível do Google App, PMax e Search): rótulo e participação nas impressões.
 # (14/12) App e PMax ganham impressões, cliques, custo e conversões por dia (Google Ads), mais abaixo.
 RECURSOS_GOOGLE = [
@@ -302,6 +312,8 @@ for t, data in enumerate(datas):
         investimento = verba30 / 30 * RITMO_CANAL[camp["canal"]] * parte * tend * f_verba * n_verba * ch_verba
         # saturação: dias com mais verba pagam mais caro por instalação
         custo = cpi * u["fator"] * (tend * n_verba) ** ELASTICIDADE * ruido(0.09) * cal["custo"]
+        if u.get("palavra") == CPC_ALTA["palavra"] and t >= N_DIAS - CPC_ALTA["dias"]:
+            custo *= 1 + CPC_ALTA["alta"] * (t - (N_DIAS - CPC_ALTA["dias"])) / (CPC_ALTA["dias"] - 1)
 
         freq = 0
         ctr_u = ctr
@@ -358,6 +370,39 @@ for t, data in enumerate(datas):
         linhas.append([t, uidx[u["id"]], round(investimento * 100), impressoes, cliques, visitas, instalacoes,
                        contas, depositos, round(receita * 100), round(pltv * 100), round(freq * 100),
                        v3, v25, v50, v75, v100])
+
+# Palavra nova (sorteio separado, semente + 31): linhas acrescentadas no fim, sem mexer nas demais
+rng5 = random.Random(SEMENTE + 31)
+
+
+def r5(desvio):
+    return max(0.6, min(1.4, rng5.gauss(1.0, desvio)))
+
+
+def int5(x):
+    base = math.floor(x)
+    return int(base + (1 if rng5.random() < x - base else 0))
+
+
+_search = next(c for c in campanhas if c["nome"].startswith("Search"))
+_g = next(g for g in grupos if g["campanha"] == _search["id"] and g["nome"] == PALAVRA_NOVA["grupo"])
+_pn = PALAVRA_NOVA
+unidades.append({"id": "%sk%d" % (_g["id"], len(palavras) + 1), "grupo": _g["id"], "tipo": "palavra",
+                 "palavra": _pn["palavra"], "parte": 0, "fator": 1})
+palavras.append(_pn["palavra"])
+uidx[unidades[-1]["id"]] = len(unidades) - 1
+for t in range(_pn["estreia"], N_DIAS):
+    cal = fatores_do_dia(datas[t])
+    inv = _pn["verba_dia"] * cal["verba"] * CALIBRA["verba"] * r5(.12)
+    cliques = int5(inv / (_pn["cpc"] * r5(.08)))
+    impressoes = int5(cliques / (_pn["ctr"] * r5(.06)))
+    visitas = int5(cliques * .90 * r5(.03))
+    inst = min(visitas, int5(visitas * _pn["inst_por_clique"] * r5(.15)))
+    sem = t >= N_DIAS - _pn["sem_conta_dias"]
+    contas = 0 if sem else min(inst, int5(inst * _pn["conta_por_inst"]))
+    deps = min(contas, int5(contas * .35))
+    linhas.append([t, uidx[unidades[-1]["id"]], round(inv * 100), impressoes, cliques, visitas, inst, contas, deps,
+                   round(deps * 21 * r5(.08) * 100), round(contas * 30 * r5(.06) * 100), 0, 0, 0, 0, 0, 0])
 
 # ---------------------------------------------------------------------------
 # Pós-processamento por linha (sorteio separado, para não mexer no resto)
@@ -466,10 +511,49 @@ ROTULO_CTR = {"Melhor": 1.18, "Bom": 1.0, "Baixo": .78, "Aprendendo": .90}
 ROTULO_CONV = {"Melhor": 1.15, "Bom": 1.0, "Baixo": .80, "Aprendendo": .85}
 # Conversões da plataforma x MMP: o Google conta conversões modeladas e por visualização, então reporta mais
 # (iOS ainda mais, porque o MMP depende do SKAN). A conversão é a ação otimizada da campanha.
-PLATAFORMA_CONV = {"Android": 1.10, "iOS": 1.20, "Web": 1.10}
+# (14/12) Fator por campanha: App · Conta aberta iOS chega a ~1,31x (modelagem agressiva do evento de conta no iOS).
+PLATAFORMA_CONV = {("App · Instalação", "Android"): 1.10, ("App · Instalação", "iOS"): 1.18,
+                   ("App · Conta aberta", "Android"): 1.10, ("App · Conta aberta", "iOS"): 1.31,
+                   ("PMax · Conta digital", "Web"): 1.10}
+# (14/12) Há quantos dias (contados do último dia da base) o recurso está com o rótulo atual; antes disso era "Bom".
+# Padrão: 75 dias. Os dois "Baixo" mudaram há pouco: um há 22 dias (dispara a regra de 14 dias), outro há 6.
+ROTULO_HA_DIAS = {("App · Instalação", "O banco que cabe no seu bolso"): 22,
+                  ("App · Instalação", "Seu dinheiro rende 100% do CDI"): 6,
+                  ("PMax · Conta digital", "Conta gratuita com cartão sem anuidade"): 12}
+# (14/12) Inventário de recursos por grupo (App: grupo de anúncios; PMax: grupo de recursos):
+# títulos, descrições, imagens e vídeos próprios (sem vídeo próprio, o Google gera um automático).
+INVENTARIO = {
+    ("App · Instalação", "Android", "Público amplo"): (5, 5, 12, 3), ("App · Instalação", "Android", "Sinais: finanças pessoais"): (5, 4, 8, 2),
+    ("App · Instalação", "iOS", "Público amplo"): (5, 5, 8, 2), ("App · Instalação", "iOS", "Sinais: finanças pessoais"): (5, 3, 4, 1),
+    ("App · Conta aberta", "Android", "Público amplo"): (5, 5, 10, 3), ("App · Conta aberta", "Android", "Sinais: finanças pessoais"): (5, 5, 6, 2),
+    ("App · Conta aberta", "iOS", "Público amplo"): (5, 4, 6, 2), ("App · Conta aberta", "iOS", "Sinais: finanças pessoais"): (5, 4, 5, 2),
+    ("PMax · Conta digital", "Web", "Conta digital gratuita"): (11, 5, 15, 2), ("PMax · Conta digital", "Web", "Cartão sem anuidade"): (3, 2, 6, 0),
+}
+
+
+def forca_anuncio(tit, desc, img, vid):
+    """Força do anúncio como o Google mostra (simplificada): poucos títulos ou nenhum vídeo próprio = Fraca."""
+    if tit < 5 or vid == 0:
+        return "Fraca"
+    if img < 5 or vid < 2:
+        return "Média"
+    if vid >= 3 and img >= 10 and desc >= 5:
+        return "Excelente"
+    return "Boa"
+
+
+inventario = []
+for g in grupos:
+    c = camp_de[g["campanha"]]
+    k = (c["nome"], c["sistema"], g["nome"])
+    if k in INVENTARIO:
+        tit, desc, img, vid = INVENTARIO[k]
+        inventario.append({"grupo": g["id"], "titulos": tit, "descricoes": desc, "imagens": img, "videos": vid,
+                           "forca": forca_anuncio(tit, desc, img, vid)})
 
 for i, r in enumerate(recursos):
     r["id"] = "r%02d" % (i + 1)
+    r["rotulo_desde"] = datas[N_DIAS - 1 - ROTULO_HA_DIAS.get((camp_de[r["campanha"]]["nome"], r["texto"]), 75)].isoformat()
 
 IU = {m: CAMPOS.index(m) for m in ("investimento", "impressoes", "cliques", "instalacoes", "contas")}
 por_camp_dia = {}
@@ -489,11 +573,15 @@ for camp in campanhas:
         a = por_camp_dia.get((camp["id"], t))
         if not a:
             continue
+        rot = [r["rotulo"] if datas[t].isoformat() >= r["rotulo_desde"] else "Bom" for _, r in rs]
         w_imp = [r["impressoes_parte"] * ruido4(.06) for _, r in rs]
-        w_cli = [w * ROTULO_CTR[r["rotulo"]] * ruido4(.05) for w, (_, r) in zip(w_imp, rs)]
+        w_cli = [w * ROTULO_CTR[ro] * ruido4(.05) for w, ro in zip(w_imp, rot)]
         w_inv = [w * ruido4(.04) for w in w_cli]
-        w_conv = [w * ROTULO_CONV[r["rotulo"]] * ruido4(.06) for w, (_, r) in zip(w_cli, rs)]
-        conv_tot = int(round(a[conv_m] * PLATAFORMA_CONV[camp["sistema"]] * ruido4(.03)))
+        w_conv = [w * ROTULO_CONV[ro] * ruido4(.06) for w, ro in zip(w_cli, rot)]
+        base = a[conv_m]
+        if camp["sistema"] == "iOS" and t >= N_DIAS - 3:   # o Google não espera o SKAN: conta o dia cheio
+            base = base / SKAN[t - (N_DIAS - 3)]
+        conv_tot = int(round(base * PLATAFORMA_CONV[(camp["nome"], camp["sistema"])] * ruido4(.03)))
         imp = reparte(a["impressoes"], w_imp)
         cli = reparte(a["cliques"], w_cli)
         inv = reparte(a["investimento"], w_inv)
@@ -502,12 +590,22 @@ for camp in campanhas:
             cli[k] = min(cli[k], imp[k])
             linhas_recursos.append([t, i, inv[k], imp[k], cli[k], conv[k]])
 
-# Parcela de impressões do Search (impressões recebidas ÷ impressões possíveis), por dia, x1000.
-# Base ~62%; fim de semana um pouco maior (menos concorrência); Black Friday bem menor (leilão disputado).
-parcela_search = []
-for t, data in enumerate(datas):
-    p = .62 + (.03 if data.weekday() >= 5 else 0) - .16 * BF_PESO.get((data - BLACK_FRIDAY).days, 0)
-    parcela_search.append(int(round(max(.3, min(.9, p * ruido4(.035))) * 1000)))
+# (14/12) Parcela de impressões perdida por palavra-chave e dia (Google Ads), x1000: por orçamento e por ranking.
+# Parcela de impressões = 1 − as duas perdas. A da campanha sai da soma das palavras (~62%).
+# "abrir conta pelo celular" é boa (pLTV/CAC acima de 1) e perde ~26% por orçamento: a oportunidade da regra.
+PERDA_ORC = {"abrir conta pelo celular": .26, "conta corrente gratuita": .17, "conta digital": .11}
+PERDA_RANK = {"cartão de crédito fácil": .42, "melhor conta digital": .36, "cartão para negativado": .20}
+IUN, IINV = CAMPOS.index("unidade"), CAMPOS.index("investimento")
+linhas_parcela = []
+for ln in linhas:
+    u = unidades[ln[IUN]]
+    if u["tipo"] != "palavra":
+        continue
+    data = datas[ln[0]]
+    orc = PERDA_ORC.get(u["palavra"], .09) - (.02 if data.weekday() >= 5 else 0)
+    rank = PERDA_RANK.get(u["palavra"], .28) + .15 * BF_PESO.get((data - BLACK_FRIDAY).days, 0)
+    orc, rank = max(0, orc * ruido4(.08)), max(0, rank * ruido4(.06))
+    linhas_parcela.append([ln[0], ln[IUN], int(round(orc * 1000)), int(round(rank * 1000))])
 
 # ---------------------------------------------------------------------------
 # Gravação
@@ -531,8 +629,10 @@ dados = {
                              "(instalação em App · Instalação; conta aberta nas demais), contada pelo Google.",
     "campos_recursos": ["dia", "recurso", "investimento", "impressoes", "cliques", "conversoes"],
     "linhas_recursos": linhas_recursos,
-    "parcela_search": {"campanha": next(c["id"] for c in campanhas if c["nome"].startswith("Search")),
-                       "unidade": "x1000 (impressões recebidas ÷ possíveis)", "dias": parcela_search},
+    "inventario_google": inventario,
+    "campos_parcela": ["dia", "unidade", "perdida_orcamento", "perdida_ranking"],
+    "parcela_unidade": "x1000 (parte das impressões possíveis perdida; parcela = 1 − as duas)",
+    "linhas_parcela": linhas_parcela,
     "campos": CAMPOS,
     "linhas": linhas,
     "campos_totais": ["dia"] + SOMAVEIS,

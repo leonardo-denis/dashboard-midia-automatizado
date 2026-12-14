@@ -76,9 +76,27 @@ window.IPE_REGRAS = (function () {
     concentracao: { acimaDoGrupo: 0.40 },
     novoDias: 28
   };
+  // Regras do Google (aba Assets, 14/12). Alertas saem daqui; a tela só aplica. Fonte de cada número entre parênteses.
+  // Rótulo Baixo: recurso com rótulo "Baixo" há 14 dias ou mais (Google Ads; fixo, não segue o período).
+  // Força fraca: grupo com menos de 5 títulos ou sem vídeo próprio (Google Ads; inventário atual).
+  // Palavra cara: CAC mais de 30% acima da referência do Search e gasto de 3% ou mais da verba do Search no período (MMP).
+  // Palavra sem conta: nos últimos 14 dias, custo acima de R$ 300 e nenhuma conta (MMP; fixo, como o "cansado").
+  //   Prevalece sobre "palavra cara" (um alerta por palavra; o CAC de poucas contas não diz nada).
+  // Oportunidade: pLTV/CAC acima de 1,0 (MMP) e mais de 20% da parcela de impressões perdida por orçamento (Google Ads), no período.
+  // Plataforma x MMP: conversões do Google Ads mais de 25% acima (ou abaixo) das do MMP na campanha, no período,
+  //   sem os 3 últimos dias do iOS (SKAN ainda incompleto no MMP).
+  var google = {
+    rotuloBaixo: { dias: 14 },
+    forcaFraca: { titulosMin: 5, videosMin: 1 },
+    palavraCara: { acimaDaRef: 0.30, parteMinDaVerba: 0.03 },
+    palavraSemConta: { dias: 14, custoAcima: 300 },
+    oportunidade: { pltvCacAcima: 1.0, perdaOrcamentoAcima: 0.20 },
+    plataformaMmp: { diferencaAcima: 0.25 }
+  };
 
   return {
     criativos: criativos,
+    google: google,
     diasMes: 30,   // as metas mensais valem para 30 dias e escalam com o filtro
     metas: metas,
     metasCanal: porCanal,

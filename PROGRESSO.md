@@ -301,3 +301,40 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 **Conferência (cálculo independente em Python sobre `dados.js` x página, 30 dias):** recurso "Abra sua conta em 5 minutos" (App · Conta aberta): 2,05 mi impressões, 37.652 cliques, CTR 1,84%, custo R$ 48,5 mil, 3.245 conversões, R$ 14,95 por conversão; CTR do Google 1,90%, CPC R$ 1,30, parcela do Search 61,8%, 10 palavras-chave e 10 grupos ativos; t1 com pLTV/CAC 0,79. 48 combinações de canal, tipo e período sem erro; só a campanha Search mostra "—" nos indicadores de recursos. Sem rolagem lateral nas tabelas em 1440 e 1280 px nem na página em 375 px.
 
 **Próximo passo:** etapa 7 (textos da IA e selos).
+
+### 14/12: aba Assets, Recomendações (IA) e alertas do Google
+**Dados (`scripts/gerar_dados.py`; `conferir_dados.py` com OK e checagens novas)**
+- **"cartão de crédito fácil":** o custo por instalação sobe até +30% nas últimas 4 semanas (concorrência no leilão). CAC em 30 dias: R$ 43,36 → R$ 50,19 (43,4% acima da referência de R$ 35).
+- **Palavra nova "cartão para negativado"** (grupo "Cartão sem anuidade" do Search, no ar há 60 dias): ~R$ 105 por dia, quase não abre conta e nenhuma nos últimos 20 dias. É gerada depois do laço principal, com sorteio próprio (semente + 31): nenhum outro número muda por causa dela.
+- **Data do rótulo de cada recurso** (`rotulo_desde`): "O banco que cabe no seu bolso" está "Baixo" desde 17/11 (22 dias); "Seu dinheiro rende 100% do CDI" (imagem) desde 6 dias atrás, e por isso não dispara. Antes da troca, o recurso rendia como "Bom".
+- **Inventário por grupo** (`inventario_google`): títulos, descrições, imagens, vídeos próprios e força do anúncio (Fraca, Média, Boa, Excelente). Só o PMax "Cartão sem anuidade" é Fraca (3 títulos, sem vídeo próprio).
+- **Parcela perdida por palavra e por dia** (`linhas_parcela`): por orçamento e por ranking. "abrir conta pelo celular" perde ~25% por orçamento. A parcela do Search agora sai da soma das palavras: 58,8% em 30 dias. O campo antigo `parcela_search` saiu.
+- **Conversões plataforma x MMP por campanha:** App · Conta aberta iOS passa a 1,31x (as demais ficam em 1,10 ou 1,18). No iOS, o Google conta os 3 últimos dias inteiros, porque não espera o SKAN.
+- **Antes x depois (30 dias):** investimento R$ 1.004.805 → R$ 1.007.950; contas 41.445 → 41.434; CAC R$ 24,24 → R$ 24,33; receita do período R$ 399,4 mil → R$ 399,3 mil. Search (c05): pLTV/CAC 1,41 → 1,35, ainda Otimizar. **Placar dos selos igual:** 2 Escalar, 10 Otimizar, 3 Pausar.
+
+**Regras (`assets/js/regras.js`, bloco `google`)**
+- **Rótulo Baixo:** "Baixo" há 14 dias ou mais (fixo, não segue o período).
+- **Força fraca:** menos de 5 títulos ou nenhum vídeo próprio.
+- **CAC alto:** CAC mais de 30% acima da referência do Search e 3% ou mais da verba do Search no período.
+- **Sem conta:** custo acima de R$ 300 e nenhuma conta nos últimos 14 dias (fixo). Prevalece sobre o CAC alto, para dar um alerta por palavra: com 3 contas, o CAC de R$ 1.048 não diz nada.
+- **Oportunidade:** pLTV/CAC acima de 1,0 e mais de 20% das impressões possíveis perdidas por orçamento, no período.
+- **Plataforma x MMP:** diferença acima de 25% (para mais ou para menos) entre as conversões do Google Ads e as do MMP na campanha, sem os 3 dias do SKAN no iOS.
+
+**Tela**
+1. **Recomendações (IA)** logo abaixo dos Alertas: espaço reservado até a etapa 7, como o Diagnóstico da Canais (lê `IPE_TEXTOS.recomendacoesAssets` por canal). Os Alertas levam a marca "regra fixa" e as Recomendações a marca "IA", e a nota explica a diferença. A seção aparece também com o canal Google.
+2. **Alertas do Google** no topo da seção Google, com o número e a regra em cada linha. O clique leva à tabela certa. Com Todos os canais, os Alertas gerais ganham a linha "+ 6 alertas do Google, na seção Google".
+3. **Força do anúncio por grupo:** tabela com os 10 grupos, contagens abaixo da regra em âmbar e a força com a cor do rótulo.
+4. **Palavras-chave do Search:** agora todas as 11 (antes eram as 10 maiores), com pLTV/CAC, parcela de impressões e perdas por orçamento e por ranking. "Sem contas" no CAC quando não há conta.
+5. **Indicadores:** "Recursos ativos por tipo" conta o inventário dos grupos (195: 54 títulos, 42 descrições, 80 imagens, 19 vídeos). "% com rótulo Melhor" fica sobre os 13 principais recursos. A parcela do Search mostra as perdas por orçamento e por ranking. A tabela de recursos passou a se chamar "Principais recursos (por impressões)".
+
+**Conferência (cálculo independente em Python x página, 30 dias):** os 6 tipos de alerta aparecem nos períodos de 7, 30 e 90 dias:
+- "cartão de crédito fácil": CAC R$ 50,19, 43,4% acima, 4,7% da verba;
+- "cartão para negativado": R$ 1,6 mil, 688 cliques e 0 contas em 14 dias;
+- "abrir conta pelo celular": pLTV/CAC 1,50, com 25,2% perdidos por orçamento;
+- App · Conta aberta iOS: 1.891 contas no Google Ads contra 1.439 no MMP (+31,4%);
+- "O banco que cabe no seu bolso": Baixo há 22 dias;
+- PMax "Cartão sem anuidade": força Fraca.
+
+48 combinações de filtros sem erro; Visão geral e Canais sem erro. Sem rolagem lateral nas tabelas em 1440 e 1280 px nem na página em 375 px.
+
+**Próximo passo:** etapa 7 (textos da IA: Diagnóstico, Explicar e Recomendações da Assets).

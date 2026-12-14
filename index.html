@@ -222,8 +222,17 @@
       <section class="secao" id="aSecAlertas" aria-labelledby="as2">
         <h2 id="as2">Alertas</h2>
         <div class="painel">
-          <div class="cab"><div><h3>Por regra fixa</h3><p class="nota" id="aNotaAlertas"></p></div></div>
+          <div class="cab"><div><h3>Por regra fixa</h3><p class="nota" id="aNotaAlertas"></p></div><span class="origem origem-regra" title="Calculados na página por regras fixas (assets/js/regras.js), sempre com o número e a regra">regra fixa</span></div>
           <div class="alertas" id="aAlertas"></div>
+          <div id="aAlertasGoogleLink"></div>
+        </div>
+      </section>
+
+      <section class="secao" id="aSecRecom" aria-labelledby="asRec">
+        <h2 id="asRec">Recomendações (IA)</h2>
+        <div class="painel">
+          <div class="cab"><div><h3>O que fazer com os criativos e recursos</h3><p class="nota">Alertas acima = regras fixas, com o número e a regra. Recomendações = escritas pelo Claude a partir dos alertas, da matriz e da seção Google, e salvas na página.</p></div><span class="origem origem-ia" title="Textos escritos pelo Claude na montagem da página (sem chave de API na página)">IA</span></div>
+          <div id="aRecom"></div>
         </div>
       </section>
 
@@ -287,13 +296,21 @@
       <section class="secao" id="aSecGoogle" aria-labelledby="as7">
         <h2 id="as7">Google</h2>
         <div class="kpis kpis-7" id="aKpisGoogle"></div>
+        <div class="painel" id="aPainelAlertasG">
+          <div class="cab"><div><h3>Alertas do Google</h3><p class="nota" id="aNotaAlertasG"></p></div><span class="origem origem-regra" title="Calculados na página por regras fixas (assets/js/regras.js), sempre com o número e a regra">regra fixa</span></div>
+          <div class="alertas" id="aAlertasG"></div>
+        </div>
         <div class="painel" id="aPainelPalavras">
-          <div class="cab"><div><h3>Top 10 palavras-chave do Search</h3><p class="nota" id="aNotaPalavras"></p></div></div>
+          <div class="cab"><div><h3>Palavras-chave do Search</h3><p class="nota" id="aNotaPalavras"></p></div></div>
           <div class="rolagem" id="aPalavras"></div>
         </div>
         <div class="painel" id="aPainelRecursos">
-          <div class="cab"><div><h3>Recursos de App e PMax</h3><p class="nota" id="aNotaRecursos"></p></div><span class="fonte-plat" title="Números informados pelo próprio Google Ads, não pelo MMP">fonte: Google Ads (plataforma)</span></div>
+          <div class="cab"><div><h3>Principais recursos de App e PMax (por impressões)</h3><p class="nota" id="aNotaRecursos"></p></div><span class="fonte-plat" title="Números informados pelo próprio Google Ads, não pelo MMP">fonte: Google Ads (plataforma)</span></div>
           <div class="rolagem" id="aRecursos"></div>
+        </div>
+        <div class="painel" id="aPainelForca">
+          <div class="cab"><div><h3>Força do anúncio por grupo</h3><p class="nota" id="aNotaForca"></p></div><span class="fonte-plat" title="Números informados pelo próprio Google Ads, não pelo MMP">fonte: Google Ads (plataforma)</span></div>
+          <div class="rolagem" id="aForca"></div>
         </div>
       </section>
     </section>

@@ -526,3 +526,19 @@ svg { display: block; }
 .tabela.rec .cb { width: 56px; }
 #aPainelVida { scroll-margin-top: 16px; }
 .tabela.rec td.d { white-space: nowrap; }
+
+/* (14/12) Assets: origem do conteúdo (regra fixa x IA), alertas do Google, força do anúncio */
+.origem { flex: none; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.origem-regra { border: 1px solid var(--linha); color: var(--mudo); }
+.origem-ia { border: 1px solid var(--amarelo-ipe); color: var(--amarelo-ipe); }
+.alerta .st { min-width: 118px; }
+.st-oport { border: 1px solid var(--ok); color: var(--ok-texto); padding: 1px 8px; }
+.alerta-link { margin-top: 8px; padding: 6px 2px; border: 0; background: none; color: var(--creme); font: 600 12.5px 'IBM Plex Sans', sans-serif; cursor: pointer; }
+.alerta-link:hover { text-decoration: underline; }
+#aPainelAlertasG, #aPainelForca, #aPainelPalavras, #aPainelRecursos { scroll-margin-top: 16px; }
+#aPainelAlertasG { margin-bottom: 16px; }
+.tabela.forca td.abaixo { color: var(--alerta-texto); font-weight: 700; }
+.tabela.pal th, .tabela.pal td { padding-left: 6px; padding-right: 6px; }
+.tabela.pal { min-width: 0; }
+.tabela.pal .cb { width: 56px; }
+.tabela.pal td.e { white-space: normal; }

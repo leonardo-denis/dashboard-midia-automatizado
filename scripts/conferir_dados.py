@@ -318,14 +318,37 @@ for (t, c), v in soma_rec.items():
         if v[m] != mmp[(t, c)][m]:
             erros.append("recursos não somam a campanha: %s dia %d %s" % (c, t, m))
     conv_m = "instalacoes" if camp[c]["objetivo"] == "Instalação" else "contas"
-    razao[camp[c]["sistema"]][0] += v["conversoes"]
-    razao[camp[c]["sistema"]][1] += mmp[(t, c)][conv_m]
-ps = D["parcela_search"]["dias"]
-if len(ps) != N or not all(300 <= p <= 900 for p in ps):
-    erros.append("parcela de impressões do Search fora de 30% a 90%")
+    if camp[c]["sistema"] == "iOS" and t >= N - 3:
+        continue   # SKAN: o MMP ainda não recebeu tudo
+    chave = "%s %s" % (camp[c]["nome"], camp[c]["sistema"])
+    razao[chave][0] += v["conversoes"]
+    razao[chave][1] += mmp[(t, c)][conv_m]
+CP = {c: i for i, c in enumerate(D["campos_parcela"])}
+imp_s = defaultdict(float)
+for ln in D["linhas"]:
+    if unid[ln[1]]["tipo"] == "palavra":
+        imp_s[(ln[0], ln[1])] = ln[C["impressoes"]]
+rec_s = pos_s = 0
+for ln in D["linhas_parcela"]:
+    if unid[ln[CP["unidade"]]]["tipo"] != "palavra":
+        erros.append("parcela perdida em unidade que não é palavra-chave")
+    perda = (ln[CP["perdida_orcamento"]] + ln[CP["perdida_ranking"]]) / 1000
+    if not 0 <= perda < .8:
+        erros.append("parcela perdida fora de 0% a 80%: %s" % ln[:2])
+    if ln[0] >= N - 30:
+        rec_s += imp_s[(ln[0], ln[1])]
+        pos_s += imp_s[(ln[0], ln[1])] / (1 - perda)
+if len(D["linhas_parcela"]) != sum(1 for ln in D["linhas"] if unid[ln[1]]["tipo"] == "palavra"):
+    erros.append("parcela perdida não cobre todas as linhas de palavra-chave")
+forcas = {i["grupo"]: i["forca"] for i in D["inventario_google"]}
+for i in D["inventario_google"]:
+    fraca = i["titulos"] < 5 or i["videos"] == 0
+    if fraca != (i["forca"] == "Fraca"):
+        erros.append("força do anúncio incoerente no grupo %s" % i["grupo"])
 if erros:
     raise SystemExit("ERRO nos recursos do Google:\n" + "\n".join(erros[:20]))
 print("\nOK: recursos do Google (App e PMax) somam impressões, cliques e custo da campanha em todos os dias (%d linhas)."
       % len(D["linhas_recursos"]))
-print("Conversões Google Ads ÷ MMP (180 dias): " + ", ".join("%s %s" % (s, br(a / b, 2)) for s, (a, b) in sorted(razao.items())))
-print("Parcela de impressões do Search, últimos 30 dias (média simples): %s%%" % br(sum(ps[-30:]) / 30 / 10))
+print("Conversões Google Ads ÷ MMP (180 dias, sem os 3 dias do SKAN): " + ", ".join("%s %s" % (s, br(a / b, 2)) for s, (a, b) in sorted(razao.items())))
+print("Parcela de impressões do Search, últimos 30 dias (ponderada pelas impressões): %s%%" % br(rec_s / pos_s * 100))
+print("Força do anúncio por grupo: " + ", ".join("%s %s" % (g, f) for g, f in forcas.items()))
