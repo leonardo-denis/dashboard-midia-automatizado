@@ -444,3 +444,10 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 - **Causa:** (1) na Visão geral, os cartões menores (CAC, custo por 1º depósito etc.) tinham medidor de 70 px + texto sem quebra de linha, e o texto passava 15 px da tela; isso também esticava o menu de baixo, que é fixo na largura da página. (2) Na Assets e na Sobre, o submenu fixo usava margem de -16 px enquanto o conteúdo tem 14 px de margem: 2 px a mais.
 - **Correção (`estilo.css`, só em telas até 760 px):** nos cartões menores o medidor fica em cima do valor e o texto pode quebrar; submenu com margem de 14 px.
 - **Conferência em 375 px nas 4 abas** (servidor local temporário): largura da página = 375 px em todas, menu de baixo termina em 375 px. As tabelas largas continuam com rolagem própria dentro do cartão (de propósito).
+
+### 14/12: etapa 8a, READMEs
+- `README.md` (PT) e `README.en.md` (EN), com link de um para o outro no topo. Seções: Destaques (4 achados), o que é, abas, regras de decisão, dados, uso da IA, processo (as 3 explorações dentro de `<details>`), como abrir, quem fez. Sem licença.
+- Print da Visão geral em `docs/visao-geral.png` (Chrome sem janela, 1440 px, 30 dias), no topo no lugar do GIF. Para refazer: tirar novo print do `index.html#visao-geral`.
+- Correção do Leo: no último clique, Meta e TikTok tendem a ser SUBestimados (o crédito vai para o Google).
+- **A preencher:** link do site e GIF (marcados como `[a preencher]` / `[to be added]`). Destaques tirados dos textos da IA e do `PROGRESSO` (números conferidos antes por `conferir_textos_ia.py`).
+- **Falta na etapa 8:** GIF, post do LinkedIn, racional do nome, rascunhos da aba Sobre (classe `rascunho`), push e GitHub Pages.
