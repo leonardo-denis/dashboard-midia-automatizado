@@ -464,3 +464,6 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 
 **Falta na etapa 9:** GIF, post do LinkedIn, rascunho "Como a IA foi usada", link do site nos READMEs, push e GitHub Pages.
 
+
+### 14/12: aba Sobre, ordem das seções
+- A seção "Marca" passou para logo depois de "O que é" (menu de seções e corpo da página). Console sem erro.

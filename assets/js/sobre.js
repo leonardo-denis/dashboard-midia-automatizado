@@ -10,9 +10,9 @@ window.IPE_SOBRE = (function () {
   function n1(x) { return String(x).replace('.', ','); }
 
   var SECOES = [
-    ['sbOque', 'O que é'], ['sbGlossario', 'Glossário'], ['sbDados', 'Como os dados foram feitos'],
+    ['sbOque', 'O que é'], ['sbMarca', 'Marca'], ['sbGlossario', 'Glossário'], ['sbDados', 'Como os dados foram feitos'],
     ['sbRegras', 'Regras de decisão'], ['sbIA', 'Como a IA foi usada'], ['sbProcesso', 'Processo'],
-    ['sbMarca', 'Marca'], ['sbAutor', 'Quem fez']
+    ['sbAutor', 'Quem fez']
   ];
 
   var GLOSSARIO = [
@@ -53,6 +53,15 @@ window.IPE_SOBRE = (function () {
       '<p>A Ipê é uma fintech fictícia, que oferece conta digital. Este dashboard de mídia paga foi feito para mostrar como eu acompanho a aquisição de app e web, da mídia até o negócio: do investimento nos canais às instalações, contas abertas, primeiros depósitos e ao valor que cada cliente deve gerar.</p>' +
       '<p>Cada aba responde a uma pergunta diferente: a Visão geral mostra os fatos, a Canais mostra onde agir e a Assets mostra quais criativos e palavras sustentam o resultado.</p>');
 
+    h += secao('sbMarca', 'Marca',
+      '<div class="sb-marca">' +
+        '<img class="sb-marca-ico" src="assets/img/icone-ipe.svg" alt="Ícone da marca Ipê: um chevron amarelo apontando para cima, sobre um quadrado grafite" width="96" height="96">' +
+        '<div class="sb-marca-tx">' +
+          '<p><b>Por que Ipê.</b> O ipê é uma árvore brasileira que floresce no fim do inverno, quando a paisagem está seca. É essa a promessa da marca: o seu dinheiro rende mesmo quando o cenário está difícil.</p>' +
+          '<p>A madeira do ipê está entre as mais duras do país, e é isso que a marca pede emprestado: leveza na cara, solidez por dentro. O acento circunflexo só existe no português e virou o símbolo: uma seta para cima, de rendimento e de alta.</p>' +
+          '<p>O amarelo é a cor do ipê e destaca no feed; o grafite dá o peso de instituição financeira. Ficamos longe do azul e do verde, que lembram os grandes bancos e as fintechs de pagamento, e o verde e o vermelho ficam reservados para os sinais do dashboard.</p>' +
+        '</div></div>');
+
     h += secao('sbGlossario', 'Glossário',
       '<dl class="sb-gloss">' + GLOSSARIO.map(function (g) { return '<div><dt>' + g[0] + '</dt><dd>' + g[1] + '</dd></div>'; }).join('') + '</dl>');
 
@@ -88,15 +97,6 @@ window.IPE_SOBRE = (function () {
           '<img src="docs/exploracoes/' + e[2] + '" alt="Print da direção ' + e[0] + ', ' + e[1] + '" loading="lazy" width="1360" height="900">' +
           '<span class="sb-ex-tx"><b>Direção ' + e[0] + ' · ' + e[1] + '</b><span>' + e[4] + '</span><em>' + e[5] + '</em></span></a>';
       }).join('') + '</div>');
-
-    h += secao('sbMarca', 'Marca',
-      '<div class="sb-marca">' +
-        '<img class="sb-marca-ico" src="assets/img/icone-ipe.svg" alt="Ícone da marca Ipê: um chevron amarelo apontando para cima, sobre um quadrado grafite" width="96" height="96">' +
-        '<div class="sb-marca-tx">' +
-          '<p><b>Por que Ipê.</b> O ipê é uma árvore brasileira que floresce no fim do inverno, quando a paisagem está seca. É essa a promessa da marca: o seu dinheiro rende mesmo quando o cenário está difícil.</p>' +
-          '<p>A madeira do ipê está entre as mais duras do país, e é isso que a marca pede emprestado: leveza na cara, solidez por dentro. O acento circunflexo só existe no português e virou o símbolo: uma seta para cima, de rendimento e de alta.</p>' +
-          '<p>O amarelo é a cor do ipê e destaca no feed; o grafite dá o peso de instituição financeira. Ficamos longe do azul e do verde, que lembram os grandes bancos e as fintechs de pagamento, e o verde e o vermelho ficam reservados para os sinais do dashboard.</p>' +
-        '</div></div>');
 
     h += secao('sbAutor', 'Quem fez',
       '<p><b>Leonardo Denis</b>, Growth e Performance.</p>' +
