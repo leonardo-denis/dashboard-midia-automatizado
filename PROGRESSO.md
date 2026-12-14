@@ -380,3 +380,7 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 **Para o Leo revisar:** a frase de "por que cada uma saiu" foi escrita a partir do PROGRESSO ("jornal demais", "técnica demais", "despojada demais") com um complemento meu; ajuste ao seu gosto. A frase "dias de pagamento" usa os dias 5 e 20 do gerador.
 **Conferência:** console sem erro; imagens carregam; sem rolagem lateral em 375 px; as 4 abas alternam sem erro; selos 1,5 e 1,0 vindos de `regras.js`.
 **Próximo passo:** etapa 7 (textos da IA: Diagnóstico, Explicar e Recomendações da Assets) e README da etapa 8.
+
+### 14/12: ajustes na aba Sobre
+- "com os dados reais" virou "com os dados do projeto" (Processo); na Marca, "o nome e a flor de ipê da marca" virou "o nome e a identidade da marca".
+- **SKAN conferido nos dados:** o iOS tem mesmo os 3 últimos dias incompletos (completude 90%, 70% e 40% em `data.skan`). Nas linhas de dados, as instalações de iOS vão de ~520 por dia (dia 177) para 399 e 223 nos dois dias seguintes, e as contas acompanham. A frase do glossário ficou como estava.

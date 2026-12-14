@@ -82,7 +82,7 @@ window.IPE_SOBRE = (function () {
       '<p>' + RASC + ' Aqui entra, com as minhas palavras, o que funcionou, o que precisei corrigir e onde a IA não deve ser deixada sozinha.</p>');
 
     h += secao('sbProcesso', 'Processo',
-      '<p>Antes do visual atual, testei três direções com os dados reais. Nenhuma serviu, mas cada uma ensinou algo. Os prints abaixo abrem a página da exploração.</p>' +
+      '<p>Antes do visual atual, testei três direções com os dados do projeto. Nenhuma serviu, mas cada uma ensinou algo. Os prints abaixo abrem a página da exploração.</p>' +
       '<div class="sb-explor">' + EXPLORACOES.map(function (e) {
         return '<a class="sb-ex" href="docs/exploracoes/' + e[3] + '" target="_blank" rel="noopener">' +
           '<img src="docs/exploracoes/' + e[2] + '" alt="Print da direção ' + e[0] + ', ' + e[1] + '" loading="lazy" width="1360" height="900">' +
@@ -90,7 +90,7 @@ window.IPE_SOBRE = (function () {
       }).join('') + '</div>');
 
     h += secao('sbMarca', 'Marca',
-      '<div class="sb-vazio">' + RASC + ' Espaço para contar como nasceu o nome e a flor de ipê da marca.</div>');
+      '<div class="sb-vazio">' + RASC + ' Espaço para contar como nasceu o nome e a identidade da marca.</div>');
 
     h += secao('sbAutor', 'Quem fez',
       '<p><b>Leonardo Denis</b>, Growth e Performance.</p>' +
