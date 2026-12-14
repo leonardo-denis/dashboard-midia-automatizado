@@ -439,3 +439,8 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 - `estilo.css`: o conteúdo passa a ocupar a largura da tela até 2240 px e, acima disso, fica centralizado; a partir de 1900 px as margens laterais sobem de 28 para 36 px. Os limites de leitura de texto (aba Sobre, respostas do painel) continuam.
 - Conferência (servidor local temporário): em 2560 px o conteúdo vai de 269 a 2509 px (centralizado, 44 px de folga de cada lado), nas 4 abas, com os gráficos ocupando toda a largura; em 1920 px preenche até a borda; em 1440 px nada muda.
 
+
+### 14/12: etapa 8a, rolagem lateral no celular corrigida
+- **Causa:** (1) na Visão geral, os cartões menores (CAC, custo por 1º depósito etc.) tinham medidor de 70 px + texto sem quebra de linha, e o texto passava 15 px da tela; isso também esticava o menu de baixo, que é fixo na largura da página. (2) Na Assets e na Sobre, o submenu fixo usava margem de -16 px enquanto o conteúdo tem 14 px de margem: 2 px a mais.
+- **Correção (`estilo.css`, só em telas até 760 px):** nos cartões menores o medidor fica em cima do valor e o texto pode quebrar; submenu com margem de 14 px.
+- **Conferência em 375 px nas 4 abas** (servidor local temporário): largura da página = 375 px em todas, menu de baixo termina em 375 px. As tabelas largas continuam com rolagem própria dentro do cartão (de propósito).
