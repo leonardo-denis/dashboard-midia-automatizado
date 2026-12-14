@@ -376,7 +376,7 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 ### 14/12: aba Sobre o projeto
 **O que foi feito:** aba nova, em coluna estreita de leitura e com submenu fixo (mesmo padrão da Assets). Oito seções: O que é, Glossário (CAC, pLTV, pLTV/CAC, MMP, atribuição último clique, SKAN, hook rate, CPI), Como os dados foram feitos (semente e 180 dias vêm dos dados; nota sobre incrementalidade de Meta e TikTok; lista do que foi simulado), Regras de decisão (limites dos selos, alertas e testes lidos de `regras.js`, sem número escrito na mão), Como a IA foi usada, Processo (3 prints de `docs/exploracoes/`, cada um abre a página da exploração em nova aba), Marca (espaço vazio) e Quem fez (LinkedIn).
 **Arquivos:** `assets/js/sobre.js` (novo), seção `vSobre` no `index.html`, bloco "Aba Sobre" no fim do `estilo.css`, `app.js` (liga a aba; o "Em breve" não é mais usado). Os prints não foram copiados: a página lê direto de `docs/exploracoes/`.
-**Rascunhos:** todo trecho provisório usa a classe CSS `rascunho` (hoje 1: "Como a IA foi usada"). Para achar e remover antes de publicar: buscar `rascunho` em `assets/js/sobre.js` e na regra `.rascunho` do `estilo.css`.
+**Rascunhos:** todo trecho provisório usa a classe CSS `rascunho` (hoje nenhum). Para achar e remover antes de publicar: buscar `rascunho` em `assets/js/sobre.js` e na regra `.rascunho` do `estilo.css`.
 **Para o Leo revisar:** a frase de "por que cada uma saiu" foi escrita a partir do PROGRESSO ("jornal demais", "técnica demais", "despojada demais") com um complemento meu; ajuste ao seu gosto. A frase "dias de pagamento" usa os dias 5 e 20 do gerador.
 **Conferência:** console sem erro; imagens carregam; sem rolagem lateral em 375 px; as 4 abas alternam sem erro; selos 1,5 e 1,0 vindos de `regras.js`.
 **Próximo passo:** etapa 7 (textos da IA: Diagnóstico, Explicar e Recomendações da Assets) e README da etapa 8.
@@ -462,8 +462,12 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 - Print `docs/visao-geral.png` refeito com o logo e o cartão novos.
 - **Conferência (servidor local temporário):** console sem erro; sem rolagem lateral em 375 px nas 4 abas; nenhum "ROAS" restante na página.
 
-**Falta na etapa 9:** GIF, post do LinkedIn, rascunho "Como a IA foi usada", link do site nos READMEs, push e GitHub Pages.
+**Falta na etapa 9:** GIF, post do LinkedIn, link do site nos READMEs, push e GitHub Pages.
 
 
 ### 14/12: aba Sobre, ordem das seções
 - A seção "Marca" passou para logo depois de "O que é" (menu de seções e corpo da página). Console sem erro.
+
+### 14/12: aba Sobre, "Como a IA foi usada" escrita
+- O `[rascunho]` foi trocado pelos dois parágrafos do Leo, com os títulos em negrito ("O que funcionou e onde eu entrei." e "Onde a IA não fica sozinha."), depois dos dois parágrafos que já existiam.
+- Não sobra nenhum trecho de rascunho: a classe `rascunho` (CSS), a constante `RASC` e o comentário em `sobre.js` foram removidos. Busca em `index.html` e `assets/`: zero ocorrências. Console sem erro.

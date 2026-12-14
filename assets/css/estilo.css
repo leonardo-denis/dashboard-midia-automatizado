@@ -682,8 +682,6 @@ svg { display: block; }
 .sb-vazio { padding: 40px 22px; border: 1px dashed var(--linha); border-radius: var(--raio); color: var(--mudo); text-align: center; font-size: 13px; }
 .sb-link { display: inline-block; padding: 8px 16px; border: 1px solid var(--amarelo-ipe); border-radius: var(--raio); color: var(--amarelo-ipe); font-weight: 600; font-size: 13px; text-decoration: none; }
 .sb-link:hover { background: rgba(242, 183, 5, .1); }
-/* marca de texto provisório: uma classe só, para achar e remover tudo antes de publicar */
-.rascunho { display: inline-block; padding: 0 7px; border-radius: 4px; background: rgba(242, 183, 5, .16); color: var(--amarelo-ipe); font-size: 11.5px; font-weight: 700; line-height: 1.6; }
 @media (max-width: 900px) { .sb-explor { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .sb-gloss > div { grid-template-columns: 1fr; gap: 2px; } .sb-selos { grid-template-columns: 1fr; } }
 

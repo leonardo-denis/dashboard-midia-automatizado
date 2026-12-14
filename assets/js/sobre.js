@@ -1,11 +1,9 @@
 // Aba "Sobre o projeto": texto corrido, sem filtros e sem cálculo.
 // Limites dos selos e das regras vêm de regras.js (nenhum número de regra é escrito na mão aqui).
-// Todo trecho provisório usa a classe CSS "rascunho": para achar e remover todos, procure por class="rascunho".
 window.IPE_SOBRE = (function () {
   var I = window.IPE, R = I.R, D = I.D;
   var $ = function (id) { return document.getElementById(id); };
   var pronto = false;
-  var RASC = '<span class="rascunho">[rascunho]</span>';
 
   function n1(x) { return String(x).replace('.', ','); }
 
@@ -88,7 +86,8 @@ window.IPE_SOBRE = (function () {
     h += secao('sbIA', 'Como a IA foi usada',
       '<p>O dashboard foi construído com o Claude Code: eu defini o escopo e as regras, e a IA escreveu o código, passo a passo, com revisão minha em cada etapa.</p>' +
       '<p>As análises das abas (Diagnóstico, Explicar e Recomendações) são geradas pelo Claude na montagem e congeladas na página. Não existe chamada à IA quando você abre o site, nem chave de API.</p>' +
-      '<p>' + RASC + ' Aqui entra, com as minhas palavras, o que funcionou, o que precisei corrigir e onde a IA não deve ser deixada sozinha.</p>');
+      '<p><b>O que funcionou e onde eu entrei.</b> A IA me deu velocidade: construir o dashboard, manter os números em dia e escrever as análises de cada canal levaria semanas se eu fizesse tudo sozinho. Mas ela não acertou tudo de primeira. Eu calibrei o visual, que nas primeiras versões tinha "cara de IA", e corrigi especificações de dados e métricas: faltavam métricas de mídia na aba Canais, um indicador de receita do período assustava mais do que informava e, num texto, ela afirmou que o último clique superestima canais de descoberta, quando é o contrário. Por isso criei um conferidor que recalcula cada número citado.</p>' +
+      '<p><b>Onde a IA não fica sozinha.</b> Nas decisões que pedem entendimento profundo do negócio, aquele que só quem vive o dia a dia tem: o contexto do produto, a margem, o momento da empresa e o que já foi testado. Aqui, as regras e os selos foram definidos por mim. A IA explica, mas não decide.</p>');
 
     h += secao('sbProcesso', 'Processo',
       '<p>Antes do visual atual, testei três direções com os dados do projeto. Nenhuma serviu, mas cada uma ensinou algo. Os prints abaixo abrem a página da exploração.</p>' +
