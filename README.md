@@ -8,16 +8,9 @@ Todos os dados deste projeto são simulados. A Ipê é uma fintech fictícia.
 
 *Site: [a preencher] · GIF de demonstração: [a preencher]*
 
-## Destaques
-
-- **TikTok traz volume sem qualidade:** o CPI é o mais baixo dos três canais (R$ 7,18), mas só 24,9% das instalações viram conta, contra 42,9% no Google. O pLTV/CAC do canal fecha em 0,90.
-- **O Google Ads conta 31% mais que o MMP no iOS:** na campanha App · Conta aberta iOS, são 1.891 contas na plataforma contra 1.439 no MMP.
-- **O CAC subiu 3,6% em 30 dias; metade é Black Friday e metade é saturação:** sem os 4 dias da Black Friday, a alta seria de 1,9%.
-- **Uma palavra-chave gasta e não converte:** "cartão para negativado" custou R$ 1,6 mil e 688 cliques nos últimos 14 dias, sem nenhuma conta aberta.
-
 ## O que é e para quem
 
-É um dashboard de aquisição de uma fintech fictícia, a Ipê, um banco digital que usa o cartão sem anuidade como atrativo para a abertura de conta. Ele reúne Google, Meta e TikTok, em app e web-to-app, e responde o que um gestor de growth precisa saber na segunda-feira: se a meta está sendo batida, onde está o problema e o que fazer. Fiz para mostrar como penso a análise de mídia paga. Os leitores que tenho em mente são gestores e diretores de growth e quem recruta para essa área. Trabalho com isso há 9 anos, em fintechs e apps.
+É um dashboard de aquisição de uma fintech fictícia, a Ipê, um banco digital que usa o cartão sem anuidade como atrativo para a abertura de conta. Ele reúne Google, Meta e TikTok, em app e web-to-app, e responde o que um gestor de growth precisa saber na segunda-feira: se a meta está sendo batida, onde está o problema e o que fazer. Fiz para mostrar como penso a análise de mídia paga. Os leitores que tenho em mente são gestores e diretores de growth, quem recruta para essa área e colegas de profissão, que trabalham com mídia e growth. Trabalho com isso há 9 anos, em fintechs e apps.
 
 ## O que cada aba responde
 
@@ -26,6 +19,15 @@ Todos os dados deste projeto são simulados. A Ipê é uma fintech fictícia.
 - **Assets:** quais criativos funcionam, quais cansaram e o que produzir a seguir? Alertas por regra, testes de criativos, vida útil por formato e uma seção própria do Google (palavras-chave e recursos).
 - **Sobre o projeto:** como isso foi feito, com glossário, regras e processo.
 - **Pergunte ao analista:** botão em todas as abas com 15 perguntas que um diretor faria. As respostas foram escritas na montagem. Não é um chat ao vivo, e o painel avisa isso.
+
+## Exemplos do que o dashboard encontra
+
+São achados nos dados simulados, escolhidos para mostrar o tipo de leitura que o dashboard permite.
+
+- **TikTok traz volume sem qualidade:** o CPI é o mais baixo dos três canais (R$ 7,18), mas só 24,9% das instalações viram conta, contra 42,9% no Google. O pLTV/CAC do canal fecha em 0,90.
+- **O Google Ads conta 31% mais que o MMP no iOS:** na campanha App · Conta aberta iOS, são 1.891 contas na plataforma contra 1.439 no MMP.
+- **O CAC subiu 3,6% em 30 dias; metade é Black Friday e metade é saturação:** sem os 4 dias da Black Friday, a alta seria de 1,9%.
+- **Uma palavra-chave gasta e não converte:** "cartão para negativado" custou R$ 1,6 mil e 688 cliques nos últimos 14 dias, sem nenhuma conta aberta.
 
 ## Regras de decisão
 

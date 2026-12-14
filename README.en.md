@@ -10,16 +10,9 @@ All data in this project is simulated. Ipê is a fictional fintech.
 
 *The dashboard itself is in Brazilian Portuguese.*
 
-## Highlights
-
-- **TikTok brings volume without quality:** it has the lowest CPI of the three channels (R$ 7.18), but only 24.9% of installs become accounts, against 42.9% on Google. The channel's pLTV/CAC closes at 0.90.
-- **Google Ads counts 31% more than the MMP on iOS:** in the App · Account opening iOS campaign, the platform reports 1,891 accounts against 1,439 in the MMP.
-- **CAC rose 3.6% in 30 days; half of it is Black Friday and half is saturation:** without the 4 Black Friday days, the rise would be 1.9%.
-- **One keyword spends and doesn't convert:** "cartão para negativado" ("credit card for people with bad credit") cost R$ 1.6k and got 688 clicks in the last 14 days, with zero accounts opened.
-
 ## What it is and who it's for
 
-It's an acquisition dashboard for a fictional fintech, Ipê, a digital bank that uses a no-annual-fee card to drive account opening. It brings together Google, Meta and TikTok, in app and web-to-app, and answers what a growth manager needs to know on Monday: are we hitting the target, where is the problem, and what to do about it. I built it to show how I approach paid media analysis. I have in mind growth managers and directors, and people who hire for that area. I've worked in this field for 9 years, in fintechs and apps.
+It's an acquisition dashboard for a fictional fintech, Ipê, a digital bank that uses a no-annual-fee card to drive account opening. It brings together Google, Meta and TikTok, in app and web-to-app, and answers what a growth manager needs to know on Monday: are we hitting the target, where is the problem, and what to do about it. I built it to show how I approach paid media analysis. I have in mind growth managers and directors, people who hire for that area, and fellow professionals who work in media and growth. I've worked in this field for 9 years, in fintechs and apps.
 
 ## What each tab answers
 
@@ -28,6 +21,15 @@ It's an acquisition dashboard for a fictional fintech, Ipê, a digital bank that
 - **Assets:** which creatives work, which have worn out, and what to produce next? Rule-based alerts, creative tests, lifespan by format, and a Google section of its own (keywords and assets).
 - **About ("Sobre o projeto"):** how this was made, with glossary, rules and process.
 - **Ask the analyst ("Pergunte ao analista"):** a button on every tab with 15 questions a director would ask. The answers were written at build time. It is not a live chat, and the panel says so.
+
+## Examples of what the dashboard finds
+
+These are findings in the simulated data, chosen to show the kind of reading the dashboard allows.
+
+- **TikTok brings volume without quality:** it has the lowest CPI of the three channels (R$ 7.18), but only 24.9% of installs become accounts, against 42.9% on Google. The channel's pLTV/CAC closes at 0.90.
+- **Google Ads counts 31% more than the MMP on iOS:** in the App · Account opening iOS campaign, the platform reports 1,891 accounts against 1,439 in the MMP.
+- **CAC rose 3.6% in 30 days; half of it is Black Friday and half is saturation:** without the 4 Black Friday days, the rise would be 1.9%.
+- **One keyword spends and doesn't convert:** "cartão para negativado" ("credit card for people with bad credit") cost R$ 1.6k and got 688 clicks in the last 14 days, with zero accounts opened.
 
 ## Decision rules
 
