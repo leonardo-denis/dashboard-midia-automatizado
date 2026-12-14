@@ -96,7 +96,7 @@ window.IPE = (function () {
   // Variação contra o período anterior (HTML pronto). menorMelhor: custos; neutro: sem bom ou ruim.
   function delta(atual, anterior, menorMelhor, neutro) {
     var v = variacao(atual, anterior);
-    var cls = neutro ? 'neu' : ((menorMelhor ? v <= 0 : v >= 0) ? 'up' : 'dn');
+    var cls = neutro || Math.abs(v) < 0.05 ? 'neu' : ((menorMelhor ? v <= 0 : v >= 0) ? 'up' : 'dn');
     return '<span class="dl ' + cls + '">' + variacaoTxt(v) + ' <small>vs. anterior</small></span>';
   }
   // Funil em forma de funil: um trapézio centrado por etapa, largura suavizada (raiz) com mínimo de 30%.
@@ -116,7 +116,8 @@ window.IPE = (function () {
   }
   // variação contra o período anterior, em %
   function variacao(atual, anterior) { return (atual / anterior - 1) * 100; }
-  function variacaoTxt(v) { return (v >= 0 ? '+' : '−') + br(Math.abs(v), 1) + '%'; }
+  // Abaixo de 0,05% em módulo, o valor arredonda para zero: mostra "0,0%", sem sinal.
+  function variacaoTxt(v) { return Math.abs(v) < 0.05 ? '0,0%' : (v >= 0 ? '+' : '−') + br(Math.abs(v), 1) + '%'; }
 
   // ---------- gráficos ----------
   var COR = {

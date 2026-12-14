@@ -49,7 +49,7 @@ window.IPE_ASSETS = (function () {
   function dCel(v, vA, menorMelhor) {
     if (!(vA > 0) || !(v > 0)) return '<span class="muted" title="Sem dado no período anterior">novo</span>';
     var x = (v / vA - 1) * 100, bom = menorMelhor ? x <= 0 : x >= 0;
-    return '<span class="dv ' + (Math.abs(x) < 0.05 ? 'neu' : bom ? 'up' : 'dn') + '">' + (x >= 0 ? '+' : '−') + br(Math.abs(x), 1) + '%</span>';
+    return '<span class="dv ' + (Math.abs(x) < 0.05 ? 'neu' : bom ? 'up' : 'dn') + '">' + I.variacaoTxt(x) + '</span>';
   }
   function icones(cr) { return '<span class="icos">' + icoCanal(cr.canal) + icoFormato(cr.formato) + '</span>'; }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -297,7 +297,12 @@ window.IPE_ASSETS = (function () {
   function celCac(t, compacto) {
     if (!(t.contas > 0)) return '<span class="n">—</span>';
     var d = I.distancia(t.cac, t.cacRef, brl2(t.cacRef), { menorMelhor: true });
-    if (compacto) return '<span class="n" title="Referência: ' + brl2(t.cacRef) + '">' + brl2(t.cac) + '</span><br><span title="Referência das campanhas onde rodou: ' + brl2(t.cacRef) + '">' + tag({ texto: d.texto.replace(/da meta de .*/, 'da ref.'), cls: d.cls }) + '</span>';
+    if (compacto) {   // uma linha: "R$ X ▲ Y%"; a frase completa fica no tooltip
+      var x = (t.cac / t.cacRef - 1) * 100, zero = Math.abs(x) < 0.05;
+      var frase = zero ? 'Na referência de ' + brl2(t.cacRef) + ' (campanhas onde rodou)' : br(Math.abs(x), 1) + '% ' + (x > 0 ? 'acima' : 'abaixo') + ' da referência de ' + brl2(t.cacRef) + ' (campanhas onde rodou)';
+      var forma = zero ? '<circle cx="5" cy="5" r="3"/>' : x > 0 ? '<path d="M5 1.5 9 8.5H1z"/>' : '<path d="M5 8.5 1 1.5h8z"/>';
+      return '<span class="cac-1l" title="' + frase + '"><span class="n">' + brl2(t.cac) + '</span> <span class="tag t-' + d.cls + '"><svg viewBox="0 0 10 10" aria-hidden="true">' + forma + '</svg>' + (zero ? '0,0%' : br(Math.abs(x), 1) + '%') + '</span></span>';
+    }
     return '<span class="n">' + brl2(t.cac) + '</span><br>' + tag({ texto: d.texto.replace('da meta de', 'de'), cls: d.cls });
   }
   function lista(L, a, b) {
@@ -328,7 +333,7 @@ window.IPE_ASSETS = (function () {
       });
       $('aLista').innerHTML = h + '</tbody></table>';
     }
-    $('aNotaLista').textContent = 'Ordenados por verba no período · ' + N + '+ dias = no ar desde antes de ' + I.diaAno(0) + ' · Novo = estreou há ' + RC.novoDias + ' dias ou menos · status por regra fixa (Pausado › Cansado › Fraco › Novo › Ativo) · CAC contra a referência das campanhas onde rodou · Δ = variação contra os ' + (b - a) + ' dias anteriores (verde = melhorou) · miniaturas ilustrativas, não são os anúncios reais · em telas menores, o CTR por dia fica nos cartões · clique para ver o ciclo de vida';
+    $('aNotaLista').textContent = 'Ordenados por verba no período · ' + N + '+ dias = no ar desde antes de ' + I.diaAno(0) + ' · Novo = estreou há ' + RC.novoDias + ' dias ou menos · status por regra fixa (Pausado › Cansado › Fraco › Novo › Ativo) · CAC contra a referência das campanhas onde rodou · Δ = variação contra os ' + (b - a) + ' dias anteriores (verde = melhorou) · miniaturas ilustrativas, não são os anúncios reais · em telas menores, a miniatura e o CTR por dia ficam nos cartões · clique para ver o ciclo de vida';
   }
 
   // ---------- desempenho por formato ou tema ----------
@@ -484,6 +489,7 @@ window.IPE_ASSETS = (function () {
   // variação em pontos percentuais (para parcelas), no mesmo formato do delta
   function deltaPP(v, vA) {
     var d = (v - vA) * 100;
+    if (Math.abs(d) < 0.05) return '<span class="dl neu">0,0 p.p. <small>vs. anterior</small></span>';
     return '<span class="dl ' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '+' : '−') + br(Math.abs(d), 1) + ' p.p. <small>vs. anterior</small></span>';
   }
   function google(a, b, antA) {
@@ -666,6 +672,7 @@ window.IPE_ASSETS = (function () {
     });
     function dist(v, m, d, menorMelhor) {
       var x = (v / m - 1) * 100, bom = menorMelhor ? x <= 0 : x >= 0;
+      if (Math.abs(x) < 0.05) return '<span class="te-dist"><span class="dv neu">0,0%</span> de diferença da média do grupo (' + d(m) + ')</span>';
       return '<span class="te-dist"><span class="dv ' + (Math.abs(x) < 0.05 ? 'neu' : bom ? 'up' : 'dn') + '">' + br(Math.abs(x), 1) + '% ' + (x >= 0 ? 'acima' : 'abaixo') + '</span> da média do grupo (' + d(m) + ')</span>';
     }
     var REGRA = {
@@ -689,7 +696,8 @@ window.IPE_ASSETS = (function () {
         '<small>' + (t.contas >= T.aprendendoContas ? 'saiu do aprendizado (' + T.aprendendoContas + ' contas)' : 'faltam ' + br(T.aprendendoContas - t.contas) + ' contas para sair do aprendizado') + '</small></span>' +
         '</span></button>';
     }).join('') + '</div>' : '<p class="vazio-txt">Nenhum criativo novo (até ' + RC.novoDias + ' dias) na seleção.</p>';
-    $('aNotaTestes').textContent = 'Criativos com até ' + RC.novoDias + ' dias, desde a estreia (ignora o filtro de período) · média do grupo = outros criativos dos mesmos grupos de anúncios, nos mesmos dias · Aprendendo: menos de ' + T.aprendendoContas + ' contas (inspirado nos 50 eventos semanais por conjunto de anúncios da Meta) · depois: Vencendo (CAC ' + pct(T.margemCac, 0) + ' ou mais abaixo), Perdendo (' + pct(T.margemCac, 0) + ' ou mais acima) ou Empatado · CTR e hook são contexto · clique para ver o ciclo de vida';
+    $('aNotaTestes').textContent = 'Criativos com até ' + RC.novoDias + ' dias, desde a estreia (ignora o filtro de período).';
+    $('aRegraTestes').title = 'Status por regra fixa (assets/js/regras.js). Média do grupo = outros criativos dos mesmos grupos de anúncios, nos mesmos dias. Aprendendo: menos de ' + T.aprendendoContas + ' contas (inspirado nos 50 eventos semanais por conjunto de anúncios da Meta). Depois: Vencendo (CAC ' + pct(T.margemCac, 0) + ' ou mais abaixo da média), Perdendo (' + pct(T.margemCac, 0) + ' ou mais acima) ou Empatado (entre os dois). CTR e hook são contexto. Clique num cartão para ver o ciclo de vida.';
     return linhas.length;
   }
 

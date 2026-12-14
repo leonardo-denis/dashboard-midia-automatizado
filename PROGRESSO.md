@@ -365,3 +365,10 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 - Filtros de canal e período sem erro; Visão geral e Canais sem erro. Sem rolagem lateral nas tabelas em 1440 e 1280 px nem na página em 375 px.
 
 **Próximo passo:** etapa 7 (textos da IA: Diagnóstico, Explicar e Recomendações da Assets).
+
+### 14/12: Assets, ajustes finais
+1. **CAC na tabela de criativos em uma linha:** "R$ X ▲ Y%". A frase "Y% acima/abaixo da referência de R$ Z (campanhas onde rodou)" vai para o tooltip (ao passar o mouse).
+2. **Zero sem sinal:** variações que arredondam para zero aparecem como "0,0%" (ou "0,0 p.p."), em cinza, sem "+" nem "−". A regra vale para o Δ CTR e o Δ CAC, as distâncias dos Testes e as variações "vs. anterior". Como a função é comum, também vale para a Visão geral e a Canais.
+3. **Testes de criativos:** a descrição ficou só com a 1ª frase. A explicação da regra (média do grupo, Aprendendo com menos de 50 contas inspirado nos 50 eventos semanais por conjunto de anúncios da Meta, Vencendo, Perdendo, Empatado) foi para o tooltip do selo "regra fixa".
+4. **Sem rolagem lateral em 1280 e 1440 px:** abaixo de 1360 px, a miniatura sai da tabela (como o minigráfico) e continua nos cartões.
+
