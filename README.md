@@ -4,9 +4,9 @@
 
 Todos os dados deste projeto são simulados. A Ipê é uma fintech fictícia.
 
-![Visão geral do dashboard](docs/visao-geral.png)
+![Demonstração do dashboard: Visão geral, Canais, Assets e Pergunte ao analista](docs/demo.gif)
 
-*Site: [a preencher] · GIF de demonstração: [a preencher]*
+*Site: [https://leonardo-denis.github.io/dashboard-midia-ipe/](https://leonardo-denis.github.io/dashboard-midia-ipe/)*
 
 ## O que é e para quem
 

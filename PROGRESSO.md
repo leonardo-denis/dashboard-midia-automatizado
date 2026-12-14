@@ -471,3 +471,9 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 ### 14/12: aba Sobre, "Como a IA foi usada" escrita
 - O `[rascunho]` foi trocado pelos dois parágrafos do Leo, com os títulos em negrito ("O que funcionou e onde eu entrei." e "Onde a IA não fica sozinha."), depois dos dois parágrafos que já existiam.
 - Não sobra nenhum trecho de rascunho: a classe `rascunho` (CSS), a constante `RASC` e o comentário em `sobre.js` foram removidos. Busca em `index.html` e `assets/`: zero ocorrências. Console sem erro.
+
+
+### 14/12: GIF de demonstração e links nos READMEs
+- **`docs/demo.gif`** (1280 × 760, 30 s, 1,9 MB): Visão geral de 30 para 90 dias; aba Canais filtrando TikTok e abrindo um ✦ Explicar; aba Assets rolando até os testes de criativos; painel "Pergunte ao analista" abrindo uma resposta. Quadros tirados do site pelo servidor local com o Chrome em modo headless; montagem com Pillow (instalado só para o usuário, `pip --user`, nada no repositório). O script de captura ficou fora do repositório.
+- Nos dois READMEs: o GIF ocupa o lugar do print e os "[a preencher]" viraram o link https://leonardo-denis.github.io/dashboard-midia-ipe/. O `docs/visao-geral.png` continua na pasta, sem uso nos READMEs.
+- **Falta:** post do LinkedIn, push (GitHub Desktop) e ligar o GitHub Pages.

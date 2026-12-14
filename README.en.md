@@ -4,9 +4,9 @@
 
 All data in this project is simulated. Ipê is a fictional fintech.
 
-![Dashboard overview](docs/visao-geral.png)
+![Dashboard demo: Overview, Channels, Assets and Ask the analyst](docs/demo.gif)
 
-*Site: [to be added] · Demo GIF: [to be added]*
+*Site: [https://leonardo-denis.github.io/dashboard-midia-ipe/](https://leonardo-denis.github.io/dashboard-midia-ipe/)*
 
 *The dashboard itself is in Brazilian Portuguese.*
 
