@@ -74,7 +74,16 @@ window.IPE_REGRAS = (function () {
     cansado: { freqAcima: 3.5, quedaCtr: 0.30, janela: 7, distancia: 28 },
     fraco: { abaixoDaMedia: 0.35 },
     concentracao: { acimaDoGrupo: 0.40 },
-    novoDias: 28
+    novoDias: 28,
+    // Teste (criativo novo, até 28 dias), contra a média dos outros criativos dos mesmos grupos, nos mesmos dias:
+    // Aprendendo: menos de 50 contas acumuladas desde a estreia (inspirado nos 50 eventos semanais por conjunto
+    //             de anúncios da Meta). Depois: Vencendo se o CAC está 10% ou mais abaixo da média do grupo,
+    //             Perdendo se está 10% ou mais acima, Empatado entre os dois. CTR e hook são contexto.
+    teste: { aprendendoContas: 50, margemCac: 0.10 },
+    // Vida útil: dias entre a estreia e o 1º dia em que a regra do cansado dispara (nos 180 dias da base).
+    // Só entram criativos que estrearam dentro da base. A regra compara com 4 semanas antes, então o 1º dia
+    // possível é o 35º (28 + 7) de vida do criativo.
+    vidaUtil: { minimoDias: 35 }
   };
   // Regras do Google (aba Assets, 14/12). Alertas saem daqui; a tela só aplica. Fonte de cada número entre parênteses.
   // Rótulo Baixo: recurso com rótulo "Baixo" há 14 dias ou mais (Google Ads; fixo, não segue o período).

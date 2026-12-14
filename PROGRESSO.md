@@ -338,3 +338,30 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 48 combinações de filtros sem erro; Visão geral e Canais sem erro. Sem rolagem lateral nas tabelas em 1440 e 1280 px nem na página em 375 px.
 
 **Próximo passo:** etapa 7 (textos da IA: Diagnóstico, Explicar e Recomendações da Assets).
+
+### 14/12: aba Assets, análise final
+**Dados (`scripts/gerar_dados.py`; `conferir_dados.py` com OK)**
+- **10 criativos históricos já pausados** (p1 a p10: 2 de cada formato), que estrearam entre os dias 6 e 46 da base, cansaram e saíram do ar. Rodam com sorteio próprio (semente + 41) e dividem a verba do grupo enquanto estão no ar: nenhum número dos últimos 30 dias muda por causa deles.
+- **m11 ("Pix agendado, sem custo") ficou mais caro** para cair em "Perdendo". É a única mudança nos últimos 30 dias, só nas campanhas onde ele roda (c07, c08 e c11).
+- **Antes x depois (30 dias):** investimento igual (R$ 1.007.950); contas 41.434 → 41.522; CAC R$ 24,33 → R$ 24,28; receita do período R$ 399,3 mil → R$ 401,1 mil. **Placar dos selos igual:** 2 Escalar, 10 Otimizar, 3 Pausar.
+
+**Regras (`assets/js/regras.js`, bloco `criativos`)**
+- **Teste** (criativo com até 28 dias, desde a estreia; não segue o filtro de período): Aprendendo com menos de 50 contas (inspirado nos 50 eventos semanais por conjunto de anúncios da Meta). Depois: Vencendo se o CAC está 10% ou mais abaixo da média do grupo, Perdendo se está 10% ou mais acima, Empatado entre os dois. A média do grupo são os outros criativos dos mesmos grupos de anúncios, nos mesmos dias. CTR e hook aparecem como contexto.
+- **Vida útil:** dias entre a estreia e o 1º dia em que a regra do cansado dispara, nos 180 dias. Só entram criativos que estrearam dentro da base (o t1, no ar desde antes, fica fora, com nota). Como a regra compara com 4 semanas antes, o 1º dia possível é o 35º.
+
+**Tela**
+1. **Submenu fixo** no topo da aba: Indicadores, Alertas, Recomendações, Matriz, Testes, Criativos, Formato e tema, Vida útil, Ciclo de vida e Google. Destaca a seção atual ao rolar, rola de lado no celular e esconde o que o filtro esconde (o Google some com TikTok ou Meta).
+2. **Testes de criativos**, logo depois da matriz: um cartão por criativo novo, com CAC, CTR e hook contra a média do grupo (distância exata), verba, contas acumuladas com barra até 50 e o status com a regra.
+3. **Vida útil por formato**, entre Formato e tema e Ciclo de vida: frase-resumo, barra por formato (traço = média, faixa = do menor ao maior), número de criativos e quais são. Segue o filtro de canal e ignora o de período.
+4. **Miniaturas ilustrativas** ("mini anúncios" desenhados, com a frase, a flor do ipê, o botão e a forma do formato: vertical para vídeo, UGC e criador; quadrado para estático; cartas para carrossel). Médias nos cartões e pequenas na tabela.
+5. **Δ CTR e Δ CAC** na tabela e nos cartões, contra o período anterior de mesmo tamanho (verde = melhorou; no CAC, cair é bom).
+6. **Status "Pausado"** para os criativos que saíram do ar. Eles só aparecem nos períodos em que gastaram (90 dias ou mais).
+7. **Tabela sem rolagem lateral:** colunas mais justas e CAC "x% acima da ref.". Abaixo de 1360 px, o minigráfico de CTR por dia sai da tabela e continua nos cartões.
+
+**Conferência (cálculo independente em Python x página):**
+- m11: CAC R$ 38,58 contra R$ 29,13 da média do grupo, **32,5% acima: Perdendo**. 448 contas.
+- t8 ("Pix na hora, sem tarifa"): CAC R$ 27,47 contra R$ 34,35, **20,0% abaixo: Vencendo**. 328 contas.
+- Vida útil: Vídeo UGC ~40 dias, Criador ~48, Vídeo ~57, Estático ~63 e Carrossel ~73 (2 criativos em cada).
+- Filtros de canal e período sem erro; Visão geral e Canais sem erro. Sem rolagem lateral nas tabelas em 1440 e 1280 px nem na página em 375 px.
+
+**Próximo passo:** etapa 7 (textos da IA: Diagnóstico, Explicar e Recomendações da Assets).

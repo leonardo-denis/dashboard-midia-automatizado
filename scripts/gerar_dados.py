@@ -62,7 +62,7 @@ CRIATIVOS = {
     "m8":  ("Meta", "Vídeo", "Seu banco cobra tarifa? O Ipê não",          .007, 1.30, .17, (40, 22, 12, 6),  2.0, 2.9, 0,   "Comparação com banco tradicional"),
     "m9":  ("Meta", "Estático", "Abra sua conta em 5 minutos",             .005, 1.38, None, None,             2.3, 3.2, 0,   "Abrir conta em minutos"),
     "m10": ("Meta", "Vídeo UGC", "Como organizo meu salário (criadora)",   .017, .92, .45, (60, 41, 28, 18), 1.5, 2.2, 90,  "Criador de finanças"),
-    "m11": ("Meta", "Vídeo UGC", "Pix agendado, sem custo",                    .015, .95, .42, (57, 38, 25, 16), 1.0, 1.4, 160, "Pix"),
+    "m11": ("Meta", "Vídeo UGC", "Pix agendado, sem custo",                    .011, 1.32, .36, (52, 33, 21, 13), 1.0, 1.4, 160, "Pix"),   # (14/12) perde o teste
     "m12": ("Meta", "Estático", "Seu dinheiro rende 100% do CDI",          .010, 1.05, None, None,             2.0, 2.9, 0,   "Rendimento"),
     "t1":  ("TikTok", "Vídeo UGC", "Cartão sem anuidade (UGC)",            .015, .85, .40, (45, 27, 16, 9),  1.7, 2.6, 0,   "Cartão sem anuidade"),
     "t2":  ("TikTok", "Criador", "3 apps que uso pra organizar grana",    .015, .86, .47, (63, 44, 31, 21), 1.2, 1.6, 0,   "Criador de finanças"),
@@ -73,6 +73,36 @@ CRIATIVOS = {
     "t7":  ("TikTok", "Vídeo", "Passo a passo para abrir a conta",        .006, 1.40, .19, (42, 24, 13, 7),  1.5, 2.1, 0,   "Abrir conta em minutos"),
     "t8":  ("TikTok", "Vídeo UGC", "Pix na hora, sem tarifa",             .016, .88, .46, (60, 41, 28, 18), 1.0, 1.2, 165, "Pix"),
 }
+# (14/12, vida útil por formato) Criativos que estrearam dentro da base, cansaram e foram pausados antes de 29/10.
+# Mesmo formato da tupla de CRIATIVOS. Em PAUSA: grupos onde rodaram (nome do grupo, por canal), parte no grupo,
+# dias até o CTR começar a cair (queda de 50% em 14 dias, frequência subindo) e dias no ar até a pausa.
+# Rodam com sorteio próprio (semente + 41) e dividem a verba do grupo com os irmãos: o total do grupo não muda e
+# os últimos 30 dias ficam iguais.
+CRIATIVOS.update({
+    "p1":  ("Meta", "Vídeo UGC", "Abri a conta na fila do banco",        .017, .90, .43, (59, 40, 27, 18), 1.2, 4.3, 8,  "Depoimento de cliente"),
+    "p2":  ("TikTok", "Vídeo UGC", "Meu primeiro Pix sem tarifa",        .016, .88, .44, (58, 38, 25, 16), 1.2, 4.4, 30, "Pix"),
+    "p3":  ("Meta", "Vídeo", "Cartão que cabe no bolso",                 .013, 1.00, .35, (53, 34, 22, 14), 1.3, 4.2, 5,  "Cartão sem anuidade"),
+    "p4":  ("TikTok", "Vídeo", "Conta aberta em 3 passos",               .012, .98, .37, (54, 35, 22, 14), 1.3, 4.2, 15, "Abrir conta em minutos"),
+    "p5":  ("Meta", "Estático", "Anuidade zero. Pra sempre.",            .010, 1.05, None, None,             1.4, 4.1, 10, "Cartão sem anuidade"),
+    "p6":  ("Meta", "Estático", "Rende mais que a poupança",             .010, 1.08, None, None,             1.4, 4.1, 40, "Rendimento"),
+    "p7":  ("Meta", "Carrossel", "5 tarifas que você não paga",          .012, 1.02, None, None,             1.3, 4.0, 12, "Comparação com banco tradicional"),
+    "p8":  ("Meta", "Carrossel", "Do Pix ao cartão em 1 app",            .011, 1.04, None, None,             1.3, 4.0, 35, "Pix"),
+    "p9":  ("TikTok", "Criador", "Organizei o mês com o app",            .016, .86, .48, (62, 43, 30, 20), 1.1, 4.3, 20, "Criador de finanças"),
+    "p10": ("TikTok", "Criador", "Testei 3 bancos digitais",             .015, .88, .46, (61, 42, 29, 19), 1.1, 4.3, 45, "Comparação com banco tradicional"),
+})
+PAUSA = {   # id: (grupos (canal, nome da campanha, nome do grupo), parte no grupo, dias até a queda, dias no ar)
+    "p1": ([("Meta", "Advantage+ App · Instalação", "Advantage+ público")], .16, 29, 49),
+    "p2": ([("TikTok", "App · Instalação", "Amplo 18 a 34 anos"), ("TikTok", "App · Conta aberta", "Amplo 18 a 34 anos")], .14, 27, 47),
+    "p3": ([("Meta", "App · Conta aberta", "Semelhante 1% depositantes")], .15, 46, 66),
+    "p4": ([("TikTok", "App · Instalação", "Interesse: finanças e investimentos"), ("TikTok", "App · Conta aberta", "Interesse: finanças e investimentos")], .14, 43, 63),
+    "p5": ([("Meta", "App · Conta aberta", "Interesse: finanças pessoais")], .14, 53, 73),
+    "p6": ([("Meta", "Site · Web-to-app", "Semelhante 1% depositantes")], .16, 49, 69),
+    "p7": ([("Meta", "Site · Web-to-app", "Semelhante 1% depositantes")], .14, 63, 83),
+    "p8": ([("Meta", "Site · Web-to-app", "Interesse: finanças pessoais")], .15, 59, 79),
+    "p9": ([("TikTok", "App · Instalação", "Interesse: finanças e investimentos"), ("TikTok", "App · Conta aberta", "Interesse: finanças e investimentos")], .15, 37, 57),
+    "p10": ([("TikTok", "App · Instalação", "Amplo 18 a 34 anos"), ("TikTok", "App · Conta aberta", "Amplo 18 a 34 anos")], .14, 35, 55),
+}
+
 # História: o criativo t1 cansa nos últimos 25 dias (frequência passa de 4, CTR cai).
 CANSACO = {"criativo": "t1", "inicio": N_DIAS - 25, "ctr_final": .007, "hook_final": .29,
            "freq_final": 4.6, "custo_extra": .55}
@@ -234,6 +264,8 @@ for cid, (cr_id, c) in enumerate(CRIATIVOS.items()):
     criativos.append({"id": cr_id, "canal": c[0], "formato": c[1], "nome": c[2],
                       "tema": c[10], "video": c[5] is not None,
                       "estreia": (INICIO + dt.timedelta(days=c[9])).isoformat()})
+    if cr_id in PAUSA:   # último dia no ar
+        criativos[-1]["fim"] = (INICIO + dt.timedelta(days=c[9] + PAUSA[cr_id][3] - 1)).isoformat()
 
 for ci, c in enumerate(CAMPANHAS):
     canal, nome, objetivo, sistema = c[0], c[1], c[2], c[3]
@@ -256,6 +288,17 @@ for ci, c in enumerate(CAMPANHAS):
                 unidades.append({"id": "%s%s" % (g_id, cr_id), "grupo": g_id, "tipo": "anuncio", "criativo": cr_id,
                                  "parte": gpart * parte, "fator": gfator * CRIATIVOS[cr_id][4]})
 
+for cr_id, (gs, parte, _, _) in PAUSA.items():
+    for (canal, nome, gnome) in gs:
+        for camp in campanhas:
+            if camp["canal"] != canal or camp["nome"] != nome:
+                continue
+            g = next(x for x in grupos if x["campanha"] == camp["id"] and x["nome"] == gnome)
+            gfator = next(x[2] for x in GRUPOS[(canal, nome)] if x[0] == gnome)
+            gpart = next(x[1] for x in GRUPOS[(canal, nome)] if x[0] == gnome)
+            unidades.append({"id": "%s%s" % (g["id"], cr_id), "grupo": g["id"], "tipo": "anuncio", "criativo": cr_id,
+                             "parte": gpart * parte, "fator": gfator * CRIATIVOS[cr_id][4], "pausado": True})
+
 for r in RECURSOS_GOOGLE:
     for camp in campanhas:
         if camp["canal"] == "Google" and camp["nome"] == r[0]:
@@ -269,7 +312,7 @@ param_de = {"c%02d" % (i + 1): c for i, c in enumerate(CAMPANHAS)}
 # mas a campanha como um todo fica no CPI de referência.
 for camp in campanhas:
     us = [u for u in unidades if grupo_de[u["grupo"]]["campanha"] == camp["id"]]
-    h = sum(u["parte"] / u["fator"] for u in us)
+    h = sum(u["parte"] / u["fator"] for u in us if not u.get("pausado"))   # (14/12) pausados fora: nada muda
     for u in us:
         u["fator"] *= h
 
@@ -283,6 +326,15 @@ SOMAVEIS = CAMPOS[2:11] + CAMPOS[12:]  # frequência não se soma (é média de 
 datas = [INICIO + dt.timedelta(days=t) for t in range(N_DIAS)]
 linhas = []
 uidx = {u["id"]: i for i, u in enumerate(unidades)}
+
+linhas_pausados = []   # (14/12) linhas dos criativos pausados: entram no fim, para não mudar os sorteios seguintes
+RNG_PRINCIPAL, rng6 = rng, random.Random(SEMENTE + 41)
+
+
+def no_ar(x, t):
+    c = CRIATIVOS[x["criativo"]]
+    return t >= c[9] and not (x.get("pausado") and t >= c[9] + PAUSA[x["criativo"]][3])
+
 
 # frequência: cada anúncio tem sua própria leve oscilação diária
 for t, data in enumerate(datas):
@@ -301,11 +353,13 @@ for t, data in enumerate(datas):
         parte = u["parte"]
         cr = CRIATIVOS.get(u.get("criativo"))
         if u["tipo"] == "anuncio":
-            irmaos = [x for x in unidades if x["grupo"] == u["grupo"]]
-            ativos = [x for x in irmaos if t >= CRIATIVOS[x["criativo"]][9]]
-            if t < cr[9]:
+            if not no_ar(u, t):
                 continue
-            parte = u["parte"] * sum(x["parte"] for x in irmaos) / sum(x["parte"] for x in ativos)
+            irmaos = [x for x in unidades if x["grupo"] == u["grupo"]]
+            ativos = [x for x in irmaos if no_ar(x, t)]
+            # a soma de referência ignora os pausados: o grupo gasta o mesmo, com ou sem eles no ar
+            parte = u["parte"] * sum(x["parte"] for x in irmaos if not x.get("pausado")) / sum(x["parte"] for x in ativos)
+        rng = rng6 if u.get("pausado") else RNG_PRINCIPAL
 
         ch_verba, ch_conv = choque(t, camp["id"])
         n_verba = ruido(0.10)
@@ -329,6 +383,14 @@ for t, data in enumerate(datas):
                 ctr_u = cr[3] + (CANSACO["ctr_final"] - cr[3]) * k
                 hook = cr[5] + (CANSACO["hook_final"] - cr[5]) * k
                 custo *= 1 + CANSACO["custo_extra"] * k
+            if u.get("pausado"):   # (14/12) vida útil: frequência sobe e o CTR cai 50% em 14 dias depois da "queda"
+                _, _, queda, _ = PAUSA[u["criativo"]]
+                d = t - cr[9]
+                freq = cr[7] + (cr[8] - cr[7]) * min(1.2, d / (queda + 10))
+                k = min(1.0, max(0.0, (d - queda) / 14))
+                ctr_u = cr[3] * (0.9 if sistema == "iOS" else 1.0) * (1 - .5 * k)
+                hook = cr[5] * (1 - .3 * k) if cr[5] else None
+                custo *= 1 + .4 * k
             freq *= ruido(0.03)
         elif u["tipo"] == "palavra":
             _, cpc, ctr_kw, _ = PALAVRAS[u["palavra"]]
@@ -367,7 +429,7 @@ for t, data in enumerate(datas):
             v75 = inteiro(v50 * ret[2] / ret[1])
             v100 = inteiro(v75 * ret[3] / ret[2])
 
-        linhas.append([t, uidx[u["id"]], round(investimento * 100), impressoes, cliques, visitas, instalacoes,
+        (linhas_pausados if u.get("pausado") else linhas).append([t, uidx[u["id"]], round(investimento * 100), impressoes, cliques, visitas, instalacoes,
                        contas, depositos, round(receita * 100), round(pltv * 100), round(freq * 100),
                        v3, v25, v50, v75, v100])
 
@@ -403,6 +465,9 @@ for t in range(_pn["estreia"], N_DIAS):
     deps = min(contas, int5(contas * .35))
     linhas.append([t, uidx[unidades[-1]["id"]], round(inv * 100), impressoes, cliques, visitas, inst, contas, deps,
                    round(deps * 21 * r5(.08) * 100), round(contas * 30 * r5(.06) * 100), 0, 0, 0, 0, 0, 0])
+
+rng = RNG_PRINCIPAL
+linhas.extend(linhas_pausados)
 
 # ---------------------------------------------------------------------------
 # Pós-processamento por linha (sorteio separado, para não mexer no resto)

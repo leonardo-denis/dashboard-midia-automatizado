@@ -212,6 +212,7 @@
         <label class="sel"><span>Formato</span><select id="aFormato"></select></label>
         <label class="sel"><span>Tema</span><select id="aTema"></select></label>
       </div>
+      <nav class="subnav" id="aSubnav" aria-label="Seções da aba Assets"></nav>
       <div id="aVazio"></div>
 
       <section class="secao" id="aSecInd" aria-labelledby="as1">
@@ -244,6 +245,14 @@
         </div>
       </section>
 
+      <section class="secao" id="aSecTestes" aria-labelledby="asTe">
+        <h2 id="asTe">Testes de criativos</h2>
+        <div class="painel">
+          <div class="cab"><div><h3>Criativos novos contra a média do grupo</h3><p class="nota" id="aNotaTestes"></p></div><span class="origem origem-regra" title="Status calculado por regra fixa (assets/js/regras.js)">regra fixa</span></div>
+          <div id="aTestes"></div>
+        </div>
+      </section>
+
       <section class="secao" id="aSecCriativos" aria-labelledby="as4">
         <h2 id="as4">Criativos</h2>
         <div class="painel">
@@ -269,6 +278,14 @@
             </div>
           </div>
           <div class="rolagem" id="aGrupos"></div>
+        </div>
+      </section>
+
+      <section class="secao" id="aSecVidaUtil" aria-labelledby="asVu">
+        <h2 id="asVu">Vida útil por formato</h2>
+        <div class="painel">
+          <div class="cab"><div><h3>Dias até o cansaço, por formato</h3><p class="nota" id="aNotaVidaUtil"></p></div></div>
+          <div id="aVidaUtil"></div>
         </div>
       </section>
 

@@ -287,6 +287,8 @@ for ln in D["linhas"]:
         a["freq_imp"] += ln[C["frequencia"]] / 100 * ln[C["impressoes"]]
 for cid, c in cri.items():
     a = acc[cid]
+    if not a["impressoes"]:
+        continue   # pausado antes dos últimos 30 dias
     hook = "%s%%" % br(a["video3s"] / a["impressoes"] * 100) if c["video"] else "—"
     print("| %s | %s | %s | %s | %s | %s | %s%% | %s | %s |" % (
         c["canal"], c["nome"], c["formato"], c["tema"],

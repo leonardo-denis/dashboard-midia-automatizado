@@ -11,7 +11,10 @@ window.IPE_ASSETS = (function () {
 
   function $(id) { return document.getElementById(id); }
   function doCanal(cn) { return (cn === 'Meta' ? 'da ' : 'do ') + cn; }
-  function diasTxt(cr) { return cr.ini === 0 ? N + '+' : String(N - cr.ini); }   // no ar desde antes do início da base
+  function diasTxt(cr) {   // no ar desde antes do início da base = "180+"; pausado = dias até a pausa
+    if (cr.fimIdx !== null) return String(cr.fimIdx - cr.ini + 1);
+    return cr.ini === 0 ? N + '+' : String(N - cr.ini);
+  }
   function curto(t, n) { t = t.replace(/"/g, ''); if (t.length <= n) return t; var c = t.slice(0, n); return c.slice(0, c.lastIndexOf(' ')) + '…'; }
   // ícones de canal e formato, com dica (data-dica) mostrada ao passar o mouse
   var INI = { Google: 'G', Meta: 'M', TikTok: 'T' };
@@ -27,6 +30,27 @@ window.IPE_ASSETS = (function () {
   function icoFormato(f) {
     return '<span class="ic-fmt" data-dica="Formato: ' + esc(DICA_FMT[f] || f) + '" aria-label="Formato: ' + esc(f) + '" role="img"><svg viewBox="0 0 24 24" aria-hidden="true">' + (FMT[f] || FMT['Estático']) + '</svg></span>';
   }
+  // ---------- miniatura ilustrativa ("mini anúncio"): cores da marca, frase principal e ícone do formato ----------
+  // Nada de imagem real: é um desenho em HTML/SVG. Vertical (9:16) para vídeo, UGC e criador; quadrado para
+  // estático; cartas empilhadas para carrossel. Tamanho "p" (tabela, só formas) ou "m" (cartões, com a frase).
+  var FLOR = '<svg viewBox="0 0 44 44" aria-hidden="true"><g fill="#F2B705"><circle cx="22" cy="13" r="6"/><circle cx="30.5" cy="19.5" r="6"/><circle cx="27.3" cy="29.5" r="6"/><circle cx="16.7" cy="29.5" r="6"/><circle cx="13.5" cy="19.5" r="6"/></g><circle cx="22" cy="22" r="3.5" fill="#1F2933"/></svg>';
+  function forma(f) { return f === 'Estático' ? 'quad' : f === 'Carrossel' ? 'carr' : 'vert'; }
+  function mini(cr, tam) {
+    var f = cr.formato, extra = '';
+    if (f === 'Vídeo') extra = '<span class="mn-play"></span>';
+    if (f === 'Vídeo UGC') extra = '<span class="mn-avatar"></span><span class="mn-play"></span>';
+    if (f === 'Criador') extra = '<span class="mn-avatar mn-criador">@</span><span class="mn-play"></span>';
+    if (f === 'Carrossel') extra = '<span class="mn-pontos"><i></i><i></i><i></i></span>';
+    var frase = tam === 'm' ? '<span class="mn-frase">' + esc(cr.nome.replace(/"/g, '')) + '</span>' : '<span class="mn-linhas"><i></i><i></i></span>';
+    return '<span class="mini-ad mn-' + tam + ' mn-' + forma(f) + '" data-dica="' + esc('Miniatura ilustrativa · ' + cr.nome.replace(/"/g, '') + ' · ' + f) + '" aria-hidden="true">' +
+      '<span class="mn-corpo"><span class="mn-flor">' + FLOR + '</span>' + frase + extra + '<span class="mn-cta">' + (tam === 'm' ? 'Abrir conta' : '') + '</span></span></span>';
+  }
+  // variação contra o período anterior, compacta (sem "vs. anterior"); menorMelhor para custos
+  function dCel(v, vA, menorMelhor) {
+    if (!(vA > 0) || !(v > 0)) return '<span class="muted" title="Sem dado no período anterior">novo</span>';
+    var x = (v / vA - 1) * 100, bom = menorMelhor ? x <= 0 : x >= 0;
+    return '<span class="dv ' + (Math.abs(x) < 0.05 ? 'neu' : bom ? 'up' : 'dn') + '">' + (x >= 0 ? '+' : '−') + br(Math.abs(x), 1) + '%</span>';
+  }
   function icones(cr) { return '<span class="icos">' + icoCanal(cr.canal) + icoFormato(cr.formato) + '</span>'; }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -36,7 +60,7 @@ window.IPE_ASSETS = (function () {
   var campPorId = {}; D.campanhas.forEach(function (c) { campPorId[c.id] = c; });
   var criPorId = {}; D.criativos.forEach(function (c) { criPorId[c.id] = c; });
   var idxDia = {}; D.periodo.dias.forEach(function (d, i) { idxDia[d] = i; });
-  D.criativos.forEach(function (c) { c.ini = idxDia[c.estreia]; });
+  D.criativos.forEach(function (c) { c.ini = idxDia[c.estreia]; c.fimIdx = c.fim ? idxDia[c.fim] : null; });
   var FORMATOS = ['Todos'].concat(uniq(D.criativos.map(function (c) { return c.formato; })));
   var TEMAS = ['Todos'].concat(uniq(D.criativos.map(function (c) { return c.tema; })));
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }); }
@@ -126,10 +150,11 @@ window.IPE_ASSETS = (function () {
     sel.forEach(function (x) { (mapa[x.u.criativo] = mapa[x.u.criativo] || []).push(x); });
     var linhas = Object.keys(mapa).map(function (id) {
       var cr = criPorId[id], lista = mapa[id], t = totais(lista, a, b), m = med[cr.canal];
-      var dias = N - cr.ini, cans = cansaco(lista, N);
+      var dias = (cr.fimIdx !== null ? cr.fimIdx + 1 : N) - cr.ini, cans = cr.fimIdx !== null ? null : cansaco(lista, N);
       var fCtr = t.ctr <= m.ctr * (1 - RC.fraco.abaixoDaMedia), fHook = cr.video && t.hook <= m.hook * (1 - RC.fraco.abaixoDaMedia);
-      var status = cans && cans.ok ? 'Cansado' : (fCtr || fHook) ? 'Fraco' : dias <= RC.novoDias ? 'Novo' : 'Ativo';
-      return { id: id, cr: cr, lista: lista, t: t, dias: dias, cans: cans, fCtr: fCtr, fHook: fHook, med: m, status: status };
+      var status = cr.fimIdx !== null ? 'Pausado' : cans && cans.ok ? 'Cansado' : (fCtr || fHook) ? 'Fraco' : dias <= RC.novoDias ? 'Novo' : 'Ativo';
+      var tA = totais(lista, a - (b - a), a);   // período anterior, de mesmo tamanho
+      return { id: id, cr: cr, lista: lista, t: t, tA: tA, dias: dias, cans: cans, fCtr: fCtr, fHook: fHook, med: m, status: status };
     }).filter(function (l) { return l.t.investimento > 0; });
     var tot = linhas.reduce(function (s, l) { return s + l.t.investimento; }, 0);
     linhas.forEach(function (l) { l.parte = l.t.investimento / tot; });
@@ -262,16 +287,17 @@ window.IPE_ASSETS = (function () {
   }
 
   // ---------- criativos: tabela ou cartões ----------
-  var ST = { Cansado: 'cansado', Fraco: 'fraco', Novo: 'novo', Ativo: 'ativo' };
+  var ST = { Cansado: 'cansado', Fraco: 'fraco', Novo: 'novo', Ativo: 'ativo', Pausado: 'pausado' };
   function statusHtml(s) { return '<span class="st st-' + ST[s] + '">' + s + '</span>'; }
   function sparkCtr(l, a, b) {
     var cl = serie(l.lista, 'cliques'), im = serie(l.lista, 'impressoes'), v = [];
-    for (var d = Math.max(a, l.cr.ini); d < b; d++) v.push(im[d] > 0 ? cl[d] / im[d] : 0);
-    return v.length > 1 ? I.spark(v, l.status === 'Cansado' ? '#FB7185' : NEUTRO, 84, 24) : '';
+    for (var d = Math.max(a, l.cr.ini); d < Math.min(b, l.cr.fimIdx !== null ? l.cr.fimIdx + 1 : b); d++) v.push(im[d] > 0 ? cl[d] / im[d] : 0);
+    return v.length > 1 ? I.spark(v, l.status === 'Cansado' ? '#FB7185' : NEUTRO, 60, 22) : '';
   }
-  function celCac(t) {
+  function celCac(t, compacto) {
     if (!(t.contas > 0)) return '<span class="n">—</span>';
     var d = I.distancia(t.cac, t.cacRef, brl2(t.cacRef), { menorMelhor: true });
+    if (compacto) return '<span class="n" title="Referência: ' + brl2(t.cacRef) + '">' + brl2(t.cac) + '</span><br><span title="Referência das campanhas onde rodou: ' + brl2(t.cacRef) + '">' + tag({ texto: d.texto.replace(/da meta de .*/, 'da ref.'), cls: d.cls }) + '</span>';
     return '<span class="n">' + brl2(t.cac) + '</span><br>' + tag({ texto: d.texto.replace('da meta de', 'de'), cls: d.cls });
   }
   function lista(L, a, b) {
@@ -281,27 +307,28 @@ window.IPE_ASSETS = (function () {
       $('aLista').innerHTML = '<div class="cartoes">' + L.map(function (l) {
         var t = l.t;
         return '<button type="button" class="cartao-cr' + (l.id === estado.sel ? ' ativo' : '') + '" data-id="' + l.id + '">' +
-          '<span class="topo">' + icones(l.cr) + '<b>' + esc(l.cr.nome) + '</b>' + statusHtml(l.status) + '</span>' +
-          '<span class="meta">' + esc(l.cr.tema) + ' · ' + diasTxt(l.cr) + ' dias no ar</span>' +
+          '<span class="cab-cr">' + mini(l.cr, 'm') + '<span class="cab-tx"><span class="topo">' + icones(l.cr) + '<b>' + esc(l.cr.nome) + '</b></span>' +
+          '<span class="meta">' + esc(l.cr.tema) + ' · ' + diasTxt(l.cr) + ' dias no ar</span>' + statusHtml(l.status) +
+          '<span class="meta">Δ CTR ' + dCel(t.ctr, l.tA.ctr) + ' · Δ CAC ' + dCel(t.cac, l.tA.cac, true) + '</span></span></span>' +
           '<span class="nums"><span><small>Verba</small><b>' + brl(t.investimento) + '</b><i>' + pct(l.parte) + '</i></span><span><small>CTR</small><b>' + pct(t.ctr, 2) + '</b></span>' +
           '<span><small>Hook</small><b>' + (l.cr.video ? pct(t.hook) : '—') + '</b></span><span><small>CAC</small><b>' + (t.contas > 0 ? brl2(t.cac) : '—') + '</b><i>' + (t.cacIdx ? 'índice ' + br(t.cacIdx, 0) + ' (ref. = 100)' : '') + '</i></span>' +
           '<span><small>Freq.</small><b>' + br(t.freq, 1) + '</b></span><span><small>pLTV/CAC</small><b>' + br(t.pltvCac, 2) + '</b></span></span>' +
           '<span class="sp">' + sparkCtr(l, a, b) + '<small>CTR por dia</small></span></button>';
       }).join('') + '</div>';
     } else {
-      var h = '<table class="tabela cri"><thead><tr><th class="e">Criativo</th><th class="d">Dias<br>no ar</th><th class="d">Verba</th><th class="d">CTR</th><th class="d">Hook</th><th class="d" title="Visualizações até o fim ÷ visualizações de 3 s">Ret.<br>100%</th><th class="d">Freq.</th><th class="d">CPI</th><th class="d">Inst.<br>› conta</th><th class="d">Contas</th><th class="d" title="CAC contra a referência das campanhas onde o criativo rodou">CAC</th><th class="d">pLTV/<br>CAC</th><th>CTR por dia</th><th>Status</th></tr></thead><tbody>';
+      var h = '<table class="tabela cri"><thead><tr><th class="e">Criativo</th><th class="d">Dias<br>no ar</th><th class="d">Verba</th><th class="d">CTR</th><th class="d">Hook</th><th class="d" title="Visualizações até o fim ÷ visualizações de 3 s">Ret.<br>100%</th><th class="d">Freq.</th><th class="d">CPI</th><th class="d">Inst.<br>› conta</th><th class="d">Contas</th><th class="d" title="CAC contra a referência das campanhas onde o criativo rodou">CAC</th><th class="d">pLTV/<br>CAC</th><th class="d" title="Variação do CTR contra o período anterior de mesmo tamanho">Δ<br>CTR</th><th class="d" title="Variação do CAC contra o período anterior de mesmo tamanho (cair é bom)">Δ<br>CAC</th><th class="c-sp">CTR por dia</th><th>Status</th></tr></thead><tbody>';
       L.forEach(function (l) {
         var t = l.t, v = l.cr.video;
-        h += '<tr class="camp' + (l.id === estado.sel ? ' marcado' : '') + '" data-id="' + l.id + '"><td class="e"><span class="nome-ico">' + icones(l.cr) + '<span class="nome"><b>' + esc(l.cr.nome) + '</b><small>' + esc(l.cr.tema) + '</small></span></span></td>' +
+        h += '<tr class="camp' + (l.id === estado.sel ? ' marcado' : '') + '" data-id="' + l.id + '"><td class="e"><span class="nome-ico">' + mini(l.cr, 'p') + icones(l.cr) + '<span class="nome"><b>' + esc(l.cr.nome) + '</b><small>' + esc(l.cr.tema) + '</small></span></span></td>' +
           '<td class="d n">' + diasTxt(l.cr) + '</td>' +
           '<td class="d"><span class="n">' + brl(t.investimento) + '</span> <small class="muted">' + pct(l.parte) + '</small><span class="cb"><i style="width:' + Math.max(2, t.investimento / maxInv * 100).toFixed(1) + '%"></i></span></td>' +
           '<td class="d n">' + pct(t.ctr, 2) + '</td><td class="d n">' + (v ? pct(t.hook) : '—') + '</td><td class="d n">' + (v ? pct(t.ret100) : '—') + '</td>' +
           '<td class="d n">' + br(t.freq, 1) + '</td><td class="d n">' + brl2(t.cpi) + '</td><td class="d n">' + pct(t.instConta) + '</td><td class="d n">' + br(t.contas) + '</td>' +
-          '<td class="d">' + celCac(t) + '</td><td class="d n">' + br(t.pltvCac, 2) + '</td><td class="sp">' + sparkCtr(l, a, b) + '</td><td>' + statusHtml(l.status) + '</td></tr>';
+          '<td class="d c-cac">' + celCac(t, true) + '</td><td class="d n">' + br(t.pltvCac, 2) + '</td><td class="d n">' + dCel(t.ctr, l.tA.ctr) + '</td><td class="d n">' + (t.contas > 0 ? dCel(t.cac, l.tA.cac, true) : '—') + '</td><td class="sp c-sp">' + sparkCtr(l, a, b) + '</td><td>' + statusHtml(l.status) + '</td></tr>';
       });
       $('aLista').innerHTML = h + '</tbody></table>';
     }
-    $('aNotaLista').textContent = 'Ordenados por verba no período · ' + N + '+ dias = no ar desde antes de ' + I.diaAno(0) + ' · Novo = estreou há ' + RC.novoDias + ' dias ou menos · status por regra fixa (Cansado › Fraco › Novo › Ativo) · CAC contra a referência das campanhas onde rodou · clique para ver o ciclo de vida';
+    $('aNotaLista').textContent = 'Ordenados por verba no período · ' + N + '+ dias = no ar desde antes de ' + I.diaAno(0) + ' · Novo = estreou há ' + RC.novoDias + ' dias ou menos · status por regra fixa (Pausado › Cansado › Fraco › Novo › Ativo) · CAC contra a referência das campanhas onde rodou · Δ = variação contra os ' + (b - a) + ' dias anteriores (verde = melhorou) · miniaturas ilustrativas, não são os anúncios reais · em telas menores, o CTR por dia fica nos cartões · clique para ver o ciclo de vida';
   }
 
   // ---------- desempenho por formato ou tema ----------
@@ -337,7 +364,7 @@ window.IPE_ASSETS = (function () {
     var cl = serie(l.lista, 'cliques'), im = serie(l.lista, 'impressoes'), fi = serie(l.lista, 'fi');
     var J = RC.cansado.janela, x = [], ctr = [], freq = [], inicio = null;
     function janela(s, fim) { var t = 0; for (var d = fim - J; d < fim; d++) t += s[d]; return t; }
-    for (var d = l.cr.ini + J - 1; d < N; d++) {
+    for (var d = l.cr.ini + J - 1; d < (l.cr.fimIdx !== null ? l.cr.fimIdx + 1 : N); d++) {
       var c = janela(cl, d + 1) / janela(im, d + 1), f = janela(fi, d + 1) / janela(im, d + 1);
       x.push(I.dia(d)); ctr.push(+(c * 100).toFixed(3)); freq.push(+f.toFixed(2));
       if (inicio === null && d + 1 - RC.cansado.distancia - J >= l.cr.ini) {
@@ -616,6 +643,112 @@ window.IPE_ASSETS = (function () {
     return itens.length;
   }
 
+
+  // ---------- testes de criativos (novos, até 28 dias): contra a média do grupo, desde a estreia ----------
+  // Média do grupo = outros criativos dos mesmos grupos de anúncios, nos mesmos dias. Para o criativo que roda em
+  // vários grupos (Android e iOS, por exemplo), o esperado é somado grupo a grupo (como a referência de CAC).
+  function testes(L) {
+    var T = RC.teste, novos = L.filter(function (l) { return l.status !== 'Pausado' && l.dias <= RC.novoDias; });
+    var linhas = novos.map(function (l) {
+      var a = l.cr.ini, t = totais(l.lista, a, N), espContas = 0, espCli = 0, espV3 = 0, impV = 0;
+      l.lista.forEach(function (x) {
+        var irm = ANUNCIOS.filter(function (y) { return y.g.id === x.g.id && y.u.criativo !== x.u.criativo; });
+        var vids = irm.filter(function (y) { return criPorId[y.u.criativo].video; });
+        var inv = soma([x], 'investimento', a, N), imp = soma([x], 'impressoes', a, N);
+        var cacG = soma(irm, 'investimento', a, N) / soma(irm, 'contas', a, N), ctrG = soma(irm, 'cliques', a, N) / soma(irm, 'impressoes', a, N);
+        espContas += inv / cacG; espCli += imp * ctrG;
+        if (l.cr.video && vids.length) { espV3 += imp * soma(vids, 'video3s', a, N) / soma(vids, 'impressoes', a, N); impV += imp; }
+      });
+      var g = { cac: t.investimento / espContas, ctr: espCli / t.impressoes, hook: impV ? espV3 / impV : null };
+      var dif = t.contas > 0 ? t.cac / g.cac - 1 : null;
+      var st = t.contas < T.aprendendoContas ? 'Aprendendo' : dif <= -T.margemCac ? 'Vencendo' : dif >= T.margemCac ? 'Perdendo' : 'Empatado';
+      return { l: l, t: t, g: g, dif: dif, st: st };
+    });
+    function dist(v, m, d, menorMelhor) {
+      var x = (v / m - 1) * 100, bom = menorMelhor ? x <= 0 : x >= 0;
+      return '<span class="te-dist"><span class="dv ' + (Math.abs(x) < 0.05 ? 'neu' : bom ? 'up' : 'dn') + '">' + br(Math.abs(x), 1) + '% ' + (x >= 0 ? 'acima' : 'abaixo') + '</span> da média do grupo (' + d(m) + ')</span>';
+    }
+    var REGRA = {
+      Aprendendo: 'menos de ' + T.aprendendoContas + ' contas desde a estreia',
+      Vencendo: 'CAC ' + pct(T.margemCac, 0) + ' ou mais abaixo da média do grupo',
+      Perdendo: 'CAC ' + pct(T.margemCac, 0) + ' ou mais acima da média do grupo',
+      Empatado: 'CAC a menos de ' + pct(T.margemCac, 0) + ' da média do grupo'
+    };
+    $('aTestes').innerHTML = linhas.length ? '<div class="testes">' + linhas.map(function (z) {
+      var l = z.l, t = z.t, prog = Math.min(1, t.contas / T.aprendendoContas);
+      return '<button type="button" class="teste" data-id="' + l.id + '">' + mini(l.cr, 'm') +
+        '<span class="te-corpo"><span class="topo">' + icones(l.cr) + '<b>' + esc(l.cr.nome) + '</b><span class="st st-t-' + z.st.toLowerCase() + '">' + z.st + '</span></span>' +
+        '<span class="meta">' + esc(l.cr.tema) + ' · ' + l.dias + ' dias no ar (desde ' + I.diaAno(l.cr.ini) + ') · regra: ' + REGRA[z.st] + '</span>' +
+        '<span class="te-linhas">' +
+        '<span><small>CAC</small><b>' + (t.contas > 0 ? brl2(t.cac) : '—') + '</b>' + (t.contas > 0 ? dist(t.cac, z.g.cac, brl2, true) : '') + '</span>' +
+        '<span><small>CTR</small><b>' + pct(t.ctr, 2) + '</b>' + dist(t.ctr, z.g.ctr, function (v) { return pct(v, 2); }) + '</span>' +
+        '<span><small>Hook</small><b>' + (l.cr.video ? pct(t.hook) : '—') + '</b>' + (l.cr.video && z.g.hook ? dist(t.hook, z.g.hook, function (v) { return pct(v); }) : '<span class="muted">não é vídeo</span>') + '</span>' +
+        '</span>' +
+        '<span class="te-vol"><span>Verba <b>' + brl(t.investimento) + '</b> · <b>' + br(t.contas) + '</b> contas acumuladas</span>' +
+        '<span class="te-barra" title="Contas acumuladas até sair do aprendizado (' + T.aprendendoContas + ')"><i style="width:' + (prog * 100).toFixed(0) + '%"></i></span>' +
+        '<small>' + (t.contas >= T.aprendendoContas ? 'saiu do aprendizado (' + T.aprendendoContas + ' contas)' : 'faltam ' + br(T.aprendendoContas - t.contas) + ' contas para sair do aprendizado') + '</small></span>' +
+        '</span></button>';
+    }).join('') + '</div>' : '<p class="vazio-txt">Nenhum criativo novo (até ' + RC.novoDias + ' dias) na seleção.</p>';
+    $('aNotaTestes').textContent = 'Criativos com até ' + RC.novoDias + ' dias, desde a estreia (ignora o filtro de período) · média do grupo = outros criativos dos mesmos grupos de anúncios, nos mesmos dias · Aprendendo: menos de ' + T.aprendendoContas + ' contas (inspirado nos 50 eventos semanais por conjunto de anúncios da Meta) · depois: Vencendo (CAC ' + pct(T.margemCac, 0) + ' ou mais abaixo), Perdendo (' + pct(T.margemCac, 0) + ' ou mais acima) ou Empatado · CTR e hook são contexto · clique para ver o ciclo de vida';
+    return linhas.length;
+  }
+
+  // ---------- vida útil por formato: dias da estreia até a regra do cansado disparar (180 dias da base) ----------
+  function diaCansaco(cr) {
+    var lst = ANUNCIOS.filter(function (x) { return x.u.criativo === cr.id; }), J = RC.cansado.janela, Dd = RC.cansado.distancia;
+    var cl = serie(lst, 'cliques'), im = serie(lst, 'impressoes'), fi = serie(lst, 'fi'), fim = cr.fimIdx !== null ? cr.fimIdx + 1 : N;
+    function jan(s, f) { var t = 0; for (var d = f - J; d < f; d++) t += s[d]; return t; }
+    for (var d = cr.ini + Dd + J - 1; d < fim; d++) {
+      var i1 = jan(im, d + 1), i0 = jan(im, d + 1 - Dd);
+      if (!(i1 > 0) || !(i0 > 0)) continue;
+      var c = jan(cl, d + 1) / i1, cA = jan(cl, d + 1 - Dd) / i0, f = jan(fi, d + 1) / i1;
+      if (f > RC.cansado.freqAcima && 1 - c / cA > RC.cansado.quedaCtr) return d;
+    }
+    return null;
+  }
+  var CANSACO = {}; D.criativos.forEach(function (c) { CANSACO[c.id] = diaCansaco(c); });
+  function vidaUtil() {
+    var crs = D.criativos.filter(function (c) { return estado.canal === 'Todos' || c.canal === estado.canal; });
+    var por = {}, fora = [];
+    crs.forEach(function (c) {
+      var d = CANSACO[c.id]; if (d === null) return;
+      if (c.ini === 0) { fora.push(c); return; }   // no ar desde antes da base: não dá para saber a idade
+      (por[c.formato] = por[c.formato] || []).push({ c: c, dias: d - c.ini });
+    });
+    var fs = Object.keys(por).map(function (f) {
+      var v = por[f].map(function (z) { return z.dias; });
+      return { f: f, n: v.length, med: v.reduce(function (s, x) { return s + x; }, 0) / v.length, min: Math.min.apply(null, v), max: Math.max.apply(null, v), lista: por[f] };
+    }).sort(function (p, q) { return p.med - q.med; });
+    if (!fs.length) { $('aVidaUtil').innerHTML = '<p class="vazio-txt">Nenhum criativo do canal cansou dentro da base.</p>'; $('aNotaVidaUtil').textContent = ''; return; }
+    var mx = Math.max.apply(null, fs.map(function (z) { return z.max; }));
+    var frase = fs.map(function (z, i) { return '<b>' + esc(z.f) + '</b> ' + (i ? 'em' : 'cansa em') + ' ~' + Math.round(z.med) + ' dias'; });
+    var txt = frase.length > 1 ? frase.slice(0, -1).join(', ') + ' e ' + frase[frase.length - 1] : frase[0];
+    $('aVidaUtil').innerHTML = '<p class="vu-frase">' + txt + '.</p><div class="vu">' + fs.map(function (z) {
+      return '<div class="vu-linha"><span class="vu-nome">' + icoFormato(z.f) + '<b>' + esc(z.f) + '</b></span>' +
+        '<span class="vu-trilho"><span class="vu-faixa" style="left:' + (z.min / mx * 100).toFixed(1) + '%;width:' + Math.max(0.8, (z.max - z.min) / mx * 100).toFixed(1) + '%"></span><i style="left:' + (z.med / mx * 100).toFixed(1) + '%"></i></span>' +
+        '<span class="vu-val"><b>~' + Math.round(z.med) + ' dias</b><small>' + z.n + (z.n > 1 ? ' criativos' : ' criativo') + ' · de ' + z.min + ' a ' + z.max + '</small></span>' +
+        '<span class="vu-quem">' + z.lista.map(function (q) { return esc(q.c.nome.replace(/"/g, '')) + ' (' + q.dias + ')'; }).join(' · ') + '</span></div>';
+    }).join('') + '</div>';
+    $('aNotaVidaUtil').textContent = 'Dias entre a estreia e o 1º dia em que a regra do cansado dispara, nos 180 dias da base (ignora o filtro de período; segue o canal) · traço = média · faixa = do menor ao maior · a regra compara com 4 semanas antes, então o 1º dia possível é o ' + RC.vidaUtil.minimoDias + 'º · só criativos que estrearam dentro da base' +
+      (fora.length ? ' (fica fora: ' + fora.map(function (c) { return c.nome.replace(/"/g, ''); }).join(', ') + ', no ar desde antes de ' + I.diaAno(0) + ')' : '');
+  }
+
+  // ---------- submenu fixo com âncoras (só as seções visíveis), com a seção atual destacada ----------
+  var SECOES = [['aSecInd', 'Indicadores'], ['aSecAlertas', 'Alertas'], ['aSecRecom', 'Recomendações'], ['aSecMatriz', 'Matriz'], ['aSecTestes', 'Testes'],
+    ['aSecCriativos', 'Criativos'], ['aSecGrupos', 'Formato e tema'], ['aSecVidaUtil', 'Vida útil'], ['aSecVida', 'Ciclo de vida'], ['aSecGoogle', 'Google']];
+  function submenu() {
+    $('aSubnav').innerHTML = SECOES.filter(function (x) { return !$(x[0]).hidden; }).map(function (x) {
+      return '<a href="#' + x[0] + '" data-sec="' + x[0] + '">' + x[1] + '</a>';
+    }).join('');
+    marcarSecao();
+  }
+  function marcarSecao() {
+    if ($('vAssets').hidden) return;
+    var lim = $('aSubnav').getBoundingClientRect().bottom + 24, atual = null;
+    Array.prototype.forEach.call($('aSubnav').children, function (a) { if ($(a.dataset.sec).getBoundingClientRect().top <= lim) atual = a.dataset.sec; });
+    Array.prototype.forEach.call($('aSubnav').children, function (a) { a.classList.toggle('atual', a.dataset.sec === atual); if (a.dataset.sec === atual) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+
   // ---------- recomendações (IA): espaço reservado até a etapa 7 (lê window.IPE_TEXTOS, se existir) ----------
   function recomendacoes() {
     var tx = window.IPE_TEXTOS && window.IPE_TEXTOS.recomendacoesAssets && window.IPE_TEXTOS.recomendacoesAssets[estado.canal];
@@ -647,7 +780,7 @@ window.IPE_ASSETS = (function () {
     var sel = soGoogle ? [] : unidadesSel();
     var L = sel.length ? porCriativo(sel, a, b) : [];
     var vazio = !L.length;
-    ['aSecInd', 'aSecAlertas', 'aSecMatriz', 'aSecCriativos', 'aSecGrupos', 'aSecVida'].forEach(function (id) { $(id).hidden = vazio; });
+    ['aSecInd', 'aSecAlertas', 'aSecMatriz', 'aSecTestes', 'aSecCriativos', 'aSecGrupos', 'aSecVidaUtil', 'aSecVida'].forEach(function (id) { $(id).hidden = vazio; });
     $('aVazio').innerHTML = vazio ? '<div class="reservado"><span class="ico">' + I.icone('sobre') + '</span><div><b>' + (soGoogle ? 'No Google, o criativo é o recurso' : 'Nenhum criativo nesta combinação') + '</b><p>' +
       (soGoogle ? 'O MMP não abre o Google por recurso: em App e PMax os números de cada recurso vêm do próprio Google Ads (sem CAC nem pLTV); no Search, o nível mais baixo é a palavra-chave. Os dois estão logo abaixo.' : 'Escolha outro canal, campanha, tipo, formato ou tema. Criativos com custo existem só na Meta e no TikTok.') + '</p></div></div>' : '';
     ultimo = { L: L, sel: sel, a: a, b: b };
@@ -659,11 +792,14 @@ window.IPE_ASSETS = (function () {
       grupos(L, a, b);
       cicloVida(L);
       retencao(L);
+      testes(L);
+      vidaUtil();
     }
     var nG = google(a, b, antA);
     recomendacoes();
     $('aAlertasGoogleLink').innerHTML = !vazio && estado.canal === 'Todos' && nG ?
       '<button type="button" class="alerta-link" data-alvo="aPainelAlertasG">+ ' + nG + (nG > 1 ? ' alertas' : ' alerta') + ' do Google, na seção Google ›</button>' : '';
+    submenu();
   }
 
   function escolher(id) {
@@ -703,6 +839,14 @@ window.IPE_ASSETS = (function () {
         var el = e.target.closest('[data-alvo]'); if (el) $(el.dataset.alvo).scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
+    $('aTestes').addEventListener('click', function (e) {
+      var el = e.target.closest('[data-id]'); if (el) escolher(el.dataset.id);
+    });
+    $('aSubnav').addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-sec]'); if (!a) return;
+      e.preventDefault(); $(a.dataset.sec).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    window.addEventListener('scroll', marcarSecao, { passive: true });
     $('aAlertas').addEventListener('click', function (e) {
       var el = e.target.closest('[data-id]'); if (el) escolher(el.dataset.id);
     });
