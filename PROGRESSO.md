@@ -7,7 +7,7 @@
 - [x] 4. Script de dados fictícios (10/12)
 - [ ] 5. Visão geral de verdade (redesenhada em 11/12 como "sala de controle") + publicar no GitHub Pages (falta o push e ativar o Pages)
 - [x] 6. Abas Canais e Assets (11/12)
-- [ ] 7. Textos da IA (Diagnóstico, Explicar) e selos (usar Opus)
+- [ ] 7. Textos da IA (Diagnóstico, Explicar, Recomendações): TikTok feito em 14/12, faltam os outros canais (selos já em regras.js)
 - [ ] 8. Aba Sobre, README PT/EN, GIF, post do LinkedIn, racional do nome
 
 ## Diário
@@ -384,3 +384,16 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 ### 14/12: ajustes na aba Sobre
 - "com os dados reais" virou "com os dados do projeto" (Processo); na Marca, "o nome e a flor de ipê da marca" virou "o nome e a identidade da marca".
 - **SKAN conferido nos dados:** o iOS tem mesmo os 3 últimos dias incompletos (completude 90%, 70% e 40% em `data.skan`). Nas linhas de dados, as instalações de iOS vão de ~520 por dia (dia 177) para 399 e 223 nos dois dias seguintes, e as contas acompanham. A frase do glossário ficou como estava.
+
+### 14/12: etapa 7, textos da IA (1ª rodada: TikTok)
+**Plano aprovado pelo Leo:** Diagnóstico por canal e sistema, escrito sobre os últimos 30 dias (janela fixa, com aviso quando o filtro está em 7 ou 90 dias); Explicar por campanha e por período (7, 30 e 90), porque o selo muda com o período (em 7 dias, Meta App · Instalação iOS vira Pausar e Meta App · Conta aberta Android vira Escalar); Recomendações da Assets por canal. Na visão "Todos" do canal, 3 a 5 achados; nas visões por sistema, 2 a 3 achados só com o que é daquele sistema. Rodada feita só com o TikTok, para revisão antes dos outros canais. "Pergunte ao analista" fica para uma rodada depois desta.
+
+**Feito**
+- `data/textos-ia.js`: JSON em `window.IPE_TEXTOS` com `base` (data da base, janela de 30 dias, semente), `diagnostico` (chave "canal|sistema"; cada achado com título, fato e ação), `explicar` (campanha › período) e `recomendacoesAssets` (vazio por enquanto).
+- TikTok: Todos (4 achados: volume barato com retorno abaixo de 1,0 e a ressalva do último clique com teste de holdout; meta de contas batida com valor por conta baixo; CAC subindo com o criativo cansado; piora gradual), iOS (2: cliente mais valioso mas caro demais; não é efeito do SKAN), Android (2: mesmo CAC com retorno diferente entre Instalação e Conta aberta; saturação na Conta aberta). Explicar das 4 campanhas do TikTok nos 3 períodos (12 textos).
+- `assets/js/canais.js`: Diagnóstico lê a chave canal + sistema; cabeçalho "IA · Análise de 10/11 a 09/12/2026 (30 dias)", aviso quando o período não é 30 dias e quando há filtro de Tipo; visão ainda sem texto mostra "ainda não escrito". Botão Explicar ligado onde há texto: abre uma linha abaixo da campanha com o selo, a linha da regra (calculada pela página, não pela IA) e o texto do período. Estilos novos no fim do bloco do diagnóstico em `estilo.css`.
+- `scripts/conferir_textos_ia.py` (novo): recalcula de `dados.js` cada número que um bloco pode citar, no formato da página, e exige que todo número escrito no texto esteja nessa lista. Também confere o selo de cada Explicar e as afirmações em palavras ("a única acima de 1,0", "o menor CPI", "os criadores são os que se pagam" etc.). Na 1ª rodada pegou dois arredondamentos meus (9,0% → 9,1% e R$ 22,56 → R$ 22,55).
+
+**Conferência:** `conferir_textos_ia.py` com OK (20 blocos, 199 números). Na página (servidor local temporário): cartões do TikTok Todos/iOS/Android, tabela nos 3 períodos, dica do CAC anterior (R$ 21,73), Google iOS (1,30 e 1,29), pLTV/CAC de 90 dias (0,95, −9,1%) e, na Assets, o alerta do t1 (frequência 4,3, CTR 0,80% contra 1,45%) e os criativos (R$ 55,1 mil, 27,0%, R$ 32,41, 0,79; criadores 1,09, 1,04 e 1,02) batem com o texto. Console sem erro; Meta e Google mostram "ainda não escrito" e Explicar desativado.
+
+**Falta:** revisão do Leo no TikTok; depois Google, Meta e "Todos os canais" (Diagnóstico e Explicar) e as Recomendações da Assets; depois "Pergunte ao analista".

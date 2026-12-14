@@ -1,13 +1,13 @@
 // Aba Canais ("mesa de trabalho"): calma, cor só para selo, alerta e distância da meta.
 // Todo número vem de data/dados.js (via IPE) e toda meta/selo de assets/js/regras.js.
-// Diagnóstico e Explicar: espaço reservado até a etapa 7 (lê window.IPE_TEXTOS, se existir).
+// Diagnóstico e Explicar: textos do Claude, gerados na montagem e salvos em data/textos-ia.js (window.IPE_TEXTOS).
 window.IPE_CANAIS = (function () {
   var I = window.IPE;
   var D = I.D, R = I.R, M = R.metas, MC = R.metasCanal, N = I.N, C = I.COR;
   var br = I.br, brl = I.brl, brl2 = I.brl2, pct = I.pct, tag = I.tag, delta = I.delta;
   var SISTEMAS = ['Todos', 'iOS', 'Android', 'Web'];
   var TIPOS = ['Todos', 'Instalação', 'Conta aberta', 'Web-to-app'];   // tipo de campanha = objetivo da campanha
-  var estado = { canal: 'Todos', sistema: 'Todos', tipo: 'Todos', abertas: {}, colunas: 'negocio', mapa: 'vol', tend: ['cac', 'contas'], ritmo: 'investimento' };
+  var estado = { canal: 'Todos', sistema: 'Todos', tipo: 'Todos', abertas: {}, explicadas: {}, colunas: 'negocio', mapa: 'vol', tend: ['cac', 'contas'], ritmo: 'investimento' };
   var NEUTRO = '#7F93A8';
 
   function $(id) { return document.getElementById(id); }
@@ -172,17 +172,31 @@ window.IPE_CANAIS = (function () {
     return { T: T, ref: ref };
   }
 
-  // ---------- diagnóstico (reservado) ----------
+  // ---------- diagnóstico (IA): textos de data/textos-ia.js, por canal e sistema, sobre uma janela fixa ----------
+  var TX = window.IPE_TEXTOS || {};
   function diagnostico() {
-    var tx = window.IPE_TEXTOS && window.IPE_TEXTOS.diagnostico && window.IPE_TEXTOS.diagnostico[estado.canal];
+    var chave = estado.canal + '|' + estado.sistema;
+    var tx = TX.diagnostico && TX.diagnostico[chave];
     if (tx && tx.length) {
-      $('cDiag').innerHTML = '<div class="diag-lista">' + tx.map(function (t) {
-        return '<div class="diag-item"><span class="ico">' + I.icone('barras') + '</span><span>' + t + '</span></div>';
-      }).join('') + '</div>';
+      var J = (TX.base && TX.base.janela) || 30, P = window.IPE_ESTADO.periodo;
+      var avisos = [];
+      if (P !== J) avisos.push('O texto analisa os últimos ' + J + ' dias; o filtro está em ' + P + ' dias. Mude para ' + J + ' dias para conferir os números.');
+      if (estado.tipo !== 'Todos') avisos.push('O filtro Tipo não muda este texto: ele vale para o canal e o sistema escolhidos.');
+      $('cDiag').innerHTML = '<p class="diag-cab"><span class="marca-ia">IA</span> Análise de ' + I.dia(N - J) + ' a ' + I.diaAno(N - 1) + ' (' + J + ' dias) · escrita pelo Claude na montagem, a partir destes dados</p>' +
+        (avisos.length ? '<p class="diag-aviso">' + avisos.join(' ') + '</p>' : '') +
+        '<div class="diag-lista">' + tx.map(function (t) {
+          return '<div class="diag-item"><span class="ico">' + I.icone('barras') + '</span><div><b>' + t.titulo + '</b> ' + t.fato +
+            '<p class="diag-acao"><span>Ação:</span> ' + t.acao + '</p></div></div>';
+        }).join('') + '</div>';
       return;
     }
-    $('cDiag').innerHTML = '<div class="reservado"><span class="ico">' + I.icone('sobre') + '</span><div><b>Diagnóstico será gerado na etapa 7</b>' +
-      '<p>Aqui entram as recomendações do canal escolhido, escritas pelo Claude e salvas na página. Os selos da tabela abaixo já seguem a regra fixa de pLTV/CAC.</p></div></div>';
+    $('cDiag').innerHTML = '<div class="reservado"><span class="ico">' + I.icone('sobre') + '</span><div><b>Diagnóstico ainda não escrito para esta visão</b>' +
+      '<p>Os textos do Claude estão sendo escritos canal por canal (o TikTok já está pronto). Os selos da tabela abaixo seguem a regra fixa de pLTV/CAC.</p></div></div>';
+  }
+  // Explicar: texto da campanha no período do filtro; a linha da regra é calculada aqui, não pela IA.
+  function textoExplicar(id) {
+    var e = TX.explicar && TX.explicar[id];
+    return e ? e[window.IPE_ESTADO.periodo] : null;
   }
 
   // ---------- tabela de campanhas (colunas Negócio | Mídia) ----------
@@ -231,7 +245,7 @@ window.IPE_CANAIS = (function () {
           '<td class="d n">' + pct(t.instConta) + '</td><td class="d">' + celAtiv(t, o.ativRef) + '</td>' +
           '<td class="d n">' + br(t.roas, 2) + 'x</td><td class="d n">' + br(t.pltvCac, 2) + '</td>' +
           '<td>' + (o.selo ? '<span class="selo ' + SELO_COR[o.selo] + '">' + o.selo + '</span>' : '') + '</td>' +
-          '<td class="d ex">' + (o.explicar ? '<button type="button" class="explicar" disabled aria-label="Explicar" title="Explicar: chega na etapa 7"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></button>' : '') + '</td>';
+          '<td class="d ex">' + (o.explicar ? '<button type="button" class="explicar"' + (o.explicar.tem ? ' aria-expanded="' + o.explicar.aberto + '" aria-label="Explicar o selo" title="Explicar o selo"' : ' disabled aria-label="Explicar" title="Explicar: texto ainda não escrito para esta campanha"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></button>' : '') + '</td>';
       }
       return inv + '<td class="d n">' + I.mil(t.impressoes) + '</td><td class="d n">' + br(t.cliques) + '</td><td class="d">' + celAlcance(t) + '</td><td class="d n">' + brl2(t.cpm) + '</td>' +
         '<td class="d n">' + pct(t.ctr, 2) + '</td><td class="d n">' + brl2(t.cpc) + '</td><td class="d n">' + br(t.instalacoes) + '</td><td class="d n">' + brl2(t.cpi) + '</td>';
@@ -244,7 +258,15 @@ window.IPE_CANAIS = (function () {
       var c = l.c, t = l.t, aberta = !!estado.abertas[c.id];
       h += '<tr class="camp" data-id="' + c.id + '"><td class="e"><button type="button" class="chev" aria-expanded="' + aberta + '" aria-label="' + (aberta ? 'Fechar' : 'Abrir') + ' grupos de ' + c.canal + ' ' + c.nome + ' ' + c.sistema + '"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 7 5 3 8.5"/></svg></button>' +
         '<span class="nome"><b>' + c.nome + '</b><small>' + c.canal + ' · ' + c.sistema + '</small></span></td>' +
-        colunas(t, { ref: R.cacReferenciaCampanha[c.id], ativRef: R.ativacaoReferenciaCanal[c.canal], max: maxInv, selo: R.selo(t.pltvCac), spark: ['c:' + c.id], explicar: true }) + '</tr>';
+        colunas(t, { ref: R.cacReferenciaCampanha[c.id], ativRef: R.ativacaoReferenciaCanal[c.canal], max: maxInv, selo: R.selo(t.pltvCac), spark: ['c:' + c.id],
+          explicar: { tem: !!textoExplicar(c.id), aberto: !!estado.explicadas[c.id] } }) + '</tr>';
+      var txE = textoExplicar(c.id);
+      if (neg && txE && estado.explicadas[c.id]) {
+        var s = R.selo(t.pltvCac), lim = R.selos;
+        var regra = s === 'Escalar' ? 'acima de ' + br(lim.escalarAcima, 1) + ' = Escalar' : s === 'Otimizar' ? 'de ' + br(lim.pausarAbaixo, 1) + ' a ' + br(lim.escalarAcima, 1) + ' = Otimizar' : 'abaixo de ' + br(lim.pausarAbaixo, 1) + ' = Pausar';
+        h += '<tr class="explica"><td colspan="11"><div class="explica-caixa"><p class="explica-regra"><span class="marca-ia">IA</span> <span class="selo ' + SELO_COR[s] + '">' + s + '</span> pLTV/CAC ' + br(t.pltvCac, 2) +
+          ' · regra fixa: ' + regra + ' · últimos ' + (fim - ini) + ' dias</p><p>' + txE + '</p></div></td></tr>';
+      }
       if (aberta) {
         var grupos = D.grupos.filter(function (g) { return g.campanha === c.id; });
         var maxG = Math.max.apply(null, grupos.map(function (g) { return soma('g:' + g.id, 'investimento', ini, fim); }));
@@ -609,8 +631,10 @@ window.IPE_CANAIS = (function () {
       graficoMapa(campanhasSel());
     });
     $('cTabela').addEventListener('click', function (e) {
-      var tr = e.target.closest('tr.camp'); if (!tr || e.target.closest('.explicar')) return;
-      var id = tr.dataset.id; estado.abertas[id] = !estado.abertas[id];
+      var tr = e.target.closest('tr.camp'); if (!tr) return;
+      var id = tr.dataset.id, bx = e.target.closest('.explicar');
+      if (bx) { if (bx.disabled) return; estado.explicadas[id] = !estado.explicadas[id]; }
+      else estado.abertas[id] = !estado.abertas[id];
       var P = window.IPE_ESTADO.periodo;
       tabela(campanhasSel(), N - P, N);
     });
