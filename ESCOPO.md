@@ -59,6 +59,7 @@ Metas sempre mostradas como distância exata ("4,3% acima", "0,7 p.p. abaixo"), 
 
 ## IA
 - v1 pública: textos (Diagnóstico, Explicar) gerados pelo Claude Code na montagem e salvos na página. Sem chave de API, sem custo por visita.
+- "Pergunte ao analista" (14/12): botão fixo em todas as abas com 15 perguntas de diretor e respostas escritas na montagem (não é chat ao vivo; aviso no painel). Respostas com "hipótese a testar" quando os dados não provam a conclusão.
 - v2: versão funcional ao vivo rodando no Mac (como o Jarvis), gravada em vídeo.
 
 ## Fora da v1

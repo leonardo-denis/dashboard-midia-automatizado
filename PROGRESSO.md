@@ -7,7 +7,7 @@
 - [x] 4. Script de dados fictícios (10/12)
 - [ ] 5. Visão geral de verdade (redesenhada em 11/12 como "sala de controle") + publicar no GitHub Pages (falta o push e ativar o Pages)
 - [x] 6. Abas Canais e Assets (11/12)
-- [x] 7. Textos da IA (Diagnóstico, Explicar, Recomendações) e selos (14/12)
+- [x] 7. Textos da IA (Diagnóstico, Explicar, Recomendações, Pergunte ao analista) e selos (14/12)
 - [ ] 8. Aba Sobre, README PT/EN, GIF, post do LinkedIn, racional do nome
 
 ## Diário
@@ -417,3 +417,19 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 - `conferir_textos_ia.py` ganhou a checagem de que o criativo da Meta e o "Passo a passo para abrir a conta" do TikTok têm o mesmo tema ("Abrir conta em minutos") e estão fracos. Conferência com OK (99 blocos, 393 números).
 
 **Próximo passo:** "Pergunte ao analista" e etapa 8.
+
+### 14/12: Pergunte ao analista
+**Plano aprovado pelo Leo:** botão fixo em todas as abas que abre um painel lateral com perguntas de diretor e respostas escritas na montagem, com aviso de que não é um chat ao vivo. A Visão geral continua só com fatos; o painel é opcional. Ajustes do Leo no plano: a pergunta 14 virou "Por que o CAC subiu?", separando Black Friday e saturação com números; entrou a pergunta 15, "Qual seria o próximo teste que eu faria?", com 3 testes em ordem.
+
+**Feito**
+- `data/textos-ia.js`: bloco `pergunte` com 4 temas e 15 perguntas (Verba e retorno 6; Canais 4; Confiança nos dados 3; Criativos e tendência 2). Cada uma tem resposta (até 3 frases), lista opcional (só na 15), "hipótese a testar" quando a resposta depende de algo que os dados não provam (10 das 15) e "ver na tela" (aba e filtros).
+- Pergunta 14 (CAC): o CAC subiu 3,6% em 30 dias; sem os 4 dias da Black Friday (26 a 28/11 e a Cyber Monday, 30/11), a alta seria de 1,9%. Nesses dias o CAC foi 12,3% maior que no resto do período. O que sobra é saturação: fora da Black Friday, a verba por dia cresceu 6,3% e o CPI 3,6%.
+- Pergunta 15 (testes, em ordem de verba em jogo): holdout geográfico do TikTok (20,2% da verba); meta de CPA da Google App · Conta aberta iOS ajustada ao MMP (dividir por 1,31); variações de "Abri minha conta no ônibus" antes de cansar.
+- `assets/js/pergunte.js` (novo): botão amarelo fixo (no celular só o ícone, acima do menu de baixo) e gaveta à direita com perguntas em sanfona, aviso "Não é um chat ao vivo", aviso extra quando o período não é 30 dias, Esc e clique fora fecham, foco preso dentro da gaveta. O link "Ver em…" abre a aba com canal e sistema escolhidos e o período em 30 dias (`ir()` novo em `canais.js` e `assets.js`; `IPE_APP` em `app.js`). Estilos no fim de `estilo.css`.
+- `scripts/conferir_textos_ia.py`: números permitidos por pergunta (incluindo os da pergunta, como os R$ 100 mil), afirmações em palavras (as duas em Escalar são do Google Android; as três em Pausar são do TikTok e somam mais de R$ 100 mil; a Black Friday está na janela e explica cerca de metade da alta; os testes estão em ordem de verba), tamanhos (resposta 1 a 3 frases e até 80 palavras; hipótese 1 a 2 frases; itens de lista até 2 frases), 10 a 15 perguntas, temas e destinos válidos.
+
+**Conferência:** `conferir_textos_ia.py` com OK (114 blocos, 515 números). Teste do próprio conferidor: troquei de propósito 43,5% por 43,4% e 12,3% por 12,0%, e ele acusou os dois. Na página (servidor local temporário): botão em todas as abas; "Ver em Canais › Google › Android" abre a aba com Google e Android e mostra R$ 229.925, CAC de R$ 14,64 e 6,8% abaixo da referência, como na resposta; os links de Assets › Google, Sobre e Visão geral funcionam; com o filtro em 7 dias aparece o aviso; Esc fecha; console sem erro; no celular a gaveta ocupa a tela inteira.
+
+**Achado fora desta etapa:** no celular (375 px), a Visão geral tem 15 px de rolagem lateral (menu de baixo e alguns cartões passam da tela). Já existia antes; fica para a etapa 8.
+
+**Próximo passo:** etapa 8.

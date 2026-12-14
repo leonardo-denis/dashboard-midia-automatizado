@@ -640,5 +640,11 @@ window.IPE_CANAIS = (function () {
     });
   }
 
-  return { iniciar: iniciar, render: render };
+  // Usado pelo "Pergunte ao analista": abre a aba já com canal e sistema escolhidos (tipo volta para Todos).
+  function ir(f) {
+    estado.canal = f.canal || 'Todos'; estado.sistema = f.sistema || 'Todos'; estado.tipo = 'Todos';
+    estado.abertas = {}; estado.explicadas = {};
+  }
+
+  return { iniciar: iniciar, render: render, ir: ir };
 })();

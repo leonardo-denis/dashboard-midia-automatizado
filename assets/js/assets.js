@@ -886,5 +886,10 @@ window.IPE_ASSETS = (function () {
     });
   }
 
-  return { iniciar: iniciar, render: render };
+  // Usado pelo "Pergunte ao analista": abre a aba com o canal escolhido e os outros filtros limpos.
+  function ir(f) {
+    estado.canal = f.canal || 'Todos'; estado.tipo = 'Todos'; estado.campanha = 'Todas'; estado.formato = 'Todos'; estado.tema = 'Todos';
+  }
+
+  return { iniciar: iniciar, render: render, ir: ir };
 })();

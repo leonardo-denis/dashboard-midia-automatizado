@@ -19,14 +19,14 @@
   // período global: vale para todas as abas
   window.IPE_ESTADO = { periodo: 30 };
   var botoesPeriodo = document.querySelectorAll('.seg-periodo button');
-  Array.prototype.forEach.call(botoesPeriodo, function (b) {
-    b.addEventListener('click', function () {
-      window.IPE_ESTADO.periodo = +b.dataset.d;
-      Array.prototype.forEach.call(botoesPeriodo, function (x) {
-        x.setAttribute('aria-pressed', +x.dataset.d === window.IPE_ESTADO.periodo ? 'true' : 'false');
-      });
-      mostrar();
+  function definirPeriodo(d) {
+    window.IPE_ESTADO.periodo = d;
+    Array.prototype.forEach.call(botoesPeriodo, function (x) {
+      x.setAttribute('aria-pressed', +x.dataset.d === d ? 'true' : 'false');
     });
+  }
+  Array.prototype.forEach.call(botoesPeriodo, function (b) {
+    b.addEventListener('click', function () { definirPeriodo(+b.dataset.d); mostrar(); });
   });
 
   function mostrar() {
@@ -52,6 +52,8 @@
   window.IPE_CANAIS.iniciar();
   window.IPE_ASSETS.iniciar();
   window.IPE_SOBRE.iniciar();
+  window.IPE_APP = { mostrar: mostrar, periodo: definirPeriodo };   // usado pelo "Pergunte ao analista"
+  window.IPE_PERGUNTE.iniciar();
   window.addEventListener('hashchange', mostrar);
   mostrar();
 })();

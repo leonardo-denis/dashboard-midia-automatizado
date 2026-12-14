@@ -4,6 +4,8 @@
 // Formato: JSON dentro de window.IPE_TEXTOS (o script de conferência lê este arquivo como JSON).
 // Diagnóstico: chave "canal|sistema", janela fixa de 30 dias. Explicar: por campanha e por período (7, 30, 90).
 // Recomendações: por canal, janela fixa de 30 dias, com prioridade (1 = primeiro).
+// Pergunte ao analista: perguntas de diretor com resposta (até 3 frases), lista opcional, "teste" (hipótese a testar,
+// só quando a resposta depende de algo que os dados não provam) e "ver" (aba e filtros que mostram os números).
 // Regra de escrita: "fato" com até 2 frases (~45 palavras), "ação" com 1 a 2 frases, sem repetir números que a tabela já mostra.
 window.IPE_TEXTOS = {
   "base": { "ate": "2026-12-09", "janela": 30, "semente": 20261209 },
@@ -418,6 +420,120 @@ window.IPE_TEXTOS = {
         "titulo": "Pausar \"Passo a passo para abrir a conta\".",
         "fato": "O vídeo está fraco (CTR 54,4% abaixo da média do TikTok) e tem o pior pLTV/CAC do canal.",
         "acao": "Pausar. Abrir conta rápido é uma mensagem para quem já busca conta (intenção, onde o \"Abra sua conta em 5 minutos\" do Google tem rótulo Melhor), não para quem rola o feed do TikTok sem estar procurando (descoberta)."
+      }
+    ]
+  },
+
+  "pergunte": {
+    "temas": ["Verba e retorno", "Canais", "Confiança nos dados", "Criativos e tendência"],
+    "itens": [
+      {
+        "id": "p01", "tema": "Verba e retorno",
+        "pergunta": "Como está a conta, em resumo?",
+        "resposta": "Dentro da faixa, mas piorando: o pLTV/CAC fecha em 1,34, entre 1,25 e 1,5, e o CAC está 2,9% abaixo da meta de R$ 25. Contra os 30 dias anteriores, porém, o CAC subiu 3,6% e o pLTV/CAC caiu 4,1%. O Google, com 1,59, sustenta a conta; o TikTok, com 0,90, puxa para baixo.",
+        "ver": { "aba": "visao-geral" }
+      },
+      {
+        "id": "p02", "tema": "Verba e retorno",
+        "pergunta": "Onde eu colocaria R$ 100 mil a mais?",
+        "resposta": "No Google App Android, onde estão as duas campanhas com selo Escalar da conta: pLTV/CAC de 1,85 com R$ 229,9 mil nos últimos 30 dias. Mas R$ 100 mil são 43,5% a mais sobre essa verba, e no trimestre o CAC das duas já subiu 10,0% e 13,5%: cada degrau deve sair mais caro. O que não couber iria para \"abrir conta pelo celular\" no Search, que perde 25,2% das impressões por orçamento.",
+        "teste": "Que o Google Android aguenta a verba nova acima de 1,5. Entrar em degraus de 15% a 20% por semana e parar quando o pLTV/CAC de 30 dias de qualquer das duas se aproximar de 1,5.",
+        "ver": { "aba": "canais", "canal": "Google", "sistema": "Android" }
+      },
+      {
+        "id": "p03", "tema": "Verba e retorno",
+        "pergunta": "Se eu tivesse que cortar R$ 100 mil, de onde tiraria?",
+        "resposta": "Das três campanhas com selo Pausar, todas do TikTok, que somam R$ 133,9 mil em 30 dias. Primeiro as duas de iOS (R$ 65,0 mil), que ficam abaixo de 1,0 até no filtro de 90 dias; o restante sai da App · Instalação Android. A App · Conta aberta Android do TikTok, a única do canal acima de 1,0, fica.",
+        "teste": "Que o corte não derruba contas de outros canais. R$ 100 mil são 49,0% da verba do TikTok, acima dos 30% a partir dos quais um corte pede antes um teste de holdout geográfico.",
+        "ver": { "aba": "canais", "canal": "TikTok", "sistema": "Todos" }
+      },
+      {
+        "id": "p04", "tema": "Verba e retorno",
+        "pergunta": "Estamos dividindo bem a verba entre os canais?",
+        "resposta": "No tamanho, sim: os três canais ficaram a menos de 4% da meta de verba. Na direção, nem todo desvio se paga: o Google gastou 3,7% acima, com pLTV/CAC de 1,59; o TikTok, 2,0% acima, com 0,90; e a Meta ficou 3,6% abaixo, com 1,28.",
+        "ver": { "aba": "visao-geral" }
+      },
+      {
+        "id": "p05", "tema": "Verba e retorno",
+        "pergunta": "O que dá para ganhar sem gastar nada a mais?",
+        "resposta": "Três ajustes que só mudam a verba de lugar. Negativar \"cartão para negativado\", que custou R$ 1,6 mil em 14 dias sem abrir nenhuma conta; pausar os três criativos fracos, que somam R$ 38,7 mil no período; e tirar verba do \"Cartão sem anuidade (UGC)\", cansado e com pLTV/CAC de 0,79, levando-a para os criativos de criador do TikTok.",
+        "ver": { "aba": "assets", "canal": "Todos" }
+      },
+      {
+        "id": "p15", "tema": "Verba e retorno",
+        "pergunta": "Qual seria o próximo teste que eu faria?",
+        "resposta": "Três, em ordem de verba em jogo.",
+        "lista": [
+          "Holdout geográfico do TikTok: desligar o canal em algumas praças e comparar o total de contas. É ele que decide o destino de 20,2% da verba, hoje com pLTV/CAC de 0,90 no último clique.",
+          "Meta de CPA ajustada ao MMP na App · Conta aberta iOS do Google: dividir a meta por 1,31, porque o Google Ads conta 31,4% mais contas do que o MMP.",
+          "Duas ou três variações de \"Abri minha conta no ônibus\", que leva 16,3% da verba da Meta e é Vídeo UGC, o formato que cansa mais rápido (~41 dias na Meta)."
+        ],
+        "teste": "Cada um testa uma hipótese: se o TikTok gera contas que o último clique não mostra; se o Google iOS rende mais pagando pelo número do MMP; e se o depoimento segura o resultado com outros rostos.",
+        "ver": { "aba": "canais", "canal": "TikTok", "sistema": "Todos" }
+      },
+
+      {
+        "id": "p06", "tema": "Canais",
+        "pergunta": "O TikTok vale a pena?",
+        "resposta": "No último clique, ainda não: o pLTV/CAC fecha em 0,90. O CPI é o mais baixo dos três canais (R$ 7,18), mas só 24,9% das instalações viram conta, contra 42,9% no Google, e cada conta vale R$ 25,90 de pLTV, o menor valor entre os canais. A App · Conta aberta Android é a única campanha do TikTok acima de 1,0; as outras três estão em Pausar.",
+        "teste": "Que o TikTok, como canal de descoberta, ajuda os outros a converter e por isso merece um piso de 1,0 em vez de 1,25. Só um holdout geográfico confirma esse piso.",
+        "ver": { "aba": "canais", "canal": "TikTok", "sistema": "Todos" }
+      },
+      {
+        "id": "p07", "tema": "Canais",
+        "pergunta": "Por que o Google está tão melhor que os outros?",
+        "resposta": "Porque fala com quem já está procurando conta: 42,9% das instalações viram conta, contra 39,4% na Meta e 24,9% no TikTok. No Android, o CAC fica 6,8% abaixo da referência e o pLTV/CAC chega a 1,85, com as duas campanhas em Escalar. O cliente não é o mais valioso (R$ 32,76 de pLTV, contra R$ 36,32 na Meta): a vantagem está no custo.",
+        "teste": "Que parte do mérito é do último clique: quem conheceu a Ipê no feed e depois buscou no Google conta como conta do Google. O holdout do TikTok também mede isso.",
+        "ver": { "aba": "canais", "canal": "Google", "sistema": "Todos" }
+      },
+      {
+        "id": "p08", "tema": "Canais",
+        "pergunta": "A Meta está mais perto de crescer ou de cair?",
+        "resposta": "Está no meio, com as duas portas abertas. A App · Conta aberta Android fica a 0,01 do limite de Escalar; já as duas de iOS e o site ficam a 0,09, 0,10 e 0,07 do limite de Pausar e somam 48,4% da verba do canal. O pLTV/CAC do canal, de 1,28, fica perto do piso da faixa, de 1,25.",
+        "teste": "Que a Conta aberta Android aguenta mais verba: aumentar 10% a 15% por semana e só tratá-la como Escalar quando os 30 dias passarem de 1,5.",
+        "ver": { "aba": "canais", "canal": "Meta", "sistema": "Todos" }
+      },
+      {
+        "id": "p09", "tema": "Canais",
+        "pergunta": "A web vale os 20% da verba?",
+        "resposta": "Vale pelo cliente, não pelo custo. Cada conta da web vale R$ 43,61 de pLTV, contra R$ 27,38 no Android, mas custa R$ 34,68, e o pLTV/CAC fecha em 1,26, perto do piso de 1,25. Dentro dela, Search e PMax ficam bem acima do site da Meta, que está perto do limite de Pausar.",
+        "teste": "Que o site da Meta melhora com uma passagem mais curta para o app (link direto para a loja e cadastro na primeira tela). Se ele não passar de 1,1 em 30 dias, a verba sai do site.",
+        "ver": { "aba": "canais", "canal": "Todos", "sistema": "Web" }
+      },
+
+      {
+        "id": "p10", "tema": "Confiança nos dados",
+        "pergunta": "Quanto confiar nos números do iOS?",
+        "resposta": "Para decidir, use os filtros de 30 e 90 dias, nunca o de 7. Os 3 últimos dias do iOS chegam incompletos ao MMP (SKAN): sem eles, o pLTV/CAC do iOS em 30 dias passa de 1,08 para 1,12, e em 7 dias a Advantage+ App · Instalação iOS da Meta chega a cair para Pausar. Quando o Google Ads mostra mais contas do que o MMP (31,4% a mais na App · Conta aberta iOS), vale o MMP.",
+        "ver": { "aba": "canais", "canal": "Todos", "sistema": "iOS" }
+      },
+      {
+        "id": "p11", "tema": "Confiança nos dados",
+        "pergunta": "Por que o Google Ads mostra mais contas do que o dashboard?",
+        "resposta": "Porque cada plataforma conta pelas próprias regras, e o dashboard usa só o MMP, a fonte única da verdade. A maior diferença está na App · Conta aberta iOS: o Google Ads registra 31,4% mais contas do que o MMP, mesmo sem os 3 dias do SKAN. Se o lance usa as conversões do Google, a campanha paga por contas que o MMP não confirma.",
+        "teste": "Que ajustar a meta de CPA ao número do MMP (dividir por 1,31) mantém o volume com custo menor.",
+        "ver": { "aba": "assets", "canal": "Google" }
+      },
+      {
+        "id": "p12", "tema": "Confiança nos dados",
+        "pergunta": "O que este dashboard não consegue me dizer?",
+        "resposta": "Há três limites. O pLTV é previsto pelos 7 primeiros dias de cada cliente e só se confirma em 180 dias; a atribuição é de último clique, que dá menos crédito a canais de descoberta como TikTok e Meta; e o iOS chega com 3 dias de atraso. Além disso, os dados são fictícios: mostram o método, não servem para conclusões de mercado.",
+        "ver": { "aba": "sobre" }
+      },
+
+      {
+        "id": "p13", "tema": "Criativos e tendência",
+        "pergunta": "Qual é o maior risco nos criativos hoje?",
+        "resposta": "O \"Cartão sem anuidade (UGC)\", do TikTok: leva 27,0% da verba do canal, está cansado pela regra (frequência de 4,3 e CTR 44,6% menor que 4 semanas antes) e tem pLTV/CAC de 0,79. O próximo da fila é \"Abri minha conta no ônibus\", com 16,3% da verba da Meta: ainda não cansou, mas é Vídeo UGC, o formato que cansa mais rápido na Meta (~41 dias).",
+        "teste": "Que duas ou três variações do depoimento seguram o resultado quando o original cansar. Colocá-las em teste agora, antes que a frequência dele chegue a 3,5.",
+        "ver": { "aba": "assets", "canal": "Todos" }
+      },
+      {
+        "id": "p14", "tema": "Criativos e tendência",
+        "pergunta": "Por que o CAC subiu?",
+        "resposta": "O CAC subiu 3,6% contra os 30 dias anteriores, e cerca de metade disso é Black Friday: nos 4 dias do evento (26 a 28/11 e a segunda, 30/11), o leilão ficou mais caro e o CAC foi 12,3% maior que no resto do período. Sem esses dias, a alta seria de 1,9%, e essa parte é saturação: fora da Black Friday, a verba por dia cresceu 6,3% e o custo por instalação subiu 3,6%.",
+        "teste": "Que a alta de 1,9% é mesmo saturação. Se for, ela some quando a verba diária voltar ao nível dos 30 dias anteriores; se não sumir, a causa está em outro lugar, como o criativo cansado do TikTok.",
+        "ver": { "aba": "canais", "canal": "Todos", "sistema": "Todos" }
       }
     ]
   }
