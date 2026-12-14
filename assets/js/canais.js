@@ -51,7 +51,7 @@ window.IPE_CANAIS = (function () {
     t.cac = t.investimento / t.contas;
     t.custoDeposito = t.investimento / t.depositos;
     t.ativacao = t.depositos / t.contas;
-    t.roas = t.receita / t.investimento;   // ROAS do período: receita e investimento nas mesmas datas
+    t.roas = t.receita / t.investimento;   // Receita ÷ investimento (antigo ROAS do período): receita e investimento nas mesmas datas
     t.pltvCac = t.pltv / t.investimento;
     t.pltvConta = t.pltv / t.contas;
     t.cpm = t.investimento / t.impressoes * 1000;
@@ -111,7 +111,7 @@ window.IPE_CANAIS = (function () {
   function cartao(k) {
     var m = k.tag ? tag(k.tag) : (k.nota ? '<span class="sem-meta">' + k.nota + '</span>' : '');
     return '<article class="kpi"><span class="lb">' + k.lb + '</span><span class="v"' + (k.t ? ' title="' + k.t + '"' : '') + '>' + k.v + '</span>' +
-      '<span class="m">' + m + '</span>' + k.d + (k.leg ? '<span class="leg">' + k.leg + '</span>' : '') + '</article>';
+      '<span class="m">' + m + '</span>' + k.d + (k.leg ? '<span class="leg' + (k.legForte ? ' leg-forte' : '') + '">' + k.leg + '</span>' : '') + '</article>';
   }
   function kpis(camps, ini, fim, antIni) {
     var ch = chavesC(camps), T = totais(ch, ini, fim), A = totais(ch, antIni, ini);
@@ -143,7 +143,7 @@ window.IPE_CANAIS = (function () {
       { lb: 'Ativação', v: pct(T.ativacao), tag: dAtiv, d: pp(T.ativacao, A.ativacao) },
       { lb: '1º depósitos', v: br(T.depositos), nota: 'contas que fizeram o 1º depósito', d: delta(T.depositos, A.depositos) },
       { lb: 'Receita do período', leg: 'receita gerada nas datas do filtro, por clientes de qualquer safra', v: brl(T.receita), t: I.brlInt(T.receita), tag: mRec ? I.distancia(T.receita, mRec, 'R$ ' + I.milMeta(mRec)) : null, nota: null, d: delta(T.receita, A.receita) },
-      { lb: 'ROAS do período', leg: 'receita do período ÷ investimento nas mesmas datas', v: br(T.roas, 2) + 'x', d: delta(T.roas, A.roas) },
+      { lb: 'Receita ÷ investimento (período)', leg: 'Receita ÷ investimento nas mesmas datas. Mede só o período: o retorno de longo prazo é o pLTV/CAC.', legForte: true, v: br(T.roas, 2) + 'x', d: delta(T.roas, A.roas) },
       { lb: 'pLTV médio por conta', v: brl2(T.pltvConta), nota: 'previsto para 180 dias', d: delta(T.pltvConta, A.pltvConta) },
       { lb: 'pLTV/CAC (180 dias)', v: br(pl, 2), tag: plTag, d: delta(pl, A.pltvCac) }
     ];
@@ -251,7 +251,7 @@ window.IPE_CANAIS = (function () {
         '<td class="d n">' + pct(t.ctr, 2) + '</td><td class="d n">' + brl2(t.cpc) + '</td><td class="d n">' + br(t.instalacoes) + '</td><td class="d n">' + brl2(t.cpi) + '</td>';
     }
     var cab = neg
-      ? '<th class="d">Investimento</th><th class="d">Contas</th><th class="d">CAC</th><th class="d vc" title="Variação do CAC contra o período anterior de mesmo tamanho">Var.<br>CAC</th><th class="d">Inst.<br>› conta</th><th class="d">Ativação</th><th class="d" title="ROAS do período: receita gerada nas datas do filtro ÷ investimento nas mesmas datas">ROAS<br>período</th><th class="d">pLTV/CAC</th><th>Selo</th><th class="ex"></th>'
+      ? '<th class="d">Investimento</th><th class="d">Contas</th><th class="d">CAC</th><th class="d vc" title="Variação do CAC contra o período anterior de mesmo tamanho">Var.<br>CAC</th><th class="d">Inst.<br>› conta</th><th class="d">Ativação</th><th class="d" title="Receita ÷ investimento (período): receita gerada nas datas do filtro ÷ investimento nas mesmas datas. O retorno de longo prazo é o pLTV/CAC.">Receita ÷<br>invest.</th><th class="d">pLTV/CAC</th><th>Selo</th><th class="ex"></th>'
       : '<th class="d">Investimento</th><th class="d">Impressões</th><th class="d">Cliques</th><th class="d" title="Estimativa: impressões ÷ frequência média (os dados não trazem alcance)">Alcance (est.) / freq.</th><th class="d">CPM</th><th class="d">CTR</th><th class="d">CPC</th><th class="d">Instalações</th><th class="d">CPI</th>';
     var h = '<table class="tabela' + (neg ? ' neg' : ' mid') + '"><thead><tr><th class="e">Campanha</th>' + cab + '</tr></thead><tbody>';
     linhas.forEach(function (l) {

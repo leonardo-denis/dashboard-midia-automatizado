@@ -90,7 +90,13 @@ window.IPE_SOBRE = (function () {
       }).join('') + '</div>');
 
     h += secao('sbMarca', 'Marca',
-      '<div class="sb-vazio">' + RASC + ' Espaço para contar como nasceu o nome e a identidade da marca.</div>');
+      '<div class="sb-marca">' +
+        '<img class="sb-marca-ico" src="assets/img/icone-ipe.svg" alt="Ícone da marca Ipê: um chevron amarelo apontando para cima, sobre um quadrado grafite" width="96" height="96">' +
+        '<div class="sb-marca-tx">' +
+          '<p><b>Por que Ipê.</b> O ipê é uma árvore brasileira que floresce no fim do inverno, quando a paisagem está seca. É essa a promessa da marca: o seu dinheiro rende mesmo quando o cenário está difícil.</p>' +
+          '<p>A madeira do ipê está entre as mais duras do país, e é isso que a marca pede emprestado: leveza na cara, solidez por dentro. O acento circunflexo só existe no português e virou o símbolo: uma seta para cima, de rendimento e de alta.</p>' +
+          '<p>O amarelo é a cor do ipê e destaca no feed; o grafite dá o peso de instituição financeira. Ficamos longe do azul e do verde, que lembram os grandes bancos e as fintechs de pagamento, e o verde e o vermelho ficam reservados para os sinais do dashboard.</p>' +
+        '</div></div>');
 
     h += secao('sbAutor', 'Quem fez',
       '<p><b>Leonardo Denis</b>, Growth e Performance.</p>' +

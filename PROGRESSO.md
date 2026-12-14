@@ -12,7 +12,7 @@
 
 ## Diário
 ### 10/12
-- Escopo, marca (Ipê, provisório) e metas definidos. Rascunho aprovado em `docs/rascunho-ipe.html`.
+- Escopo, marca (Ipê) e metas definidos. Rascunho aprovado em `docs/rascunho-ipe.html`.
 - Skill `frontend-design` (plugin oficial da Anthropic, versão 1.1.1) instalada no Claude Code, válida para todos os projetos deste computador.
 - Estrutura de pastas criada (esqueleto, sem conteúdo do rascunho): `index.html`, `assets/`, `data/`, `scripts/`, READMEs.
 - Decisão: arquivos separados por função; dados em `.js` para a página abrir com dois cliques.
@@ -125,7 +125,7 @@ Observação: as campanhas de iOS incluem os 3 últimos dias incompletos do SKAN
 **Próximo passo:** o Leo traz referências visuais; só depois o `index.html` é refeito.
 
 ### 11/12: redesenho do sistema visual e nova Visão geral
-**Direção aprovada (referências em `docs/referencias/`, Auratech e NovaMart):** sistema visual com duas intensidades. Visão geral = "sala de controle" (densa, medidores, cor); Canais e Assets = "mesa de trabalho" (calma, tabelas legíveis, cor só para alerta e decisão). Elementos comuns: menu lateral com as 4 abas, mesma paleta (amarelo-ipê de destaque, uma cor fixa por canal: Google azul, Meta lilás, TikTok turquesa; verde/vermelho só para status), IBM Plex Sans e cartões iguais.
+**Direção aprovada (referências de dashboards financeiros, guardadas fora do repositório):** sistema visual com duas intensidades. Visão geral = "sala de controle" (densa, medidores, cor); Canais e Assets = "mesa de trabalho" (calma, tabelas legíveis, cor só para alerta e decisão). Elementos comuns: menu lateral com as 4 abas, mesma paleta (amarelo-ipê de destaque, uma cor fixa por canal: Google azul, Meta lilás, TikTok turquesa; verde/vermelho só para status), IBM Plex Sans e cartões iguais.
 
 **Feito**
 - Regra nova de metas por canal registrada no `ESCOPO.md` e em `assets/js/regras.js` (`metasCanal`): investimento do canal = participação x R$ 1 mi; contas do canal = 40.000 distribuídas em proporção a verba planejada ÷ CAC de referência (R$ 19, 27, 29). Resultado mensal: Google 21.757, Meta 11.908, TikTok 6.335. Também registrado no ESCOPO: saem da Visão geral "investimento x receita semanal" e "participação dos canais"; mapa de calor de 13 semanas fixas na aba Canais; selo Otimizar com contorno amarelo-ipê; Diagnóstico e Explicar na etapa 7.
@@ -376,7 +376,7 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 ### 14/12: aba Sobre o projeto
 **O que foi feito:** aba nova, em coluna estreita de leitura e com submenu fixo (mesmo padrão da Assets). Oito seções: O que é, Glossário (CAC, pLTV, pLTV/CAC, MMP, atribuição último clique, SKAN, hook rate, CPI), Como os dados foram feitos (semente e 180 dias vêm dos dados; nota sobre incrementalidade de Meta e TikTok; lista do que foi simulado), Regras de decisão (limites dos selos, alertas e testes lidos de `regras.js`, sem número escrito na mão), Como a IA foi usada, Processo (3 prints de `docs/exploracoes/`, cada um abre a página da exploração em nova aba), Marca (espaço vazio) e Quem fez (LinkedIn).
 **Arquivos:** `assets/js/sobre.js` (novo), seção `vSobre` no `index.html`, bloco "Aba Sobre" no fim do `estilo.css`, `app.js` (liga a aba; o "Em breve" não é mais usado). Os prints não foram copiados: a página lê direto de `docs/exploracoes/`.
-**Rascunhos:** todo trecho provisório usa a classe CSS `rascunho` (hoje 2: "Como a IA foi usada" e "Marca"). Para achar e remover antes de publicar: buscar `rascunho` em `assets/js/sobre.js` e na regra `.rascunho` do `estilo.css`.
+**Rascunhos:** todo trecho provisório usa a classe CSS `rascunho` (hoje 1: "Como a IA foi usada"). Para achar e remover antes de publicar: buscar `rascunho` em `assets/js/sobre.js` e na regra `.rascunho` do `estilo.css`.
 **Para o Leo revisar:** a frase de "por que cada uma saiu" foi escrita a partir do PROGRESSO ("jornal demais", "técnica demais", "despojada demais") com um complemento meu; ajuste ao seu gosto. A frase "dias de pagamento" usa os dias 5 e 20 do gerador.
 **Conferência:** console sem erro; imagens carregam; sem rolagem lateral em 375 px; as 4 abas alternam sem erro; selos 1,5 e 1,0 vindos de `regras.js`.
 **Próximo passo:** etapa 7 (textos da IA: Diagnóstico, Explicar e Recomendações da Assets) e README da etapa 8.
@@ -451,3 +451,16 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 - Correção do Leo: no último clique, Meta e TikTok tendem a ser SUBestimados (o crédito vai para o Google).
 - **A preencher:** link do site e GIF (marcados como `[a preencher]` / `[to be added]`). Destaques tirados dos textos da IA e do `PROGRESSO` (números conferidos antes por `conferir_textos_ia.py`).
 - **Falta na etapa 8:** GIF, post do LinkedIn, racional do nome, rascunhos da aba Sobre (classe `rascunho`), push e GitHub Pages.
+
+### 14/12: etapa 9a, marca final e ajustes antes de publicar
+- **Logo novo:** "ipê" em Space Grotesk 700 com o circunflexo do "ê" desenhado como chevron amarelo (#F2B705). As letras viraram contornos (sem depender de fonte instalada). Arquivos: `assets/img/logo-ipe.svg` (palavra) e `assets/img/icone-ipe.svg` (chevron amarelo sobre quadrado grafite #1F2933, também é o favicon). Aplicado no menu lateral (no modo estreito só o ícone), no favicon e nas miniaturas de anúncio da Assets. A flor antiga ficou em `docs/exploracoes/flor-ipe-antiga.svg`; as explorações A/B/C e o `rascunho-ipe.html` não foram alterados (histórico).
+- **Aba Sobre › Marca:** texto "Por que Ipê" do Leo, em 3 parágrafos, com o ícone ao lado (em cima no celular). O `[rascunho]` da Marca saiu; resta 1 (Como a IA foi usada).
+- **Nome aprovado:** "provisório" removido dos dois READMEs, do ESCOPO, do CLAUDE e do PROGRESSO.
+- **Referências de terceiros:** `docs/referencias/` removida do repositório (`git rm`); cópia conferida em `~/Desktop/Leo/referencias-dashboard/`. Os READMEs dizem "inspirada em referências de dashboards financeiros". O histórico do git não foi reescrito (decisão do Leo): as imagens continuam em commits antigos.
+- **ROAS → "Receita ÷ investimento (período)"** na Visão geral e na Canais (cartão e cabeçalho da tabela: "Receita ÷ invest."), com a legenda em letra legível: "Receita ÷ investimento nas mesmas datas. Mede só o período: o retorno de longo prazo é o pLTV/CAC."
+- **CLAUDE.md:** fonte corrigida para IBM Plex Sans (Space Grotesk só no logo).
+- Print `docs/visao-geral.png` refeito com o logo e o cartão novos.
+- **Conferência (servidor local temporário):** console sem erro; sem rolagem lateral em 375 px nas 4 abas; nenhum "ROAS" restante na página.
+
+**Falta na etapa 9:** GIF, post do LinkedIn, rascunho "Como a IA foi usada", link do site nos READMEs, push e GitHub Pages.
+

@@ -4,7 +4,7 @@ Este arquivo é lido pelo Claude Code no início de toda conversa. Ele traz o co
 
 ## Quem sou e o que é o projeto
 - Sou o Leo, gestor sênior de Growth/Performance (9 anos, fintech e apps). Não sou programador.
-- Projeto 1 do meu portfólio no GitHub: um dashboard de mídia paga com IA para uma fintech fictícia (Ipê, nome provisório).
+- Projeto 1 do meu portfólio no GitHub: um dashboard de mídia paga com IA para uma fintech fictícia (Ipê).
 - O escopo completo está em `ESCOPO.md`. O rascunho visual aprovado está em `docs/rascunho-ipe.html`.
 
 ## Como trabalhar comigo
@@ -26,7 +26,7 @@ Este arquivo é lido pelo Claude Code no início de toda conversa. Ele traz o co
 
 ## Tecnologia
 - Site estático (HTML, CSS e JavaScript), sem servidor, publicado no GitHub Pages.
-- Gráficos com ECharts. Fonte Manrope.
+- Gráficos com ECharts. Fonte IBM Plex Sans (Space Grotesk só no logo).
 - Tema escuro: fundo #111519, cartões #1A2027, grafite #1F2933, amarelo-ipê #F2B705 só para destaque, creme #FFF8E1 para textos de destaque. Verde e vermelho só para status.
 - Estrutura sugerida: `index.html`, `assets/` (css, js), `data/` (dados gerados), `scripts/` (gerador de dados), `docs/` (rascunho, imagens).
 - Use a skill frontend-design para o visual: deve parecer produto de verdade, não "cara de IA".

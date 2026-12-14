@@ -59,6 +59,8 @@ svg { display: block; }
   background: var(--menu); border-right: 1px solid var(--linha-suave);
 }
 .marca { display: flex; align-items: center; gap: 10px; padding: 0 8px; font-weight: 700; font-size: 24px; letter-spacing: -.03em; color: var(--amarelo-ipe); }
+.marca-logo { display: block; height: 28px; width: auto; }
+.marca-icone { display: none; }
 .marca small { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--mudo); }
 .menu nav { display: flex; flex-direction: column; gap: 4px; }
 .menu a {
@@ -356,7 +358,8 @@ svg { display: block; }
   .menu { align-items: center; padding: 18px 10px; }
   .marca small, .menu a span, .menu .rodape-menu { display: none; }
   .marca { padding: 0; font-size: 0; }
-  .marca svg { width: 30px; height: 30px; }
+  .marca-logo { display: none; }
+  .marca-icone { display: block; width: 30px; height: 30px; }
   .menu a { justify-content: center; padding: 12px; }
   .menu a[aria-current="page"]::before { left: -10px; }
   .insights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -658,6 +661,10 @@ svg { display: block; }
 .sb-gloss > div:first-child { border-top: 0; }
 .sb-gloss dt { font-weight: 700; color: var(--creme); font-size: 14px; }
 .sb-gloss dd { margin: 0; color: var(--mudo); }
+.sb-marca { display: flex; gap: 24px; align-items: flex-start; }
+.sb-marca-ico { flex: none; width: 96px; height: 96px; border-radius: 22px; }
+.sb-marca-tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 760px) { .sb-marca { flex-direction: column; gap: 16px; } .sb-marca-ico { width: 72px; height: 72px; } }
 .sb-aviso { padding: 14px 18px; border-left: 3px solid var(--amarelo-ipe); background: var(--cartao); border-radius: 0 var(--raio) var(--raio) 0; }
 .sb-aviso b { display: block; margin-bottom: 2px; }
 .sb-aviso p { color: var(--mudo); }
@@ -746,3 +753,7 @@ body.pg-travado { overflow: hidden; }
   .pg-botao span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .pg-gaveta { width: 100vw; border-left: 0; }
 }
+
+/* Receita ÷ investimento: legenda em tamanho de leitura, para o 0,4x não assustar */
+.s .legenda.legenda-forte { font-size: 12.5px; line-height: 1.4; color: var(--texto); font-weight: 500; }
+.kpi .leg.leg-forte { font-size: 12px; line-height: 1.4; color: var(--texto); }

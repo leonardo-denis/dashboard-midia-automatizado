@@ -1,4 +1,4 @@
-# Ipê (working name) · AI-powered paid media dashboard
+# Ipê · AI-powered paid media dashboard
 
 [Versão em português](README.md)
 
@@ -82,7 +82,7 @@ The full pages are in `docs/exploracoes/` and open with a double click.
 
 </details>
 
-The approved direction has two intensities: the Overview is a "control room" (dense, with gauges and color), and Channels and Assets are a "workbench" (calm, readable tables, color only for alerts and decisions). The references are in `docs/referencias/`.
+The approved direction has two intensities: the Overview is a "control room" (dense, with gauges and color), and Channels and Assets are a "workbench" (calm, readable tables, color only for alerts and decisions). It was inspired by references from financial dashboards.
 
 ## How to open it on your computer
 
@@ -100,5 +100,3 @@ The first writes `data/dados.js`; the second checks that the levels (ad, ad grou
 ## Who made it
 
 Leonardo Denis, senior Growth/Performance manager. [LinkedIn](https://www.linkedin.com/in/leonardodenis-growth-performance/)
-
-The name "Ipê" is a working name.

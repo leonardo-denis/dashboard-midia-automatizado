@@ -4,7 +4,7 @@ Documento de referência para o Claude Code. Decisões tomadas pelo Leo em 10/12
 Rascunho visual aprovado: `docs/rascunho-ipe.html` (abrir no navegador). Ele é a planta: a versão final deve manter o conteúdo e elevar o acabamento.
 
 ## Produto
-- Fintech fictícia brasileira **Ipê** (nome provisório), banco digital, produto = **abertura de conta digital**, atrativo = cartão sem anuidade.
+- Fintech fictícia brasileira **Ipê**, banco digital, produto = **abertura de conta digital**, atrativo = cartão sem anuidade.
 - Marca: grafite #1F2933 (principal), amarelo-ipê #F2B705 (destaque), creme #FFF8E1. Dashboard em tema escuro grafite, amarelo só no que importa. Verde/vermelho reservados para status (Escalar/Pausar).
 - Público do dashboard: recrutadores e gestores/diretores de growth.
 - Tudo em português. README em português e inglês.

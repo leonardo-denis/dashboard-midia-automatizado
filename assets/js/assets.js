@@ -33,7 +33,7 @@ window.IPE_ASSETS = (function () {
   // ---------- miniatura ilustrativa ("mini anúncio"): cores da marca, frase principal e ícone do formato ----------
   // Nada de imagem real: é um desenho em HTML/SVG. Vertical (9:16) para vídeo, UGC e criador; quadrado para
   // estático; cartas empilhadas para carrossel. Tamanho "p" (tabela, só formas) ou "m" (cartões, com a frase).
-  var FLOR = '<svg viewBox="0 0 44 44" aria-hidden="true"><g fill="#F2B705"><circle cx="22" cy="13" r="6"/><circle cx="30.5" cy="19.5" r="6"/><circle cx="27.3" cy="29.5" r="6"/><circle cx="16.7" cy="29.5" r="6"/><circle cx="13.5" cy="19.5" r="6"/></g><circle cx="22" cy="22" r="3.5" fill="#1F2933"/></svg>';
+  var FLOR = '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 29L22 15L36 29" fill="none" stroke="#F2B705" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function forma(f) { return f === 'Estático' ? 'quad' : f === 'Carrossel' ? 'carr' : 'vert'; }
   function mini(cr, tam) {
     var f = cr.formato, extra = '';

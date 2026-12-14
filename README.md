@@ -1,4 +1,4 @@
-# Ipê (nome provisório) · Dashboard de mídia paga com IA
+# Ipê · Dashboard de mídia paga com IA
 
 [English version](README.en.md)
 
@@ -80,7 +80,7 @@ As páginas completas estão em `docs/exploracoes/` e abrem com dois cliques.
 
 </details>
 
-A direção aprovada usa duas intensidades: a Visão geral é uma "sala de controle" (densa, com medidores e cor), e Canais e Assets são uma "mesa de trabalho" (calma, com tabelas legíveis e cor só para alerta e decisão). As referências estão em `docs/referencias/`.
+A direção aprovada usa duas intensidades: a Visão geral é uma "sala de controle" (densa, com medidores e cor), e Canais e Assets são uma "mesa de trabalho" (calma, com tabelas legíveis e cor só para alerta e decisão). A direção foi inspirada em referências de dashboards financeiros.
 
 ## Como abrir no computador
 
@@ -98,5 +98,3 @@ O primeiro grava `data/dados.js`; o segundo confere que os níveis (anúncio, gr
 ## Quem fez
 
 Leonardo Denis, gestor sênior de Growth/Performance. [LinkedIn](https://www.linkedin.com/in/leonardodenis-growth-performance/)
-
-O nome "Ipê" é provisório.

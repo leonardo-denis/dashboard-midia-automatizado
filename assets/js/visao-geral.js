@@ -117,13 +117,13 @@ window.IPE_VISAO = (function () {
       { lb: 'CAC (custo por conta)', v: brl2(T.cac), med: medidor(T.cac / M.cac, dCac.cls), tag: dCac, d: delta(T.cac, A.cac, true) },
       { lb: 'Custo por 1º depósito', v: brl2(T.custoDeposito), med: medidor(T.custoDeposito / M.custoDeposito, dCusto.cls), tag: dCusto, d: delta(T.custoDeposito, A.custoDeposito, true) },
       { lb: 'Ativação (conta → 1º depósito)', v: pct(T.ativacao), med: medidor(T.ativacao / M.ativacao, dAt.cls), tag: dAt, d: dAtiv },
-      { lb: 'ROAS do período', v: br(T.roas, 2) + 'x', legenda: 'Receita do período ÷ investimento do período (mesmas datas); o retorno completo das safras aparece no pLTV/CAC.', d: delta(T.roas, A.roas) },
+      { lb: 'Receita ÷ investimento (período)', v: br(T.roas, 2) + 'x', legenda: 'Receita ÷ investimento nas mesmas datas. Mede só o período: o retorno de longo prazo é o pLTV/CAC.', forte: true, d: delta(T.roas, A.roas) },
       { lb: 'pLTV/CAC (180 dias)', v: br(pl, 2), med: medidor(pl / M.pltvCacMin, plTag.cls, [1, M.pltvCacMax / M.pltvCacMin]), tag: plTag, d: delta(pl, A.pltvCac) }
     ];
     $('menores').innerHTML = menores.map(function (s) {
       var corpo = s.med
         ? '<div class="corpo">' + s.med + '<div class="info"><span class="v">' + s.v + '</span><span class="pe">' + s.d + '</span></div></div><div class="pe">' + tag(s.tag) + '</div>'
-        : '<div class="corpo sem-medidor"><div class="info"><span class="v">' + s.v + '</span><span class="pe">' + s.d + '</span></div></div><div class="pe legenda">' + s.legenda + '</div>';
+        : '<div class="corpo sem-medidor"><div class="info"><span class="v">' + s.v + '</span><span class="pe">' + s.d + '</span></div></div><div class="pe legenda' + (s.forte ? ' legenda-forte' : '') + '">' + s.legenda + '</div>';
       return '<article class="s"><span class="lb">' + s.lb + '</span>' + corpo + '</article>';
     }).join('');
 
