@@ -191,7 +191,7 @@ window.IPE_CANAIS = (function () {
       return;
     }
     $('cDiag').innerHTML = '<div class="reservado"><span class="ico">' + I.icone('sobre') + '</span><div><b>Diagnóstico ainda não escrito para esta visão</b>' +
-      '<p>Os textos do Claude estão sendo escritos canal por canal (o TikTok já está pronto). Os selos da tabela abaixo seguem a regra fixa de pLTV/CAC.</p></div></div>';
+      '<p>Não há texto do Claude para esta combinação de canal e sistema. Os selos da tabela abaixo seguem a regra fixa de pLTV/CAC.</p></div></div>';
   }
   // Explicar: texto da campanha no período do filtro; a linha da regra é calculada aqui, não pela IA.
   function textoExplicar(id) {

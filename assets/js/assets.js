@@ -759,11 +759,19 @@ window.IPE_ASSETS = (function () {
 
   // ---------- recomendações (IA): espaço reservado até a etapa 7 (lê window.IPE_TEXTOS, se existir) ----------
   function recomendacoes() {
-    var tx = window.IPE_TEXTOS && window.IPE_TEXTOS.recomendacoesAssets && window.IPE_TEXTOS.recomendacoesAssets[estado.canal];
+    var TX = window.IPE_TEXTOS || {};
+    var tx = TX.recomendacoesAssets && TX.recomendacoesAssets[estado.canal];
     if (tx && tx.length) {
-      $('aRecom').innerHTML = '<div class="diag-lista">' + tx.map(function (t) {
-        return '<div class="diag-item"><span class="ico">' + I.icone('barras') + '</span><span>' + t + '</span></div>';
-      }).join('') + '</div>';
+      var J = (TX.base && TX.base.janela) || 30, P = window.IPE_ESTADO.periodo, avisos = [];
+      if (P !== J) avisos.push('O texto analisa os últimos ' + J + ' dias; o filtro está em ' + P + ' dias. Mude para ' + J + ' dias para conferir os números.');
+      if (estado.tipo !== 'Todos' || estado.campanha !== 'Todas' || estado.formato !== 'Todos' || estado.tema !== 'Todos')
+        avisos.push('Os filtros de tipo, campanha, formato e tema não mudam este texto: ele vale para o canal escolhido.');
+      $('aRecom').innerHTML = '<p class="diag-cab"><span class="marca-ia">IA</span> Ações priorizadas · análise de ' + I.dia(N - J) + ' a ' + I.diaAno(N - 1) + ' (' + J + ' dias) · escrita pelo Claude na montagem, a partir destes dados</p>' +
+        (avisos.length ? '<p class="diag-aviso">' + avisos.join(' ') + '</p>' : '') +
+        '<div class="diag-lista">' + tx.slice().sort(function (p, q) { return p.prioridade - q.prioridade; }).map(function (t) {
+          return '<div class="diag-item"><span class="prio">' + t.prioridade + '</span><div><b>' + t.titulo + '</b> ' + t.fato +
+            '<p class="diag-acao"><span>Ação:</span> ' + t.acao + '</p></div></div>';
+        }).join('') + '</div>';
       return;
     }
     $('aRecom').innerHTML = '<div class="reservado"><span class="ico">' + I.icone('sobre') + '</span><div><b>Recomendações serão geradas na etapa 7</b>' +

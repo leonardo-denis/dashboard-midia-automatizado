@@ -294,6 +294,7 @@ svg { display: block; }
 .diag-item > div { line-height: 1.55; color: var(--texto); max-width: 110ch; }
 .diag-item > div > b { color: var(--creme); font-weight: 700; }
 .diag-acao { margin-top: 6px; }
+.diag-item .prio { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid var(--amarelo-ipe); border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--amarelo-ipe); }
 .diag-acao span { font-weight: 700; color: var(--amarelo-ipe); }
 .tabela tr.explica td { padding: 0 10px 12px; background: rgba(255, 255, 255, .02); }
 .explica-caixa { padding: 12px 14px; border-left: 2px solid var(--amarelo-ipe); white-space: normal; font-size: 13px; line-height: 1.55; color: var(--texto); max-width: 120ch; }

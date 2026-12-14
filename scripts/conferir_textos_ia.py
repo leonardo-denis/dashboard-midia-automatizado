@@ -3,17 +3,19 @@
 
 Como rodar:  python3 scripts/conferir_textos_ia.py
 
-Para cada bloco de texto (cada achado do Diagnóstico, cada Explicar), o script recalcula
-direto dos dados os números que o texto pode citar, formatados como a página mostra
-(pt-BR, mesmas casas decimais). Depois lê todos os números escritos no texto e exige
-que cada um esteja nessa lista. Um número digitado à mão, ou que mudou porque os dados
-foram regerados, faz a conferência falhar. Também confere as afirmações lógicas
-(selo de cada campanha, "a única acima de 1,0", "o menor CPI" etc.).
+Para cada bloco de texto (achado do Diagnóstico, Explicar, Recomendação da Assets), o script
+recalcula direto dos dados os números que o texto pode citar, formatados como a página mostra
+(pt-BR, mesmas casas decimais). Depois lê todos os números escritos no texto e exige que cada
+um esteja na lista daquele bloco. Um número digitado à mão, ou que mudou porque os dados foram
+regerados, faz a conferência falhar. Também confere as afirmações em palavras ("a única acima
+de 1,0", "o menor CPI", "a maior perda por orçamento" etc.) e o selo de cada Explicar.
+As regras de criativos e do Google repetem as de assets/js/regras.js e assets/js/assets.js.
 """
 import json
 import os
 import re
 from collections import defaultdict
+from decimal import Decimal, ROUND_HALF_UP
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -28,6 +30,7 @@ T = ler_json_js("textos-ia.js")
 
 C = {c: i for i, c in enumerate(D["campos"])}
 N = len(D["periodo"]["dias"])
+DIA = {d: i for i, d in enumerate(D["periodo"]["dias"])}
 grupo = {g["id"]: g for g in D["grupos"]}
 camp = {c["id"]: c for c in D["campanhas"]}
 unid = D["unidades"]
@@ -43,7 +46,9 @@ REF_CAC = {"c01": 15.70, "c02": 37.70, "c03": 15.70, "c04": 37.70, "c05": 35, "c
 REF_CANAL = {"Google": 19, "Meta": 27, "TikTok": 29}
 ATIV_REF = {"Google": 0.52, "Meta": 0.50, "TikTok": 0.40}
 PART = {"Google": 0.45, "Meta": 0.35, "TikTok": 0.20}
-FAIXA_CPI = {"TikTok": {"Android": (4, 6), "iOS": (11, 14)}}
+FAIXA_CPI_TK_IOS = (11, 14)
+CANSADO = dict(freq=3.5, queda=0.30, janela=7, distancia=28)
+FRACO = 0.35
 
 
 def selo(pc):
@@ -51,62 +56,10 @@ def selo(pc):
 
 
 # ---------------------------------------------------------------------------
-# Somas (uma passada; por dia e por campanha, e por criativo)
-# ---------------------------------------------------------------------------
-M = ["investimento", "impressoes", "cliques", "instalacoes", "contas", "depositos", "pltv"]
-por_camp = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))   # [campanha][dia][métrica]
-por_cri = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))    # [criativo][dia][métrica]
-for ln in D["linhas"]:
-    u = unid[ln[1]]
-    cid = grupo[u["grupo"]]["campanha"]
-    for m in M:
-        por_camp[cid][ln[0]][m] += ln[C[m]]
-    if u["tipo"] == "anuncio":
-        k = re.sub(r"^c\d+g\d+", "", u["id"])
-        for m in M:
-            por_cri[k][ln[0]][m] += ln[C[m]]
-        por_cri[k][ln[0]]["freqImp"] += ln[C["frequencia"]] * ln[C["impressoes"]]
-
-
-def tot(fonte, ids, a, b):
-    s = defaultdict(int)
-    for i in ids:
-        for t in range(a, b):
-            for m, v in fonte[i][t].items():
-                s[m] += v
-    inv = s["investimento"] / 100
-    r = dict(s)
-    if not s["investimento"]:
-        return r                      # sem gasto na janela (ex.: criativo já pausado)
-    r.update(inv=inv, cac=inv / s["contas"] if s["contas"] else None, cpi=inv / s["instalacoes"],
-             ic=s["contas"] / s["instalacoes"], at=s["depositos"] / s["contas"] if s["contas"] else None,
-             pc=s["pltv"] / s["investimento"], pltvc=s["pltv"] / 100 / s["contas"] if s["contas"] else None,
-             cd=inv / s["depositos"] if s["depositos"] else None, ctr=s["cliques"] / s["impressoes"],
-             freq=s["freqImp"] / s["impressoes"] / 100 if s.get("freqImp") else None)
-    return r
-
-
-def camps(canal=None, sistema=None, objetivo=None):
-    return [c["id"] for c in D["campanhas"] if (canal is None or c["canal"] == canal)
-            and (sistema is None or c["sistema"] == sistema) and (objetivo is None or c["objetivo"] == objetivo)]
-
-
-def per(P):           # janela da página: os últimos P dias, e o período anterior de mesmo tamanho
-    return (N - P, N), (N - 2 * P, N - P)
-
-
-def T_(ids, P, ant=False):
-    a, b = per(P)[1 if ant else 0]
-    return tot(por_camp, ids, a, b)
-
-
-# ---------------------------------------------------------------------------
 # Formatação igual à da página (comum.js)
 # ---------------------------------------------------------------------------
 def br(v, d=0):
-    # toLocaleString do navegador arredonda "meio para cima"; aqui também
-    from decimal import Decimal, ROUND_HALF_UP
-    q = Decimal(repr(v)).quantize(Decimal(1) / (Decimal(10) ** d) if d else Decimal(1), rounding=ROUND_HALF_UP)
+    q = Decimal(repr(float(v))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP)
     s = "{:,.{}f}".format(q, d)
     return s.replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -115,12 +68,11 @@ def pct(v, d=1):
     return br(v * 100, d)
 
 
-def dist(v, ref):     # distância em % (só o número, sem sinal), como I.distancia
+def dist(v, ref):     # distância em % (só o número), como I.distancia
     return br(abs(v / ref - 1) * 100, 1)
 
 
-def var(v, ant):      # variação contra o período anterior, como I.variacaoTxt
-    return br(abs(v / ant - 1) * 100, 1)
+var = dist            # variação contra o período anterior (só o número), como I.variacaoTxt
 
 
 def mil(v):           # como I.mil (só a parte numérica)
@@ -128,135 +80,443 @@ def mil(v):           # como I.mil (só a parte numérica)
 
 
 # ---------------------------------------------------------------------------
-# Números permitidos por bloco + afirmações lógicas
+# Somas: por campanha, por criativo e por palavra-chave (dia a dia)
+# ---------------------------------------------------------------------------
+M = ["investimento", "impressoes", "cliques", "instalacoes", "contas", "depositos", "pltv", "video3s"]
+por_camp = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))   # [campanha][dia][métrica]
+por_cri = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))    # [criativo][dia][métrica]
+por_cri_g = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))  # [(criativo, grupo)][dia][métrica]
+por_uni = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))    # [unidade][dia][métrica]
+for ln in D["linhas"]:
+    u = unid[ln[1]]
+    cid = grupo[u["grupo"]]["campanha"]
+    for m in M:
+        por_camp[cid][ln[0]][m] += ln[C[m]]
+        por_uni[ln[1]][ln[0]][m] += ln[C[m]]
+    if u["tipo"] == "anuncio":
+        k = re.sub(r"^c\d+g\d+", "", u["id"])
+        for alvo in (por_cri[k], por_cri_g[(k, u["grupo"])]):
+            for m in M:
+                alvo[ln[0]][m] += ln[C[m]]
+            alvo[ln[0]]["fi"] += ln[C["frequencia"]] * ln[C["impressoes"]]
+
+
+def tot(fonte, ids, a, b):
+    s = defaultdict(int)
+    for i in ids:
+        for t in range(max(0, a), b):
+            for m, v in fonte[i][t].items():
+                s[m] += v
+    r = dict(s)
+    if not s["investimento"]:
+        return r
+    inv = s["investimento"] / 100
+    r.update(inv=inv, cac=inv / s["contas"] if s["contas"] else None, cpi=inv / s["instalacoes"] if s["instalacoes"] else None,
+             ic=s["contas"] / s["instalacoes"] if s["instalacoes"] else None, at=s["depositos"] / s["contas"] if s["contas"] else None,
+             pc=s["pltv"] / s["investimento"], pltvc=s["pltv"] / 100 / s["contas"] if s["contas"] else None,
+             cpc=inv / s["cliques"], ctr=s["cliques"] / s["impressoes"], hook=s["video3s"] / s["impressoes"],
+             freq=s["fi"] / s["impressoes"] / 100 if s.get("fi") else None)
+    return r
+
+
+def camps(canal=None, sistema=None):
+    return [c["id"] for c in D["campanhas"] if (canal is None or c["canal"] == canal) and (sistema is None or c["sistema"] == sistema)]
+
+
+def V(canal=None, sistema=None, P=J, ant=False):     # visão da aba Canais: últimos P dias (ou os P anteriores)
+    a = N - 2 * P if ant else N - P
+    return tot(por_camp, camps(canal, sistema), a, a + P)
+
+
+def Cm(cid, P=J, ant=False):
+    a = N - 2 * P if ant else N - P
+    return tot(por_camp, [cid], a, a + P)
+
+
+def CR(k, P=J):
+    return tot(por_cri, [k], N - P, N)
+
+
+TODAS = camps()
+TOT = V()
+CRI_CANAL = {cn: [k for k in cri if cri[k]["canal"] == cn and CR(k).get("investimento")] for cn in ("Meta", "TikTok")}
+CRI_ATIVOS = CRI_CANAL["Meta"] + CRI_CANAL["TikTok"]
+
+
+def parte_canal(k):
+    cn = cri[k]["canal"]
+    return CR(k)["inv"] / sum(CR(x)["inv"] for x in CRI_CANAL[cn])
+
+
+def media_canal(cn):          # base da regra "fraco": todos os criativos do canal; hook só dos vídeos
+    t = tot(por_cri, CRI_CANAL[cn], N - J, N)
+    v = tot(por_cri, [k for k in CRI_CANAL[cn] if cri[k]["video"]], N - J, N)
+    return t["ctr"], v["hook"]
+
+
+def fraco(k):
+    ctr, hook = media_canal(cri[k]["canal"])
+    t = CR(k)
+    return t["ctr"] <= ctr * (1 - FRACO) or (cri[k]["video"] and t["hook"] <= hook * (1 - FRACO))
+
+
+def janela_cri(k, fim, larg=7):
+    return tot(por_cri, [k], fim - larg, fim)
+
+
+def cansaco(k, fim=N):
+    t1, t0 = janela_cri(k, fim), janela_cri(k, fim - CANSADO["distancia"])
+    queda = 1 - t1["ctr"] / t0["ctr"]
+    return t1["freq"], queda, t1["freq"] > CANSADO["freq"] and queda > CANSADO["queda"]
+
+
+def dia_cansaco(k):
+    c = cri[k]
+    ini = DIA[c["estreia"]]
+    fim = DIA[c["fim"]] + 1 if c.get("fim") else N
+    for d in range(ini + CANSADO["distancia"] + CANSADO["janela"] - 1, fim):
+        t1, t0 = janela_cri(k, d + 1), janela_cri(k, d + 1 - CANSADO["distancia"])
+        if not t1.get("impressoes") or not t0.get("impressoes"):
+            continue
+        if t1["freq"] > CANSADO["freq"] and 1 - t1["ctr"] / t0["ctr"] > CANSADO["queda"]:
+            return d
+    return None
+
+
+def vida_util(formato, canal=None):
+    v = []
+    for k, c in cri.items():
+        if c["formato"] != formato or (canal and c["canal"] != canal) or DIA[c["estreia"]] == 0:
+            continue
+        d = dia_cansaco(k)
+        if d is not None:
+            v.append(d - DIA[c["estreia"]])
+    return sum(v) / len(v)
+
+
+def teste(k):                 # criativo novo contra a média dos outros criativos dos mesmos grupos, desde a estreia
+    a = DIA[cri[k]["estreia"]]
+    t = tot(por_cri, [k], a, N)
+    esp = 0
+    for (kk, g) in list(por_cri_g):
+        if kk != k:
+            continue
+        inv = tot(por_cri_g, [(k, g)], a, N)["inv"]
+        irm = tot(por_cri_g, [x for x in list(por_cri_g) if x[1] == g and x[0] != k], a, N)
+        esp += inv / irm["cac"]
+    return t, t["inv"] / esp
+
+
+# Palavras-chave do Search
+KW = {u["palavra"]: i for i, u in enumerate(unid) if u["tipo"] == "palavra"}
+PAR = defaultdict(dict)
+for ln in D["linhas_parcela"]:
+    PAR[ln[1]][ln[0]] = (ln[2] / 1000, ln[3] / 1000)
+
+
+def kw(p, a=N - J, b=N):
+    return tot(por_uni, [KW[p]], a, b)
+
+
+def kw_parcela(p, a=N - J, b=N):
+    i = KW[p]
+    pos = orc = rank = 0
+    for d in range(a, b):
+        im = por_uni[i][d]["impressoes"]
+        if im <= 0 or d not in PAR[i]:
+            continue
+        o, r = PAR[i][d]
+        q = im / (1 - o - r)
+        pos += q; orc += q * o; rank += q * r
+    return orc / pos, rank / pos
+
+
+# Recursos do Google e conversões da plataforma
+REC = D["recursos_google"]
+CR_REC = {c: i for i, c in enumerate(D["campos_recursos"])}
+
+
+def conv_plataforma(cid, a, b):
+    ids = {i for i, r in enumerate(REC) if r["campanha"] == cid}
+    return sum(ln[CR_REC["conversoes"]] for ln in D["linhas_recursos"] if ln[1] in ids and a <= ln[0] < b)
+
+
+# ---------------------------------------------------------------------------
+# Afirmações em palavras e números permitidos por bloco
 # ---------------------------------------------------------------------------
 erros = []
 
 
 def checa(cond, msg):
     if not cond:
-        erros.append(msg)
+        erros.append("afirmação falsa: " + msg)
 
 
-tk = camps("TikTok")
-TK, TKa = T_(tk, J), T_(tk, J, True)
-TOT = T_([c["id"] for c in D["campanhas"]], J)
-G, ME = T_(camps("Google"), J), T_(camps("Meta"), J)
-cc = {cid: T_([cid], J) for cid in camp}
-ccA = {cid: T_([cid], J, True) for cid in camp}
-meta_contas_tk = 40000 * (PART["TikTok"] * 1e6 / REF_CANAL["TikTok"]) / sum(PART[k] * 1e6 / REF_CANAL[k] for k in PART)
+PERMITIDOS = {}
 
-# criativos do TikTok no período (para a frase do criativo cansado e dos criadores)
-a30, b30 = per(J)[0]
-cri_tk = {k: tot(por_cri, [k], a30, b30) for k in cri if cri[k]["canal"] == "TikTok" and k in por_cri}
-cri_tk = {k: v for k, v in cri_tk.items() if v.get("investimento")}
-t1 = cri_tk["t1"]
-t1_7 = tot(por_cri, ["t1"], N - 7, N)                 # regra do cansado: últimos 7 dias da base
-t1_7a = tot(por_cri, ["t1"], N - 7 - 28, N - 28)      # contra os 7 dias de 4 semanas antes
 
-# --- afirmações lógicas (o que o texto diz em palavras) ---
-checa(TK["cpi"] < G["cpi"] and TK["cpi"] < ME["cpi"], "TikTok não tem o menor CPI")
-for cid, s in (("c12", "Pausar"), ("c13", "Pausar"), ("c14", "Otimizar"), ("c15", "Pausar"), ("c01", "Escalar"), ("c03", "Escalar")):
-    checa(selo(cc[cid]["pc"]) == s, "selo de %s em 30 dias não é %s" % (cid, s))
-checa([c for c in tk if cc[c]["pc"] >= 1.0] == ["c14"], "c14 não é a única campanha do TikTok acima de 1,0")
-checa(TK["pc"] < 1.0, "TikTok não está abaixo de 1,0")
-checa(TK["pltvc"] < G["pltvc"] and TK["pltvc"] < ME["pltvc"], "pLTV por conta do TikTok não é o menor")
-checa(TK["inv"] / TOT["inv"] > PART["TikTok"], "TikTok não está acima dos 20% do plano")
-checa(sorted(k for k, v in cri_tk.items() if v["pc"] >= 1.0) == ["t2", "t4", "t5"], "criadores não são os únicos criativos do TikTok acima de 1,0")
-checa(all(cri[k]["formato"] == "Criador" for k in ("t2", "t4", "t5")), "t2, t4 e t5 não são todos de criador")
-checa(t1_7["freq"] > 3.5 and t1_7["ctr"] < 0.7 * t1_7a["ctr"], "t1 não está cansado pela regra")
-checa(T_(["c13"], 90)["pc"] < 1 and T_(["c15"], 90)["pc"] < 1, "campanhas iOS do TikTok não estão abaixo de 1,0 em 90 dias")
-checa(cc["c15"]["pltvc"] == max(cc[c]["pltvc"] for c in tk), "c15 não tem o maior pLTV por conta do TikTok")
-checa(cc["c14"]["cac"] > ccA["c14"]["cac"], "CAC da c14 não subiu")
+def B(chave, *vals):
+    PERMITIDOS[chave] = [str(v) for v in vals]
 
-ios, andr = T_(camps("TikTok", "iOS"), J), T_(camps("TikTok", "Android"), J)
-iosA = T_(camps("TikTok", "iOS"), J, True)
-checa(TK["cd"] < REF_CANAL["TikTok"] / ATIV_REF["TikTok"], "custo por 1º depósito do TikTok não está abaixo da referência")
 
-# --- números permitidos por bloco ---
-PERMITIDOS = {
-    "diagnostico.TikTok|Todos.0": [
-        br(TK["cpi"], 2), br(G["cpi"], 2), br(ME["cpi"], 2), pct(TK["ic"]), pct(G["ic"]), pct(ME["ic"]),
-        pct(TK["inv"] / TOT["inv"]), pct(TK["contas"] / TOT["contas"]), br(TK["pc"], 2), br(1 - TK["pc"], 2),
-        br(1.25 - TK["pc"], 2), br(cc["c14"]["pc"], 2), "1,0", "1,25", "30"],
-    "diagnostico.TikTok|Todos.1": [
-        br(TK["contas"]), dist(TK["contas"], meta_contas_tk * J / 30), mil(meta_contas_tk * J / 30), br(TK["cd"], 2),
-        dist(TK["cd"], REF_CANAL["TikTok"] / ATIV_REF["TikTok"]), br(REF_CANAL["TikTok"] / ATIV_REF["TikTok"], 2),
-        br(REF_CANAL["TikTok"]), br(TK["pltvc"], 2), br(G["pltvc"], 2), br(ME["pltvc"], 2), pct(TK["at"]), pct(G["at"]),
-        "1", "1,0"],
-    "diagnostico.TikTok|Todos.2": [
-        br(TK["cac"], 2), var(TK["cac"], TKa["cac"]), "30", mil(t1["inv"]), pct(t1["inv"] / TK["inv"]),
-        br(t1_7["freq"], 1), pct(t1_7["ctr"], 2), pct(t1_7a["ctr"], 2), "4", br(t1["cac"], 2), br(t1["pc"], 2),
-        br(cri_tk["t4"]["pc"], 2), br(cri_tk["t2"]["pc"], 2), br(cri_tk["t5"]["pc"], 2), "3"],
-    "diagnostico.TikTok|Todos.3": [
-        var(TK["pc"], TKa["pc"]), "30", "90", br(T_(tk, 90)["pc"], 2), var(T_(tk, 90)["pc"], T_(tk, 90, True)["pc"]),
-        pct(TK["inv"] / TOT["inv"]), "20", "1,0"],
-    "diagnostico.TikTok|iOS.0": [
-        br(ios["pltvc"], 2), var(ios["pltvc"], andr["pltvc"]), br(andr["pltvc"], 2), br(ios["cac"], 2),
-        br(ios["cac"] / andr["cac"], 1), br(andr["cac"], 2), br(ios["pc"], 2), br(cc["c13"]["pc"], 2), br(cc["c15"]["pc"], 2),
-        mil(ios["inv"]), "30", pct(ios["inv"] / TK["inv"]), br(cc["c02"]["pc"], 2), br(cc["c04"]["pc"], 2)],
-    "diagnostico.TikTok|iOS.1": [
-        str(SKAN), "90", br(T_(["c13"], 90)["pc"], 2), br(T_(["c15"], 90)["pc"], 2), "1,0", br(ios["cpi"], 2),
-        br(abs(ios["cpi"] / FAIXA_CPI["TikTok"]["iOS"][1] - 1) * 100, 1), br(FAIXA_CPI["TikTok"]["iOS"][1]),
-        var(ios["cpi"], iosA["cpi"]), "30"],
-    "diagnostico.TikTok|Android.0": [
-        br(cc["c12"]["cac"], 2), br(cc["c14"]["cac"], 2), br(cc["c12"]["pc"], 2), br(cc["c14"]["pc"], 2),
-        pct(cc["c14"]["ic"]), pct(cc["c12"]["ic"]), br(cc["c14"]["pltvc"], 2), br(cc["c12"]["pltvc"], 2), mil(cc["c12"]["inv"]), "30"],
-    "diagnostico.TikTok|Android.1": [
-        var(cc["c14"]["cac"], ccA["c14"]["cac"]), "30", br(ccA["c14"]["cac"], 2), br(cc["c14"]["cac"], 2),
-        br(cc["c14"]["pc"], 2), br(cc["c14"]["pc"] - 1, 2), "20", "1,0"],
-}
+cc = {c: Cm(c) for c in TODAS}
+ccA = {c: Cm(c, ant=True) for c in TODAS}
+G, ME, TK = V("Google"), V("Meta"), V("TikTok")
+GA, MEA, TKA = V("Google", ant=True), V("Meta", ant=True), V("TikTok", ant=True)
+SIS = {s: V(None, s) for s in ("iOS", "Android", "Web")}
+SISA = {s: V(None, s, ant=True) for s in ("iOS", "Android", "Web")}
+VS = {(cn, s): V(cn, s) for cn in ("Google", "Meta", "TikTok") for s in ("iOS", "Android", "Web") if camps(cn, s)}
+VSA = {(cn, s): V(cn, s, ant=True) for cn, s in VS}
+TOTA = V(ant=True)
+peso = {k: PART[k] * 1e6 / REF_CANAL[k] for k in PART}
+META_CONTAS = {k: 40000 * peso[k] / sum(peso.values()) * J / 30 for k in PART}
+META_INV = {k: PART[k] * 1e6 * J / 30 for k in PART}
+sel30 = {c: selo(cc[c]["pc"]) for c in TODAS}
 
-# Explicar: por campanha e período
-for cid in tk:
+# --- Todos os canais ---
+B("diagnostico.Todos|Todos.0", br(TOT["pc"], 2), "1,25", "1,5", dist(TOT["cac"], 25), 25, 30,
+  var(TOT["inv"], TOTA["inv"]), var(TOT["cac"], TOTA["cac"]), var(TOT["pc"], TOTA["pc"]))
+checa(TOT["cac"] < 25 and TOT["cac"] > TOTA["cac"] and TOT["pc"] < TOTA["pc"] and 1.25 <= TOT["pc"] <= 1.5, "Todos: CAC abaixo da meta e subindo, pLTV/CAC na faixa e caindo")
+B("diagnostico.Todos|Todos.1", br(G["pc"], 2), pct(G["inv"] / TOT["inv"]), br(TK["pc"], 2), pct(TK["inv"] / TOT["inv"]))
+checa({c for c in TODAS if sel30[c] == "Pausar"} <= set(camps("TikTok")) and {c for c in TODAS if sel30[c] == "Escalar"} == {"c01", "c03"}, "Pausar só no TikTok; Escalar = c01 e c03")
+B("diagnostico.Todos|Todos.2", dist(G["inv"], META_INV["Google"]), dist(ME["inv"], META_INV["Meta"]), dist(TK["inv"], META_INV["TikTok"]), "1,5")
+checa(G["inv"] > META_INV["Google"] and ME["inv"] < META_INV["Meta"] and TK["inv"] > META_INV["TikTok"] and G["pc"] > 1.5 and TK["pc"] <= 1.5, "desvios de verba por canal")
+B("diagnostico.Todos|iOS.0", pct(SIS["iOS"]["inv"] / TOT["inv"]), pct(SIS["iOS"]["contas"] / TOT["contas"]), br(SIS["iOS"]["pltvc"], 2),
+  br(SIS["Android"]["pltvc"], 2), br(SIS["iOS"]["pc"], 2), br(SIS["Android"]["pc"], 2))
+checa(all(sel30[c] == "Pausar" for c in camps("TikTok", "iOS")) and all(sel30[c] == "Otimizar" for c in camps("Google", "iOS") + camps("Meta", "iOS")), "selos do iOS")
+B("diagnostico.Todos|iOS.1", var(SIS["iOS"]["cac"], SISA["iOS"]["cac"]), SKAN, 7, 30, 90)
+checa(max(SIS, key=lambda s: SIS[s]["cac"] / SISA[s]["cac"]) == "iOS", "iOS com a maior alta de CAC entre os sistemas")
+B("diagnostico.Todos|Android.0", pct(SIS["Android"]["inv"] / TOT["inv"]), pct(SIS["Android"]["contas"] / TOT["contas"]), br(SIS["Android"]["pc"], 2),
+  br(VS[("Google", "Android")]["pc"], 2), br(VS[("TikTok", "Android")]["pc"], 2))
+B("diagnostico.Todos|Android.1", br(SIS["Android"]["pltvc"], 2), br(SIS["Android"]["cac"], 2))
+checa(min(SIS, key=lambda s: SIS[s]["pltvc"]) == "Android", "Android com o menor pLTV por conta")
+B("diagnostico.Todos|Web.0", pct(SIS["Web"]["inv"] / TOT["inv"]), 20, br(SIS["Web"]["pc"], 2), "1,25")
+checa(min(cc["c05"]["pc"], cc["c06"]["pc"]) > cc["c11"]["pc"] + 0.2 and cc["c11"]["pc"] < 1.1, "Search e PMax bem acima do site da Meta, perto de Pausar")
+B("diagnostico.Todos|Web.1", br(SIS["Web"]["pltvc"], 2), br(SIS["Android"]["pltvc"], 2), pct(SIS["Web"]["at"]), br(SIS["Web"]["cac"], 2))
+
+# --- Google ---
+B("diagnostico.Google|Todos.0", pct(G["inv"] / TOT["inv"]), pct(G["contas"] / TOT["contas"]), br(G["pc"], 2), "1,5", br(REF_CAC["c01"], 2))
+checa(G["pc"] > 1.5 and ME["pc"] <= 1.5 and TK["pc"] <= 1.5, "Google é o único canal acima de 1,5")
+B("diagnostico.Google|Todos.1", dist(G["cac"], REF_CANAL["Google"]), REF_CANAL["Google"],
+  var(VS[("Google", "iOS")]["cac"], VSA[("Google", "iOS")]["cac"]), 30)
+checa(VS[("Google", "Android")]["cac"] < REF_CAC["c01"], "Google Android abaixo da referência")
+B("diagnostico.Google|Todos.2", dist(G["inv"], META_INV["Google"]), 450, dist(G["contas"], META_CONTAS["Google"]), 30,
+  var(G["inv"], GA["inv"]), var(G["cac"], GA["cac"]), 45, "1,5")
+checa(G["contas"] > META_CONTAS["Google"], "Google acima da meta de contas")
+B("diagnostico.Google|Android.0", br(cc["c03"]["pltvc"], 2), br(cc["c01"]["pltvc"], 2))
+checa(sel30["c01"] == sel30["c03"] == "Escalar" and abs(cc["c03"]["cac"] / cc["c01"]["cac"] - 1) < 0.03, "Google Android: duas em Escalar com custo parecido")
+B("diagnostico.Google|Android.1", 30, var(VS[("Google", "Android")]["inv"], VSA[("Google", "Android")]["inv"]),
+  var(VS[("Google", "Android")]["cac"], VSA[("Google", "Android")]["cac"]), 90,
+  var(Cm("c01", 90)["cac"], Cm("c01", 90, True)["cac"]), var(Cm("c03", 90)["cac"], Cm("c03", 90, True)["cac"]), 15, 20, "1,5")
+B("diagnostico.Google|iOS.0", var(VS[("Google", "iOS")]["cac"], VSA[("Google", "iOS")]["cac"]), 30,
+  var(VS[("Google", "iOS")]["pc"], VSA[("Google", "iOS")]["pc"]), SKAN)
+checa(max(("iOS", "Android", "Web"), key=lambda s: VS[("Google", s)]["cac"] / VSA[("Google", s)]["cac"]) == "iOS", "Google iOS com a maior alta de CAC do canal")
+ga_c04 = conv_plataforma("c04", N - J, N - SKAN)
+mmp_c04 = tot(por_camp, ["c04"], N - J, N - SKAN)["contas"]
+B("diagnostico.Google|iOS.1", pct(ga_c04 / mmp_c04 - 1), br(ga_c04 / mmp_c04, 2))
+B("diagnostico.Google|Web.0", 14, dist(kw("cartão de crédito fácil")["cac"], 35), pct(kw_parcela("abrir conta pelo celular")[0]))
+checa(sel30["c05"] == sel30["c06"] == "Otimizar" and br(cc["c05"]["pc"], 2) == br(cc["c06"]["pc"], 2), "Search e PMax empatados")
+checa(kw("cartão para negativado", N - 14, N)["contas"] == 0, "cartão para negativado sem conta em 14 dias")
+inv_pmax = [i for i in D["inventario_google"] if grupo[i["grupo"]]["campanha"] == "c06" and grupo[i["grupo"]]["nome"] == "Cartão sem anuidade"][0]
+B("diagnostico.Google|Web.1", inv_pmax["titulos"], 2, 1)
+checa(inv_pmax["forca"] == "Fraca" and inv_pmax["videos"] == 0, "PMax Cartão sem anuidade: Fraca, sem vídeo")
+
+# --- Meta ---
+B("diagnostico.Meta|Todos.0", br(ME["pc"], 2), "1,25", "1,5", br(ME["pltvc"], 2), var(ME["cac"], MEA["cac"]), 30)
+checa(all(sel30[c] == "Otimizar" for c in camps("Meta")) and ME["pltvc"] > max(G["pltvc"], TK["pltvc"]), "Meta: 5 em Otimizar e maior pLTV por conta")
+B("diagnostico.Meta|Todos.1", dist(ME["inv"], META_INV["Meta"]), 350, dist(ME["contas"], META_CONTAS["Meta"]), br(1.5 - cc["c09"]["pc"], 2), "1,5", 30)
+checa(max(camps("Meta"), key=lambda c: cc[c]["pc"]) == "c09" and ME["contas"] < META_CONTAS["Meta"], "c09 é a mais perto de Escalar")
+B("diagnostico.Meta|Todos.2", br(VS[("Meta", "Android")]["pc"], 2),
+  pct((VS[("Meta", "iOS")]["inv"] + VS[("Meta", "Web")]["inv"]) / ME["inv"]))
+B("diagnostico.Meta|Android.0", br(1.5 - cc["c09"]["pc"], 2), 30, "1,5", 7, br(cc["c09"]["pltvc"], 2), br(cc["c07"]["pltvc"], 2), 10, 15)
+checa(selo(Cm("c09", 7)["pc"]) == "Escalar", "c09 em Escalar em 7 dias")
+B("diagnostico.Meta|Android.1", 30)
+checa(cc["c07"]["cac"] / ccA["c07"]["cac"] > 2 * (cc["c09"]["cac"] / ccA["c09"]["cac"] - 1) + 1 and cc["c07"]["ic"] < cc["c09"]["ic"], "Instalação Meta Android: CAC sobe bem mais e menos instalações viram conta")
+B("diagnostico.Meta|iOS.0", br(VS[("Meta", "iOS")]["pltvc"], 2), br(VS[("Meta", "iOS")]["pc"], 2),
+  br(cc["c08"]["pc"] - 1, 2), br(cc["c10"]["pc"] - 1, 2), "1,2")
+checa(max(VS, key=lambda k: VS[k]["pltvc"]) == ("Meta", "iOS"), "Meta iOS com o maior pLTV por conta")
+B("diagnostico.Meta|iOS.1", 7, SKAN, 30, 90)
+checa(selo(Cm("c08", 7)["pc"]) == "Pausar" and selo(Cm("c08", 90)["pc"]) == "Otimizar" and sel30["c08"] == "Otimizar", "c08: Pausar em 7 dias, Otimizar em 30 e 90")
+B("diagnostico.Meta|Web.0", br(cc["c11"]["pc"] - 1, 2), br(cc["c11"]["pltvc"], 2), br(VS[("Meta", "Android")]["pltvc"], 2),
+  dist(cc["c11"]["cac"], VS[("Meta", "Android")]["cac"]))
+checa(min(camps(None, "Web"), key=lambda c: cc[c]["at"]) == "c11", "site da Meta com a menor ativação da web")
+B("diagnostico.Meta|Web.1", pct(cc["c11"]["inv"] / ME["inv"]), "1,1", 30)
+checa(min(camps("Meta"), key=lambda c: cc[c]["pc"]) == "c11", "site com o pior retorno da Meta")
+
+# --- TikTok ---
+t1 = CR("t1")
+t1_f, t1_q, t1_ok = cansaco("t1")
+CRIADORES = sorted(k for k in CRI_CANAL["TikTok"] if CR(k)["pc"] >= 1.0)
+B("diagnostico.TikTok|Todos.0", br(TK["cpi"], 2), pct(TK["ic"]), pct(G["ic"]), pct(TK["inv"] / TOT["inv"]),
+  pct(TK["contas"] / TOT["contas"]), br(TK["pc"], 2), "1,0", 30)
+checa(TK["cpi"] < min(G["cpi"], ME["cpi"]) and [c for c in camps("TikTok") if cc[c]["pc"] >= 1] == ["c14"]
+      and sum(sel30[c] == "Pausar" for c in camps("TikTok")) == 3, "TikTok: menor CPI; c14 única acima de 1,0; três em Pausar")
+B("diagnostico.TikTok|Todos.1", dist(TK["contas"], META_CONTAS["TikTok"]), REF_CANAL["TikTok"], br(TK["pltvc"], 2),
+  br(G["pltvc"], 2), br(ME["pltvc"], 2), "1,0", "1,25")
+checa(REF_CANAL["TikTok"] == max(REF_CANAL.values()), "TikTok com o CAC de referência mais alto")
+B("diagnostico.TikTok|Todos.2", var(TK["cac"], TKA["cac"]), 30, pct(t1["inv"] / TK["inv"]), br(t1_f, 1), pct(t1_q), 4, br(t1["pc"], 2), "1,0", 3)
+checa(t1_ok and CRIADORES == ["t2", "t4", "t5"] and all(cri[k]["formato"] == "Criador" for k in CRIADORES), "t1 cansado; criadores são os únicos acima de 1,0")
+B("diagnostico.TikTok|Todos.3", var(TK["pc"], TKA["pc"]), 30, 90, var(V("TikTok", P=90)["pc"], V("TikTok", P=90, ant=True)["pc"]),
+  pct(TK["inv"] / TOT["inv"]), 20, "1,0")
+iosT, andT = VS[("TikTok", "iOS")], VS[("TikTok", "Android")]
+B("diagnostico.TikTok|iOS.0", br(iosT["pltvc"], 2), var(iosT["pltvc"], andT["pltvc"]), br(iosT["cac"] / andT["cac"], 1), br(iosT["pc"], 2),
+  mil(iosT["inv"]), 30, pct(iosT["inv"] / TK["inv"]))
+B("diagnostico.TikTok|iOS.1", SKAN, 90, "1,0", dist(iosT["cpi"], FAIXA_CPI_TK_IOS[1]), var(iosT["cpi"], VSA[("TikTok", "iOS")]["cpi"]), 30)
+checa(Cm("c13", 90)["pc"] < 1 and Cm("c15", 90)["pc"] < 1 and iosT["cpi"] > FAIXA_CPI_TK_IOS[1], "TikTok iOS abaixo de 1,0 em 90 dias; CPI acima do teto")
+B("diagnostico.TikTok|Android.0", br(cc["c14"]["pltvc"], 2), br(cc["c12"]["pltvc"], 2))
+checa(abs(cc["c14"]["cac"] / cc["c12"]["cac"] - 1) < 0.02, "CAC quase igual entre c12 e c14")
+B("diagnostico.TikTok|Android.1", 30, br(cc["c14"]["pc"] - 1, 2), 20, "1,0")
+checa(cc["c14"]["cac"] / ccA["c14"]["cac"] - 1 > 3 * (cc["c12"]["cac"] / ccA["c12"]["cac"] - 1), "CAC da c14 subiu bem mais que o da c12")
+
+# --- Explicar: por campanha e período ---
+EXTRA = {("c04", 30): [pct(ga_c04 / mmp_c04 - 1)], ("c05", 30): [dist(kw("cartão de crédito fácil")["cac"], 35)],
+         ("c06", 90): [30], ("c07", 30): [br(cc["c09"]["pltvc"], 2)], ("c08", 30): [br(cc["c08"]["pc"] - 1, 2)], ("c09", 30): [br(1.5 - cc["c09"]["pc"], 2)],
+         ("c09", 90): [br(Cm("c09", 90)["pc"], 2)], ("c10", 30): [br(cc["c10"]["pc"] - 1, 2)], ("c11", 30): [br(cc["c11"]["pc"] - 1, 2)],
+         ("c13", 30): [br(cc["c13"]["cac"] / cc["c12"]["cac"], 1)], ("c14", 30): [br(cc["c14"]["pc"] - 1, 2)], ("c15", 30): [br(cc["c15"]["pc"] * 100)]}
+for cid in TODAS:
     for P in (7, 30, 90):
-        t = T_([cid], P)
-        ok = [br(t["pc"], 2), "1,0", "1,5", br(t["cac"], 2), dist(t["cac"], REF_CAC[cid]), br(REF_CAC[cid], 2),
-              br(t["pltvc"], 2), pct(t["ic"]), br(P), "30", "90", str(SKAN)]
-        if P == 7:   # os textos de 7 dias citam os resultados de 30 e 90 dias
-            ok += [br(T_([cid], 30)["pc"], 2), br(T_([cid], 90)["pc"], 2)]
-        if P == 90:
-            ok += [br(T_([cid], 30)["pc"], 2)]
-        if cid == "c13" and P == 30:
-            ok += [br(cc["c13"]["cac"] / cc["c12"]["cac"], 1), br(cc["c12"]["cac"], 2)]
-        if cid == "c14" and P == 30:
-            ok += [br(t["pc"] - 1, 2)]
-        if cid == "c15" and P == 30:
-            ok += [br(t["pc"] * 100)]
-        PERMITIDOS["explicar.%s.%d" % (cid, P)] = ok
+        t = Cm(cid, P)
+        B("explicar.%s.%d" % (cid, P), br(t["pltvc"], 2), "1,0", "1,5", SKAN, 7, 30, 90, *EXTRA.get((cid, P), []))
         txt = T["explicar"].get(cid, {}).get(str(P))
         if txt:
-            checa(txt.startswith(selo(t["pc"])), "explicar %s %d dias: começa com outro selo (o da regra é %s)" % (cid, P, selo(t["pc"])))
+            checa(txt.startswith(selo(t["pc"])), "explicar %s %d dias começa com outro selo (o da regra é %s)" % (cid, P, selo(t["pc"])))
+            ref = REF_CAC[cid]
+            if re.search(r"CAC (da semana )?(ficou |fica )?acima da referência|levaram o CAC para acima", txt):
+                checa(t["cac"] > ref, "explicar %s %d: CAC acima da referência" % (cid, P))
+            if re.search(r"(CAC|custa)[^.;]*abaixo da referência|custa menos que a referência", txt):
+                checa(t["cac"] < ref, "explicar %s %d: CAC abaixo da referência" % (cid, P))
+            if re.search(r"(custo|CAC) (está |)na referência|encostou na referência", txt):
+                checa(abs(t["cac"] / ref - 1) < 0.01, "explicar %s %d: CAC na referência" % (cid, P))
+            if "nos três períodos" in txt and "Escalar" in txt.split(".")[1] if len(txt.split(".")) > 1 else False:
+                checa(all(selo(Cm(cid, p)["pc"]) == selo(t["pc"]) for p in (7, 30, 90)), "explicar %s: mesmo selo nos três períodos" % cid)
+checa(all(selo(Cm(c, p)["pc"]) == "Escalar" for c in ("c01", "c03") for p in (7, 30, 90)), "c01 e c03 em Escalar nos três períodos")
+checa(all(selo(Cm("c12", p)["pc"]) == "Pausar" for p in (7, 30, 90)), "c12 em Pausar nos três períodos")
+checa(Cm("c02")["cac"] > Cm("c02", 90)["cac"] and Cm("c04")["cac"] > Cm("c04", 90)["cac"] and Cm("c07")["cac"] > Cm("c07", 90)["cac"], "CAC dos 30 dias acima do trimestre (c02, c04, c07)")
+checa(Cm("c03", 7)["cac"] < Cm("c03", 7, True)["cac"], "CAC da c03 caiu na semana")
+checa(max(TODAS, key=lambda c: cc[c]["pc"]) == "c03" and max(TODAS, key=lambda c: cc[c]["pltvc"]) == "c10", "c03 com o maior pLTV/CAC; c10 com o maior pLTV por conta")
+checa(max([c for c in TODAS if camp[c]["canal"] != "TikTok"], key=lambda c: cc[c]["cac"]) == "c10", "c10 com o CAC mais alto fora do TikTok")
+checa(cc["c09"]["pltvc"] > cc["c07"]["pltvc"] and cc["c15"]["pltvc"] == max(cc[c]["pltvc"] for c in camps("TikTok")), "maiores pLTV por conta (Meta Android e TikTok)")
+checa(cc["c11"]["at"] < 0.5 and all(Cm("c06", p)["cac"] < 30 for p in (7, 30, 90)), "ativação do site abaixo de 50%; PMax abaixo de R$ 30")
+
+# --- Recomendações da Assets ---
+neg14 = kw("cartão para negativado", N - 14, N)
+orc_cel = kw_parcela("abrir conta pelo celular")[0]
+m11_t, m11_g = teste("m11")
+t8_t, t8_g = teste("t8")
+fracos = [k for k in CRI_ATIVOS if fraco(k) and not cansaco(k)[2]]
+inv_fracos = sum(CR(k)["inv"] for k in fracos)
+m1_f12, m1_f0 = janela_cri("m1", N - 12 * 7)["freq"], janela_cri("m1", N)["freq"]
+ugc = vida_util("Vídeo UGC")
+checa(round(ugc) == min(round(vida_util(f)) for f in ("Vídeo UGC", "Criador", "Vídeo", "Estático", "Carrossel")), "Vídeo UGC cansa mais rápido")
+B("recomendacoesAssets.Todos.0", mil(neg14["inv"]), 14, pct(orc_cel))
+B("recomendacoesAssets.Todos.1", br(t1["pc"], 2), "1,0")
+checa(max(CRI_ATIVOS, key=lambda k: CR(k)["inv"]) == "t1" and sorted(CRI_ATIVOS, key=lambda k: -CR(k)["inv"])[1] == "m1", "t1 e m1 são os dois criativos com mais verba")
+B("recomendacoesAssets.Todos.2", pct(m11_t["cac"] / m11_g - 1))
+checa(m11_t["cac"] / m11_g - 1 >= 0.10 and m11_t["contas"] >= 50 and t8_t["cac"] / t8_g - 1 <= -0.10 and t8_t["contas"] >= 50, "m11 Perdendo e t8 Vencendo")
+B("recomendacoesAssets.Todos.3", br(round(ugc)), 2, 3, "3,5")
+B("recomendacoesAssets.Todos.4", mil(inv_fracos), "1,25")
+checa(sorted(fracos) == ["m8", "m9", "t7"], "fracos: m8, m9 e t7 (dois na Meta, um no TikTok)")
+
+kws = list(KW)
+kw30 = {p: kw(p) for p in kws}
+B("recomendacoesAssets.Google.0", mil(neg14["inv"]), br(neg14["cliques"]), 14)
+B("recomendacoesAssets.Google.1", br(kw30["abrir conta pelo celular"]["pc"], 2), pct(orc_cel), 35)
+checa(max(kws, key=lambda p: kw_parcela(p)[0]) == "abrir conta pelo celular", "abrir conta pelo celular com a maior perda por orçamento")
+B("recomendacoesAssets.Google.2", 20, "1,0", 30)
+checa(max(kws, key=lambda p: kw30[p]["cpc"]) == "cartão de crédito fácil" and kw30["cartão de crédito fácil"]["pc"] < 1, "cartão de crédito fácil: maior CPC e abaixo de 1,0")
+r_baixo = [r for r in REC if r["texto"] == "O banco que cabe no seu bolso"][0]
+B("recomendacoesAssets.Google.3", (N - 1) - DIA[r_baixo["rotulo_desde"]])
+checa(r_baixo["rotulo"] == "Baixo" and any(r["texto"] == "Conta digital grátis" and r["rotulo"] == "Melhor" for r in REC), "rótulos citados")
+B("recomendacoesAssets.Google.4", inv_pmax["titulos"], 2, 1, 5)
+checa(any(r["texto"] == "Abra sua conta em 5 minutos" and r["rotulo"] == "Melhor" for r in REC), "Abra sua conta em 5 minutos com rótulo Melhor")
+
+B("recomendacoesAssets.Meta.0", pct(m11_t["cac"] / m11_g - 1))
+B("recomendacoesAssets.Meta.1", pct(parte_canal("m1")), br(m1_f12, 1), br(m1_f0, 1), 12, br(round(vida_util("Vídeo UGC", "Meta"))), 2, 3)   # na Assets, a vida útil segue o filtro de canal
+checa(not cansaco("m1")[2], "m1 ainda não cansou")
+meta_pc = {k: CR(k) for k in CRI_CANAL["Meta"]}
+m_testei = [k for k in meta_pc if cri[k]["nome"] == "Testei o cartão sem anuidade"][0]
+B("recomendacoesAssets.Meta.2", br(meta_pc[m_testei]["pc"], 2), br(meta_pc[m_testei]["freq"], 1))
+checa(max(meta_pc, key=lambda k: meta_pc[k]["pc"]) == m_testei and min(meta_pc, key=lambda k: meta_pc[k]["cac"]) == m_testei, "Testei o cartão sem anuidade: maior pLTV/CAC e menor CAC da Meta")
+mctr, mhook = media_canal("Meta")
+B("recomendacoesAssets.Meta.3", pct(1 - CR("m8")["hook"] / mhook), pct(1 - CR("m9")["ctr"] / mctr), mil(CR("m8")["inv"] + CR("m9")["inv"]), "1,25", 5)
+checa(cri["m8"]["nome"].startswith("Seu banco cobra tarifa") and cri["m9"]["nome"] == "Abra sua conta em 5 minutos", "nomes dos fracos da Meta")
+m_pix = [k for k in CRI_CANAL["Meta"] if cri[k]["nome"] == "Pix, cartão e rendimento num app só"][0]
+B("recomendacoesAssets.Meta.4", br(CR(m_pix)["freq"], 1), "3,5")
+checa(CR(m_pix)["freq"] > 3.5 and not cansaco(m_pix)[2] and cri[m_pix]["formato"] == "Estático", "Pix, cartão e rendimento: frequência acima de 3,5, sem cansaço")
+
+amplo = [g for g in D["grupos"] if g["nome"] == "Amplo 18 a 34 anos"]
+partes = [tot(por_cri_g, [("t1", g["id"])], N - J, N)["inv"] / tot(por_cri_g, [x for x in list(por_cri_g) if x[1] == g["id"]], N - J, N)["inv"] for g in amplo]
+B("recomendacoesAssets.TikTok.0", br(t1_f, 1), pct(t1_q), 4, 45, 18, 34, 15)
+checa(len(amplo) == 4 and all(0.44 <= p <= 0.46 for p in partes), "t1 com cerca de 45% da verba dos grupos Amplo 18 a 34 anos")
+B("recomendacoesAssets.TikTok.1", "1,0", 2, N - DIA[cri["t4"]["estreia"]], br(round(vida_util("Criador", "TikTok"))))
+checa(max(CRI_CANAL["TikTok"], key=lambda k: CR(k)["hook"]) == "t4", "Reagindo ao meu extrato com o maior hook do TikTok")
+B("recomendacoesAssets.TikTok.2", pct(1 - t8_t["cac"] / t8_g), "1,0", 2)
+checa(CR("t8")["pc"] < 1, "t8 abaixo de 1,0")
+tctr, _ = media_canal("TikTok")
+B("recomendacoesAssets.TikTok.3", pct(1 - CR("t7")["ctr"] / tctr), 5)
+checa(min(CRI_CANAL["TikTok"], key=lambda k: CR(k)["pc"]) == "t7", "t7 com o pior pLTV/CAC do TikTok")
 
 # ---------------------------------------------------------------------------
-# Leitura dos textos: cada número escrito tem de estar na lista do bloco
+# Leitura dos textos: cada número escrito tem de estar na lista do bloco; limites de tamanho
 # ---------------------------------------------------------------------------
 NUM = re.compile(r"\d[\d.]*(?:,\d+)?")
+FRASE = re.compile(r"[.!?](?:\s|$)(?![a-zà-ú])")
 blocos = {}
 for chave, itens in T["diagnostico"].items():
     for i, it in enumerate(itens):
-        blocos["diagnostico.%s.%d" % (chave, i)] = it["titulo"] + " " + it["fato"] + " " + it["acao"]
+        blocos["diagnostico.%s.%d" % (chave, i)] = it
 for cid, ps in T["explicar"].items():
     for P, txt in ps.items():
-        blocos["explicar.%s.%s" % (cid, P)] = txt
+        blocos["explicar.%s.%s" % (cid, P)] = {"fato": txt}
 for canal, itens in T.get("recomendacoesAssets", {}).items():
     for i, it in enumerate(itens):
-        blocos["recomendacoesAssets.%s.%d" % (canal, i)] = it["titulo"] + " " + it["fato"] + " " + it["acao"]
+        blocos["recomendacoesAssets.%s.%d" % (canal, i)] = it
+
+
+def frases(t):
+    t = re.sub(r"\d,\d", "0", t).replace("R$", "R").replace("p.p.", "pp").replace("(", "").replace(")", "")
+    return len([f for f in re.split(r"[.!?]\s+|[.!?]$", t) if f.strip()])
+
 
 citados = 0
-for chave, txt in blocos.items():
+for chave, it in blocos.items():
     if chave not in PERMITIDOS:
         erros.append("%s: bloco sem conferência no script" % chave)
         continue
+    txt = " ".join(it.get(k, "") for k in ("titulo", "fato", "acao")).replace("1º", "primeiro")
     ok = set(PERMITIDOS[chave])
     for n in NUM.findall(txt):
         n = n.rstrip(".")
         citados += 1
         if n not in ok:
             erros.append("%s: número %s não confere (permitidos: %s)" % (chave, n, ", ".join(sorted(ok))))
+    if chave.startswith("explicar"):
+        if not 2 <= frases(it["fato"]) <= 3:
+            erros.append("%s: Explicar com %d frases (regra: 2 a 3)" % (chave, frases(it["fato"])))
+    else:
+        if frases(it["fato"]) > 2:
+            erros.append("%s: fato com %d frases (regra: até 2)" % (chave, frases(it["fato"])))
+        if len(it["fato"].split()) > 55:
+            erros.append("%s: fato com %d palavras (regra: ~45)" % (chave, len(it["fato"].split())))
+        if not 1 <= frases(it["acao"]) <= 2:
+            erros.append("%s: ação com %d frases (regra: 1 a 2)" % (chave, frases(it["acao"])))
 
-erros = [e for e in erros if e]
+# quantidade de achados por visão: Todos 3 a 5; por sistema 2 a 3; Recomendações 4 a 6
+for chave, itens in T["diagnostico"].items():
+    lo, hi = (3, 5) if chave.endswith("|Todos") else (2, 3)
+    if not lo <= len(itens) <= hi:
+        erros.append("diagnóstico %s com %d achados (regra: %d a %d)" % (chave, len(itens), lo, hi))
+for canal, itens in T["recomendacoesAssets"].items():
+    if not 4 <= len(itens) <= 6:
+        erros.append("recomendações %s com %d itens (regra: 4 a 6)" % (canal, len(itens)))
+faltam = ["%s|%s" % (cn, s) for cn in ("Todos", "Google", "Meta", "TikTok") for s in ("Todos", "iOS", "Android", "Web")
+          if (cn == "Todos" or camps(cn, None if s == "Todos" else s)) and "%s|%s" % (cn, s) not in T["diagnostico"]]
+faltam += ["explicar %s %d" % (c, p) for c in TODAS for p in (7, 30, 90) if str(p) not in T["explicar"].get(c, {})]
+faltam += ["recomendações %s" % cn for cn in ("Todos", "Google", "Meta", "TikTok") if cn not in T["recomendacoesAssets"]]
+if faltam:
+    erros.append("textos faltando: " + ", ".join(faltam))
+
 if erros:
     print("\n".join(erros))
     raise SystemExit("CONFERÊNCIA DOS TEXTOS FALHOU: %d erros" % len(erros))
-print("OK: %d blocos de texto, %d números citados, todos conferidos contra data/dados.js; selos e afirmações batem." % (len(blocos), citados))
+print("OK: %d blocos de texto, %d números citados, todos conferidos contra data/dados.js; selos, afirmações e tamanhos batem." % (len(blocos), citados))

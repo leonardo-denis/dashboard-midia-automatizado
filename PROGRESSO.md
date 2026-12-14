@@ -7,7 +7,7 @@
 - [x] 4. Script de dados fictícios (10/12)
 - [ ] 5. Visão geral de verdade (redesenhada em 11/12 como "sala de controle") + publicar no GitHub Pages (falta o push e ativar o Pages)
 - [x] 6. Abas Canais e Assets (11/12)
-- [ ] 7. Textos da IA (Diagnóstico, Explicar, Recomendações): TikTok feito em 14/12, faltam os outros canais (selos já em regras.js)
+- [ ] 7. Textos da IA (Diagnóstico, Explicar, Recomendações): todos escritos em 14/12, aguardando revisão do Leo (selos já em regras.js)
 - [ ] 8. Aba Sobre, README PT/EN, GIF, post do LinkedIn, racional do nome
 
 ## Diário
@@ -397,3 +397,17 @@ Responde três perguntas: quais criativos funcionam, quais cansaram e o que prod
 **Conferência:** `conferir_textos_ia.py` com OK (20 blocos, 199 números). Na página (servidor local temporário): cartões do TikTok Todos/iOS/Android, tabela nos 3 períodos, dica do CAC anterior (R$ 21,73), Google iOS (1,30 e 1,29), pLTV/CAC de 90 dias (0,95, −9,1%) e, na Assets, o alerta do t1 (frequência 4,3, CTR 0,80% contra 1,45%) e os criativos (R$ 55,1 mil, 27,0%, R$ 32,41, 0,79; criadores 1,09, 1,04 e 1,02) batem com o texto. Console sem erro; Meta e Google mostram "ainda não escrito" e Explicar desativado.
 
 **Falta:** revisão do Leo no TikTok; depois Google, Meta e "Todos os canais" (Diagnóstico e Explicar) e as Recomendações da Assets; depois "Pergunte ao analista".
+
+### 14/12: etapa 7, textos da IA (2ª rodada: todos os canais e Recomendações da Assets)
+**Ajustes do Leo na revisão do TikTok (valem para todos os canais):** "fato" com até 2 frases (~45 palavras) e "ação" com 1 a 2 frases, sem repetir números que a tabela já mostra; o piso de pLTV/CAC de 1,0 do TikTok foi justificado (canal de descoberta ajuda os outros a converter e perde crédito no último clique, por isso pode ter piso abaixo do 1,25 da empresa; o piso precisa ser confirmado pelo teste de holdout). O Explicar também foi encurtado: sem CAC nem distância da referência em número (já estão na linha da tabela e na linha da regra), com o pLTV por conta e o motivo do selo.
+
+**Feito**
+- Diagnóstico das 16 visões com campanhas: Todos (Todos 3 achados; iOS, Android e Web 2 cada), Google (3; 2; 2; 2), Meta (3; 2; 2; 2), TikTok (4; 2; 2). Visões por sistema só com o que é daquele sistema.
+- Explicar das 15 campanhas nos 3 períodos (45 textos). Os casos em que o selo muda com o período estão explicados: Meta App · Instalação iOS em Pausar só em 7 dias (SKAN) e Meta App · Conta aberta Android em Escalar só em 7 dias (pede confirmação em 30 dias).
+- Recomendações da Assets por canal, com prioridade: Todos (5), Google (5), Meta (5), TikTok (4). Histórias pedidas: negativar "cartão para negativado"; mais verba para "abrir conta pelo celular"; "Pix agendado" perdendo; diversificar o vencedor da Meta ("Abri minha conta no ônibus", frequência subindo de 2,2 para 2,5 em 12 semanas) antes de cansar; TikTok com volume e sem qualidade.
+- `assets/js/assets.js`: Recomendações numeradas pela prioridade, com o cabeçalho "IA · análise de 10/11 a 09/12/2026 (30 dias)", aviso quando o período não é 30 dias e quando há filtro de tipo, campanha, formato ou tema. Bolinha da prioridade em `estilo.css`.
+- `scripts/conferir_textos_ia.py` ampliado: além das campanhas, recalcula as regras da Assets (cansado, fraco, testes contra a média do grupo, vida útil por formato e canal, palavras-chave com parcela perdida, sem conta em 14 dias, rótulo Baixo, força do anúncio, Google Ads x MMP). Confere também os tamanhos (frases e palavras), a quantidade de achados por visão e se falta algum texto.
+
+**Conferência:** `conferir_textos_ia.py` com OK (99 blocos, 392 números). Ele pegou 3 números meus errados de arredondamento (48,5% → 48,4%; R$ 38,6 mil → R$ 38,7 mil; R$ 26,4 mil → R$ 26,5 mil). Na página (servidor local temporário): cartões de Todos, Google, Meta e TikTok batem; as 16 visões mostram o Diagnóstico; o Explicar está ligado nas 15 campanhas nos 3 períodos; na Assets, as 4 visões mostram as Recomendações e os números dos criativos (16,3%, 1,72, 1,8, 3,7, hook de 51,0%) batem. A conferência na página mostrou que a vida útil segue o filtro de canal (Vídeo UGC ~41 dias na Meta, ~40 no total): o texto da Meta foi corrigido e o script passou a usar o valor por canal. Console sem erro.
+
+**Falta:** revisão do Leo; depois "Pergunte ao analista" e a etapa 8.
